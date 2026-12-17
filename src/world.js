@@ -4,6 +4,7 @@ import { soyomboTexture, flagTexture } from './soyombo.js';
 import * as sfx from './audio.js';
 import { labelSprite, starSprite, textSprite, sunSprite } from './sprites.js';
 import { stations as CONTENT } from './content.js';
+import { mergeRigid } from './merge.js';
 
 // Өртөөнүүдийн байрлал (x, z) — зам эдгээрийг дайрч өнгөрнө
 export const STATION_POS = [
@@ -21,7 +22,10 @@ export const CAMERA = {
 export const updaters = [];
 
 // ------------------------------------------------------------
-export function buildWorld(scene, ui) {
+// Main thread-ийг удаан түгжихгүйн тулд хэсэг хэсгээр нь бүтээж, хооронд нь хөтөчид амсхийх боломж өгнө
+const yieldTask = () => new Promise((r) => (globalThis.scheduler?.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
+
+export async function buildWorld(scene, ui) {
   // Тэнгэр, манан
   scene.background = new THREE.Color('#cfe8f3');
   scene.fog = new THREE.Fog('#cfe8f3', 150, 560);
@@ -52,11 +56,19 @@ export function buildWorld(scene, ui) {
 
   // Зам
   const pathCurve = new THREE.CatmullRomCurve3(STATION_POS.map(([x, z]) => new THREE.Vector3(x, 0, z + 9)));
-  const pathPts = pathCurve.getPoints(300);
+  // Зам болон өртөөний цэгүүдийг x-ээр эрэмбэлж, зөвхөн x±CAP доторхыг шалгана.
+  // (Өмнө нь газрын оройн цэг бүрт бүх 300 цэгийг давтдаг байсан.)
+  // CAP-аас хол цэгийн бодит зай хэрэггүй: heightAt 45-аас цааш ханадаг.
+  const CAP = 46;
+  const pts = [...pathCurve.getPoints(300), ...STATION_POS.map(([x, z]) => ({ x, z }))].sort((a, b) => a.x - b.x);
+  const px = Float32Array.from(pts, (p) => p.x), pz = Float32Array.from(pts, (p) => p.z);
+  const lowerBound = (v) => { let lo = 0, hi = px.length; while (lo < hi) { const m = (lo + hi) >> 1; if (px[m] < v) lo = m + 1; else hi = m; } return lo; };
   const distToPath = (x, z) => {
-    let d = Infinity;
-    for (const p of pathPts) d = Math.min(d, (p.x - x) ** 2 + (p.z - z) ** 2);
-    for (const [sx, sz] of STATION_POS) d = Math.min(d, (sx - x) ** 2 + (sz - z) ** 2);
+    let d = CAP * CAP;
+    for (let i = lowerBound(x - CAP); i < px.length && px[i] <= x + CAP; i++) {
+      const dx = px[i] - x, dz = pz[i] - z, q = dx * dx + dz * dz;
+      if (q < d) d = q;
+    }
     return Math.sqrt(d);
   };
 
@@ -91,22 +103,29 @@ export function buildWorld(scene, ui) {
   ground.receiveShadow = true;
   scene.add(ground);
 
+  await yieldTask();
   // Шороон зам
   const tube = new THREE.Mesh(new THREE.TubeGeometry(pathCurve, 300, 1.4, 6, false), M('#cdb486'));
   tube.scale.y = 0.04;
   tube.receiveShadow = true;
   scene.add(tube);
 
-  // Алсын уулс
+  // Алсын уулс (нэг geometry болгон нийлүүлнэ)
+  const mountains = new THREE.Group();
   for (let i = 0; i < 46; i++) {
     const a = (i / 46) * Math.PI * 2;
     const r = 250 + Math.sin(i * 7.3) * 30;
     const h = 30 + Math.abs(Math.sin(i * 3.1)) * 45;
     const m = cone(25 + Math.abs(Math.cos(i * 2.2)) * 20, h, i % 3 ? '#8e9fb5' : '#7d8ea6', Math.cos(a) * r * 1.3, h / 2 - 2, Math.sin(a) * r - 20, 6);
     m.castShadow = false;
-    scene.add(m);
-    if (h > 55) scene.add(cone(10, h * 0.28, '#f4f7fb', m.position.x, h - h * 0.14 - 2, m.position.z, 6));
+    mountains.add(m);
+    if (h > 55) {
+      const cap = cone(10, h * 0.28, '#f4f7fb', m.position.x, h - h * 0.14 - 2, m.position.z, 6);
+      cap.castShadow = false;
+      mountains.add(cap);
+    }
   }
+  scene.add(mergeRigid(mountains));
 
   // Үүл
   const clouds = new THREE.Group();
@@ -117,6 +136,7 @@ export function buildWorld(scene, ui) {
       s.castShadow = false;
       c.add(s);
     }
+    mergeRigid(c);
     c.position.set(-260 + Math.random() * 520, 45 + Math.random() * 20, -150 + Math.random() * 200);
     clouds.add(c);
   }
@@ -139,13 +159,14 @@ export function buildWorld(scene, ui) {
   }
   scene.add(tufts);
 
+  await yieldTask();
   // Алсын гэрүүд
   for (const [x, z] of [[-160, -60], [-30, -70], [80, -75], [200, 10], [-210, 30], [120, 30]]) {
     const gg = ger(0.9);
     gg.position.set(x, 0, z);
     gg.rotation.y = Math.random() * 6;
     addSmoke(gg, 0.25, 3.7, 0);
-    scene.add(gg);
+    scene.add(mergeRigid(gg));
   }
 
   // Тэнгэрт эргэлдэх бүргэдүүд
@@ -164,7 +185,10 @@ export function buildWorld(scene, ui) {
 
   // ---------- 10 өртөө ----------
   const builders = [stSymbols, stMusic, stHome, stClothes, stAnimals, stFood, stNaadam, stEthnic, stGames, stHistory];
-  const stations = builders.map((fn, i) => {
+  const stations = [];
+  for (let i = 0; i < builders.length; i++) {
+    await yieldTask();
+    const fn = builders[i];
     const g = new THREE.Group();
     const [x, z] = STATION_POS[i];
     g.position.set(x, 0, z);
@@ -200,9 +224,11 @@ export function buildWorld(scene, ui) {
     });
     g.userData.items = items;
     if (i === 2) addSmoke(items[0], 0.25, 3.7, 0);
+    // Хөдөлгөөнгүй хэсгүүдийг нийлүүлнэ (дарж болох объект бүр тусдаа үлдэнэ)
+    mergeRigid(g);
     scene.add(g);
-    return g;
-  });
+    stations.push(g);
+  }
 
   // Одыг бүжиглүүлэх
   updaters.push((dt, t) => {
@@ -241,6 +267,7 @@ function bird() {
   b.add(sph(0.2, '#e8dcc0', 0.75, 0.05, 0, 5));
   const mk = (s) => {
     const piv = new THREE.Group();
+    piv.userData.dynamic = true;
     const w = box(0.7, 0.06, 1.8, '#4a3626', 0, 0, s * 0.9);
     piv.add(w);
     b.add(piv);
@@ -248,7 +275,7 @@ function bird() {
   };
   b.userData.l = mk(1);
   b.userData.r = mk(-1);
-  return b;
+  return mergeRigid(b);
 }
 
 
@@ -339,7 +366,7 @@ function stMusic(g) {
   const y = yatga();
   y.position.set(4.5, 0.2, 1.5);
   y.rotation.y = -0.5;
-  info(y, 'Ятга', 'Олон утастай, хуруугаар хөглөдөг чавхдаст хөгжим.', () => sfx.playYatga());
+  info(y, 'Ятга', 'Олон утастай, хуруугаар чимхэж тоглодог чавхдаст хөгжим.', () => sfx.playYatga());
   g.add(y);
 
   // Хөөмийч, уртын дуучин
@@ -525,7 +552,7 @@ function stNaadam(g) {
     kid.scale.setScalar(0.5);
     kid.position.set(0, 1.3, 0);
     h.add(kid);
-    info(h, 'Хурдан морины уралдаан', 'Хүүхэд уяачид хэдэн арван км уралддаг. Түрүүлсэн морийг «айргийн тэргүүн» гэдэг.');
+    info(h, 'Хурдан морины уралдаан', 'Хүүхэд унаачид хэдэн арван км уралддаг. Түрүүлсэн морийг «айргийн тэргүүн» гэдэг.');
     riders.push(h);
     g.add(h);
   }
@@ -542,10 +569,12 @@ function stNaadam(g) {
     const c = cyl(0.16, 0.16, 0.35, i % 2 ? '#d6262c' : '#f2efe6', -1.2 + i * 0.3, 0.2, 0, 8);
     c.rotation.z = Math.PI / 2;
     c.rotation.y = Math.PI / 2;
+    c.userData.dynamic = true;
     wall.add(c);
     targets.push(c);
   }
   const arrow = box(1.2, 0.05, 0.05, '#5a3a1a', 0, -10, 0);
+  arrow.userData.dynamic = true;
   g.add(arrow);
   let flying = null;
   info(wall, 'Сур харваа', 'Сурыг онолоо! 🎯 Харваачид 75 метрийн цаанаас бай онодог.', () => {
@@ -636,6 +665,7 @@ function stGames(g, ui) {
   const grp = new THREE.Group();
   for (let i = 0; i < 4; i++) {
     const s = shagai();
+    s.userData.dynamic = true;
     s.position.set(-0.2 + i * 0.75, 1.45, 0);
     grp.add(s);
     pieces.push(s);

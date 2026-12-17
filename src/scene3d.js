@@ -34,13 +34,17 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
 
   onProgress(72, 'Тал нутгийг бүтээж байна…');
   await nextFrame();
-  const world = buildWorld(scene, ui);
+  performance.mark('world-start');
+  const world = await buildWorld(scene, ui);
+  const buildMs = performance.measure('buildWorld', 'world-start').duration;
   const allItems = world.stations.flatMap((g) => g.userData.items);
 
   // Ачаалсны дараа гацахгүйн тулд shader-уудыг урьдчилан бэлдэнэ
   onProgress(88, 'Өнгө будгийг бэлдэж байна…');
   await nextFrame();
+  performance.mark('compile-start');
   try { await renderer.compileAsync(scene, camera); } catch { /* compileAsync дэмжихгүй бол алгасна */ }
+  performance.measure('compile', 'compile-start');
 
   let intro = true;
   let overview = false;
@@ -177,7 +181,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   renderer.setAnimationLoop(loop);
   onProgress(100, 'Бэлэн!');
 
-  if (import.meta.env.DEV) window.__ayan = { renderer, scene, camera };
+  if (import.meta.env.DEV || location.search.includes('debug')) window.__ayan = { renderer, scene, camera, buildMs };
 
   // ---------- view интерфейс (app.js ашиглана) ----------
   return {

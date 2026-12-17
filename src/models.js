@@ -60,6 +60,7 @@ export function animal(type) {
   neck.position.set(cfg.L / 2 - 0.1, y + cfg.H * 0.2, 0);
   const angle = type === 'cow' || type === 'sheep' || type === 'dog' ? -0.3 : -0.6;
   neck.rotation.z = angle;
+  neck.userData.dynamic = true; // stAnimals хүзүүг хөдөлгөнө
   neck.add(box(0.32, cfg.neck + 0.2, 0.3, cfg.c, 0, cfg.neck / 2, 0));
   const headC = type === 'sheep' ? '#2a2a2a' : cfg.c;
   const head = box(cfg.head, 0.32, 0.3, headC, cfg.head / 2 - 0.1, cfg.neck + 0.05, 0);
