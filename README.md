@@ -31,10 +31,12 @@ npm run dev
 | `src/main.js` | Камерын нислэг, карт, сорил, гэрчилгээ |
 | `src/style.css` | Харагдах байдал |
 
-## Интернэтэд байршуулах (үнэгүй)
+## Интернэтэд байршуулах (Cloudflare)
+
+Сайт: https://mongol-ayan.erkhes-labs.workers.dev
+
+Өөрчлөлт хийсний дараа дахин байршуулах:
 
 ```bash
-npm run build
+npm run deploy
 ```
-
-Үүсэх `dist` хавтсыг https://app.netlify.com/drop хуудас руу чирж оруулахад л хангалттай. Эсвэл Vercel, GitHub Pages ашиглаж болно.
