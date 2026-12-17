@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { meanderTexture } from './sprites.js';
 
 // ---------- Туслах функцууд ----------
 const matCache = new Map();
@@ -146,10 +147,12 @@ export function person({ deel = '#1f5fa8', belt = '#f2b632', hat = 'loovuuz', sk
 }
 
 // ---------- Гэр ----------
+let bandMat;
+const gerBand = () => (bandMat ||= new THREE.MeshStandardMaterial({ map: meanderTexture('#1f4e8c', '#f2b632', 14), roughness: 0.9 }));
 export function ger(scale = 1) {
   const g = new THREE.Group();
   g.add(cyl(2.5, 2.5, 1.6, '#f5f1e6', 0, 0.8, 0, 20));
-  g.add(cyl(2.52, 2.52, 0.18, '#2a5fa8', 0, 1.45, 0, 20));
+  g.add(mesh(new THREE.CylinderGeometry(2.52, 2.52, 0.3, 20, 1, true), gerBand(), 0, 1.4, 0));
   g.add(cyl(2.52, 2.52, 0.12, '#2a5fa8', 0, 0.2, 0, 20));
   g.add(cone(2.8, 1.3, '#f5f1e6', 0, 2.25, 0, 20));
   g.add(cyl(0.45, 0.45, 0.15, '#c87533', 0, 2.88, 0, 12));

@@ -13,6 +13,9 @@ const isNarrow = () => innerWidth <= 760;
 const SAVE_KEY = 'mongol-ayan-progress';
 const done = new Set(JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'));
 const save = () => localStorage.setItem(SAVE_KEY, JSON.stringify([...done]));
+const FOUND_KEY = 'mongol-ayan-found';
+const found = new Set(JSON.parse(localStorage.getItem(FOUND_KEY) || '[]'));
+const saveFound = () => localStorage.setItem(FOUND_KEY, JSON.stringify([...found]));
 
 // ---------- 3D ----------
 const canvas = $('scene');
@@ -47,6 +50,55 @@ const ui = {
 };
 
 const world = buildWorld(scene, ui);
+const allItems = world.stations.flatMap((g) => g.userData.items);
+const syncStars = () => allItems.forEach((o) => (o.userData.star.visible = !found.has(o.userData.itemKey)));
+syncStars();
+
+function renderFound() {
+  const items = world.stations[current].userData.items;
+  const n = items.filter((o) => found.has(o.userData.itemKey)).length;
+  $('c-found').innerHTML = `<span class="star">✦</span> Нээлт: <b>${n} / ${items.length}</b>` + (n === items.length ? ' · Бүгдийг нээлээ!' : '');
+  $('found-total').textContent = `✦ ${found.size}/${allItems.length}`;
+}
+
+function discover(owner, ev) {
+  const key = owner.userData.itemKey;
+  if (!key || found.has(key)) return;
+  found.add(key); saveFound();
+  owner.userData.star.visible = false;
+  floatText('+1 ✦', ev.clientX, ev.clientY);
+  sfx.playCorrect();
+  renderFound();
+  const items = world.stations[current].userData.items;
+  if (items.every((o) => found.has(o.userData.itemKey))) {
+    setTimeout(() => { ui.toast('✦ Гайхалтай!', 'Энэ өртөөний бүх нууцыг нээлээ!'); sfx.playReward(); confetti(40); }, 900);
+  }
+}
+
+function floatText(txt, x, y) {
+  const d = document.createElement('div');
+  d.className = 'float-text';
+  d.textContent = txt;
+  d.style.left = x + 'px'; d.style.top = y + 'px';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1200);
+}
+
+function confetti(n = 90) {
+  const colors = ['#c4272f', '#1f4e8c', '#f2b632', '#ffffff', '#2e9d4f'];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[i % colors.length];
+    c.style.animationDelay = Math.random() * 0.5 + 's';
+    c.style.animationDuration = 1.8 + Math.random() * 1.4 + 's';
+    c.style.setProperty('--dx', (Math.random() - 0.5) * 200 + 'px');
+    c.style.setProperty('--r', Math.random() * 900 + 'deg');
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
 
 // ---------- Камерын нислэг ----------
 let current = 0;
@@ -63,22 +115,39 @@ function camFor(i) {
   };
 }
 
-function goTo(i, { instant = false } = {}) {
+function flyTo(pos, look, arcScale = 0.25) {
+  const dist = camera.position.distanceTo(pos);
+  flight = {
+    fromP: camera.position.clone(), toP: pos,
+    fromT: controls.target.clone(), toT: look,
+    t: 0, dur: Math.min(3.2, 1.4 + dist / 60), arc: Math.min(25, dist * arcScale),
+  };
+  controls.enabled = false;
+  sfx.playWhoosh();
+}
+
+let overview = false;
+function showOverview() {
+  overview = true;
+  $('card').classList.add('hidden');
+  controls.maxDistance = 420;
+  world.clouds.visible = false;
+  scene.fog.near = 380; scene.fog.far = 1100;
+  flyTo(new THREE.Vector3(0, 210, 190), new THREE.Vector3(0, 0, -20), 0);
+  ui.toast('🗺 Тойм зураг', 'Өртөөний нэр дээр дарж тийшээ нисээрэй.');
+  updateViewOffset();
+  renderProgress();
+}
+
+function goTo(i) {
   current = (i + stations.length) % stations.length;
+  overview = false;
+  controls.maxDistance = 45;
+  world.clouds.visible = true;
+  scene.fog.near = 150; scene.fog.far = 560;
+  $('card').classList.remove('hidden');
   const { pos, look } = camFor(current);
-  if (instant) {
-    camera.position.copy(pos);
-    controls.target.copy(look);
-  } else {
-    const dist = camera.position.distanceTo(pos);
-    flight = {
-      fromP: camera.position.clone(), toP: pos,
-      fromT: controls.target.clone(), toT: look,
-      t: 0, dur: Math.min(3.2, 1.4 + dist / 60), arc: Math.min(25, dist * 0.25),
-    };
-    controls.enabled = false;
-    sfx.playWhoosh();
-  }
+  flyTo(pos, look);
   world.sun.position.set(look.x + 40, 60, look.z + 30);
   world.sun.target.position.copy(look);
   renderCard();
@@ -110,6 +179,7 @@ function renderCard() {
   $('quiz-btn').textContent = done.has(s.id) ? '🎯 Сорил дахин өгөх' : '🎯 Сорил өгч шагай авах';
   $('quiz-btn').classList.remove('hidden');
   $('card').classList.remove('collapsed');
+  renderFound();
   requestAnimationFrame(updateViewOffset);
 }
 
@@ -150,6 +220,7 @@ function startQuiz() {
       done.add(s.id); save();
       r.innerHTML = `<div class="big-emoji">🦴</div><p><b>Гайхалтай!</b> Бүх асуултад зөв хариуллаа.${first ? '<br>Та шагай цуглууллаа!' : ''}</p>`;
       if (first) showReward();
+      else confetti(30);
     } else {
       r.innerHTML = `<div class="big-emoji">🤔</div><p>${s.quiz.length - mistakes} / ${s.quiz.length} зөв. Мэдээллээ дахин уншаад оролдоорой!</p>`;
     }
@@ -175,6 +246,7 @@ function startQuiz() {
 
 function showReward() {
   sfx.playReward();
+  confetti();
   const r = $('reward');
   r.classList.remove('hidden');
   r.style.animation = 'none'; void r.offsetWidth; r.style.animation = '';
@@ -187,7 +259,7 @@ function renderProgress() {
   p.innerHTML = '';
   stations.forEach((s, i) => {
     const d = document.createElement('div');
-    d.className = 'slot' + (done.has(s.id) ? ' got' : '') + (i === current ? ' cur' : '');
+    d.className = 'slot' + (done.has(s.id) ? ' got' : '') + (i === current && !overview ? ' cur' : '');
     d.textContent = done.has(s.id) ? '🦴' : i + 1;
     d.title = s.title;
     d.onclick = (e) => { e.stopPropagation(); goTo(i); };
@@ -219,6 +291,7 @@ function openMenu() {
 function showCert() {
   $('cert-name').value = localStorage.getItem('mongol-ayan-name') || '';
   const d = new Date();
+  $('cert-stats').textContent = `🦴 ${done.size} шагай · ✦ ${found.size} / ${allItems.length} нээлт`;
   $('cert-date').textContent = `${d.getFullYear()} оны ${d.getMonth() + 1}-р сарын ${d.getDate()}`;
   $('cert').classList.remove('hidden');
 }
@@ -235,8 +308,9 @@ function pick(e) {
   const hits = raycaster.intersectObjects(world.stations, true);
   for (const h of hits) {
     let o = h.object;
-    while (o && !o.userData.info) o = o.parent;
-    if (o) return o.userData.info;
+    if (!o.visible) continue;
+    while (o && !o.userData.info && o.userData.goto === undefined) o = o.parent;
+    if (o) return o.userData.goto !== undefined ? { goto: o.userData.goto } : { inf: o.userData.info, owner: o };
   }
   return null;
 }
@@ -247,10 +321,16 @@ canvas.addEventListener('pointerup', (e) => {
   const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]);
   downAt = null;
   if (moved > 8) return;
-  const inf = pick(e);
-  if (!inf) return;
+  const hit = pick(e);
+  if (!hit) return;
+  if (hit.goto !== undefined) {
+    if (overview || hit.goto !== current) goTo(hit.goto);
+    return;
+  }
+  const { inf, owner } = hit;
   if (inf.text !== '...') ui.toast(inf.title, inf.text);
   inf.onClick?.();
+  discover(owner, e);
 });
 if (!isTouch) {
   let last = 0;
@@ -300,6 +380,7 @@ $('next').onclick = () => goTo(current + 1);
 $('quiz-btn').onclick = startQuiz;
 $('c-collapse').onclick = () => { $('card').classList.toggle('collapsed'); updateViewOffset(); };
 $('btn-menu').onclick = openMenu;
+$('btn-map').onclick = showOverview;
 $('menu-close').onclick = () => $('menu').classList.add('hidden');
 $('menu').onclick = (e) => { if (e.target.id === 'menu') $('menu').classList.add('hidden'); };
 $('btn-sound').onclick = () => { sfx.setMuted(!sfx.isMuted()); $('btn-sound').textContent = sfx.isMuted() ? '🔇' : '🔊'; };
@@ -309,6 +390,7 @@ $('cert-close').onclick = () => $('cert').classList.add('hidden');
 $('cert-reset').onclick = () => {
   if (!confirm('Цуглуулсан бүх шагайг устгаж шинээр эхлэх үү?')) return;
   done.clear(); save();
+  found.clear(); saveFound(); syncStars();
   $('cert').classList.add('hidden');
   goTo(0);
 };
@@ -343,6 +425,16 @@ function loop() {
     camera.lookAt(controls.target);
   } else {
     controls.update();
+  }
+  // Нэрийн шошгыг зайнаас хамааруулан томруулж, ойрхон үед нууна
+  for (const g of world.stations) {
+    const l = g.userData.label;
+    const d = camera.position.distanceTo(g.position);
+    const h = THREE.MathUtils.clamp(d * 0.05, 2.2, 11);
+    l.scale.set(h * l.userData.aspect, h, 1);
+    l.position.y = 10 + h * 0.6;
+    l.material.opacity = THREE.MathUtils.smoothstep(d, 26, 42);
+    l.visible = l.material.opacity > 0.02;
   }
   renderer.render(scene, camera);
   requestAnimationFrame(loop);

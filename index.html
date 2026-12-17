@@ -17,15 +17,17 @@
       <h1>Монгол Аян</h1>
       <p>Монгол соёлын 10 өртөөгөөр 3D аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!</p>
       <button id="start" class="btn big">Аяллыг эхлүүлэх ▶</button>
-      <p class="hint">Чирж эргүүлэх · Объект дээр дарж мэдээлэл авах</p>
+      <p class="hint">✦ Алтан одтой зүйлс дээр дарж нууцыг нээгээрэй · Чирж эргүүлнэ</p>
     </div>
   </div>
 
   <!-- Дээд мөр -->
   <header id="hud" class="hidden">
     <div class="logo">Монгол Аян</div>
+    <div id="found-total" class="found-total" title="Нээлт"></div>
     <div id="progress" title="Цуглуулсан шагай"></div>
     <div class="hud-btns">
+      <button id="btn-map" class="icon-btn" title="Тойм зураг">🗺</button>
       <button id="btn-sound" class="icon-btn" title="Дуу">🔊</button>
       <button id="btn-menu" class="icon-btn" title="Бүх өртөө">☰</button>
     </div>
@@ -39,6 +41,7 @@
         <div class="card-step" id="c-step"></div>
         <h2 id="c-title"></h2>
         <div class="card-sub" id="c-sub"></div>
+        <div class="card-found" id="c-found"></div>
       </div>
       <button id="c-collapse" class="icon-btn small" title="Хураах">▾</button>
     </div>
@@ -75,6 +78,7 @@
         <h2>Монгол соёлын элч</h2>
         <input id="cert-name" placeholder="Нэрээ бичнэ үү" maxlength="40" />
         <p>Монгол Аяны 10 өртөөг бүгдийг амжилттай туулж, 10 шагай цуглуулсан тул энэхүү гэрчилгээг олгов.</p>
+        <div class="cert-stats" id="cert-stats"></div>
         <div class="cert-date" id="cert-date"></div>
       </div>
       <div class="cert-btns">

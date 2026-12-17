@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { M, mesh, box, cyl, sph, cone, info, animal, person, ger, urts, cart, morinKhuur, drum, yatga, bowl, buuz, shagai, mongoliaMap, geoToLocal } from './models.js';
 import { soyomboTexture, flagTexture } from './soyombo.js';
 import * as sfx from './audio.js';
+import { labelSprite, starSprite, textSprite, sunSprite } from './sprites.js';
+import { stations as CONTENT } from './content.js';
 
 // Өртөөнүүдийн байрлал (x, z) — зам эдгээрийг дайрч өнгөрнө
 export const STATION_POS = [
@@ -13,7 +15,6 @@ export const STATION_POS = [
 export const CAMERA = {
   default: { off: [0, 8, 17], look: [0, 2, 0] },
   ethnic: { off: [0, 15, 13], look: [0, 0.5, 0.5] },
-  games: { off: [0, 7, 12], look: [0, 1, 0] },
   food: { off: [0, 7, 11], look: [0, 1.2, 0] },
 };
 
@@ -35,6 +36,10 @@ export function buildWorld(scene, ui) {
   }
   skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3));
   scene.add(new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false })));
+  const sunDisc = sunSprite();
+  sunDisc.position.set(40, 60, 30).normalize().multiplyScalar(600);
+  sunDisc.scale.setScalar(140);
+  scene.add(sunDisc);
 
   const hemi = new THREE.HemisphereLight('#dff3ff', '#8a7a4a', 1.1);
   scene.add(hemi);
@@ -139,7 +144,22 @@ export function buildWorld(scene, ui) {
     const gg = ger(0.9);
     gg.position.set(x, 0, z);
     gg.rotation.y = Math.random() * 6;
+    addSmoke(gg, 0.25, 3.7, 0);
     scene.add(gg);
+  }
+
+  // Тэнгэрт эргэлдэх бүргэдүүд
+  for (let i = 0; i < 6; i++) {
+    const b = bird();
+    const cx = -160 + i * 65, cz = -20 + Math.sin(i * 2) * 20, r = 14 + (i % 3) * 6, h = 24 + (i % 2) * 8, sp = 0.25 + (i % 3) * 0.05;
+    scene.add(b);
+    updaters.push((dt, t) => {
+      const a = t * sp + i * 1.7;
+      b.position.set(cx + Math.cos(a) * r, h + Math.sin(t * 0.7 + i) * 1.5, cz + Math.sin(a) * r);
+      b.rotation.set(-0.3, -a - Math.PI / 2, 0, 'YXZ');
+      const flap = Math.sin(t * 2 + i) > 0.6 ? Math.sin(t * 14) * 0.5 : 0.08;
+      b.userData.l.rotation.x = flap; b.userData.r.rotation.x = -flap;
+    });
   }
 
   // ---------- 10 өртөө ----------
@@ -153,12 +173,84 @@ export function buildWorld(scene, ui) {
     g.add(base);
     g.add(cyl(9.5, 9.6, 0.24, '#2a5fa8', 0, 0.1, 0, 28));
     fn(g, ui);
+
+    // Дээгүүр хөвөх нэрийн шошго (дарвал тэр өртөө рүү нисна)
+    const label = labelSprite(CONTENT[i].icon, i + 1, CONTENT[i].title);
+    label.position.set(0, 12, 0);
+    label.userData.goto = i;
+    g.add(label);
+    g.userData.label = label;
+
+    // Дарж болох объект бүрийн дээр алтан од — нээлт
+    g.updateMatrixWorld(true);
+    const items = g.children.filter((o) => o.userData.info);
+    items.forEach((o, k) => {
+      const box = new THREE.Box3().setFromObject(o);
+      const top = new THREE.Vector3((box.min.x + box.max.x) / 2, box.max.y + 0.8, (box.min.z + box.max.z) / 2);
+      o.worldToLocal(top);
+      const ws = o.getWorldScale(new THREE.Vector3()).x;
+      const star = starSprite();
+      star.position.copy(top);
+      star.scale.setScalar(1.1 / ws);
+      star.userData.baseY = top.y;
+      star.userData.amp = 0.18 / ws;
+      o.add(star);
+      o.userData.itemKey = `${i}:${k}`;
+      o.userData.star = star;
+    });
+    g.userData.items = items;
+    if (i === 2) addSmoke(items[0], 0.25, 3.7, 0);
     scene.add(g);
     return g;
   });
 
-  return { stations, sun, ground };
+  // Одыг бүжиглүүлэх
+  updaters.push((dt, t) => {
+    stations.forEach((g) => g.userData.items.forEach((o, k) => {
+      const s = o.userData.star;
+      if (!s.visible) return;
+      s.position.y = s.userData.baseY + Math.sin(t * 3 + k) * s.userData.amp;
+      s.material.rotation = Math.sin(t * 2 + k) * 0.3;
+    }));
+  });
+
+  return { stations, sun, ground, clouds };
 }
+
+// ------------------------------------------------------------
+function addSmoke(parent, x, y, z) {
+  const mat = new THREE.MeshStandardMaterial({ color: '#e8e8e8', transparent: true, opacity: 0.55, flatShading: true });
+  const puffs = [];
+  for (let i = 0; i < 5; i++) {
+    const p = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), mat);
+    parent.add(p);
+    puffs.push(p);
+  }
+  updaters.push((dt, t) => puffs.forEach((p, i) => {
+    const k = (t * 0.35 + i / 5) % 1;
+    p.position.set(x + Math.sin(k * 4 + i) * 0.3 + k * 0.8, y + k * 3.2, z);
+    p.scale.setScalar(0.5 + k * 1.6);
+  }));
+}
+
+function bird() {
+  const b = new THREE.Group();
+  const body = cone(0.25, 1.4, '#3a2a1e', 0, 0, 0, 5);
+  body.rotation.z = -Math.PI / 2;
+  b.add(body);
+  b.add(sph(0.2, '#e8dcc0', 0.75, 0.05, 0, 5));
+  const mk = (s) => {
+    const piv = new THREE.Group();
+    const w = box(0.7, 0.06, 1.8, '#4a3626', 0, 0, s * 0.9);
+    piv.add(w);
+    b.add(piv);
+    return piv;
+  };
+  b.userData.l = mk(1);
+  b.userData.r = mk(-1);
+  return b;
+}
+
 
 // ============================================================
 // 1. Төрийн бэлгэ тэмдэг
@@ -549,6 +641,12 @@ function stGames(g, ui) {
     pieces.push(s);
   }
   g.add(grp);
+  const sideLabels = pieces.map(() => SIDES.map((sd) => {
+    const t = textSprite(sd.n, { bg: 'rgba(196,39,47,.92)' });
+    t.visible = false;
+    grp.add(t);
+    return t;
+  }));
   let rolling = 0, result = [];
   info(grp, 'Шагай шидэх', '...', () => {
     if (rolling > 0) return;
@@ -574,6 +672,10 @@ function stGames(g, ui) {
         p.rotation.y = (i - 1.5) * 0.4;
       }
     });
+    sideLabels.forEach((arr, i) => arr.forEach((t, k) => {
+      t.visible = rolling <= 0 && result[i] === k;
+      t.position.set(pieces[i].position.x, 2.2 + (i % 2) * 0.35, 0);
+    }));
     if (rolling <= 0) {
       const names = result.map((r) => SIDES[r].n);
       const horses = result.filter((r) => r === 0).length;
