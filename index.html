@@ -10,6 +10,17 @@
 <body>
   <canvas id="scene"></canvas>
 
+  <!-- 2D хувилбарын тайз (WebGL ажиллахгүй үед) -->
+  <div id="stage2d" class="hidden" aria-hidden="true">
+    <div class="s2-hills"></div>
+    <div class="s2-center">
+      <div class="s2-icon" id="s2-icon"></div>
+      <div class="s2-num" id="s2-num"></div>
+      <div class="s2-title" id="s2-title"></div>
+      <div class="s2-sub" id="s2-sub"></div>
+    </div>
+  </div>
+
   <!-- Эхлэл -->
   <div id="intro" class="overlay">
     <div class="intro-box">
@@ -17,7 +28,16 @@
       <h1>Монгол Аян</h1>
       <p>Монгол соёлын 10 өртөөгөөр 3D аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!</p>
       <button id="start" class="btn big">Аяллыг эхлүүлэх ▶</button>
-      <p class="hint">✦ Алтан одтой зүйлс дээр дарж нууцыг нээгээрэй · Чирж эргүүлнэ</p>
+      <div id="load" class="load" role="progressbar" aria-label="Ачаалалт" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="load-bar"><i id="load-fill"></i></div>
+        <span id="load-text" aria-live="polite">Ачаалж байна…</span>
+      </div>
+      <div id="webgl-msg" class="webgl-msg hidden" role="status">
+        <b>⚠ 3D график</b>
+        <span id="webgl-reason"></span>
+      </div>
+      <p class="hint" id="intro-hint">✦ Алтан одтой зүйлс дээр дарж нууцыг нээгээрэй · Чирж эргүүлнэ</p>
+      <button id="start-2d" class="link-btn">3D ажиллахгүй байна уу? 2D хувилбараар үзэх</button>
     </div>
   </div>
 
@@ -89,6 +109,9 @@
     </div>
   </div>
 
+  <noscript>
+    <div class="overlay"><div class="intro-box"><h1>Монгол Аян</h1><p>Энэ сайтыг үзэхийн тулд хөтөч дээрээ JavaScript-ийг асаана уу.</p></div></div>
+  </noscript>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

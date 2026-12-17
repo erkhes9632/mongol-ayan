@@ -1,0 +1,49 @@
+// 2D хувилбар: WebGL ажиллахгүй үед (хуучин утас, хаалттай GPU, headless браузер).
+// Мэдээлэл, сорил, шагай, гэрчилгээ бүгд ажиллана; 3D-ийн оронд зурагт тайз харуулна.
+import { stations } from './content.js';
+import { soyomboSVG } from './soyombo-draw.js';
+
+const $ = (id) => document.getElementById(id);
+
+export function createView2D() {
+  const stage = $('stage2d');
+  const icon = $('s2-icon');
+  const num = $('s2-num');
+  const title = $('s2-title');
+  const sub = $('s2-sub');
+  document.body.classList.add('mode-2d');
+  stage.classList.remove('hidden');
+  const soy = soyomboSVG('#f5c518');
+
+  const show = (i) => {
+    const s = stations[i];
+    icon.innerHTML = '';
+    if (s.id === 'symbols') {
+      const img = document.createElement('img');
+      img.src = soy;
+      img.alt = 'Соёмбо';
+      icon.appendChild(img);
+    } else {
+      icon.textContent = s.icon;
+    }
+    num.textContent = `${i + 1} / ${stations.length}`;
+    title.textContent = s.title;
+    sub.textContent = s.subtitle;
+    stage.dataset.station = s.id;
+    stage.classList.remove('swap');
+    void stage.offsetWidth;
+    stage.classList.add('swap');
+  };
+
+  return {
+    mode: '2d',
+    totalItems: 0,
+    stationItemKeys: () => [],
+    syncStars() {},
+    start() { stage.classList.add('touring'); },
+    goTo: show,
+    overview() {},
+    get isOverview() { return false; },
+    relayout() {},
+  };
+}
