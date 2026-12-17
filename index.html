@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1f4e8c" />
+  <title>Монгол Аян — Монгол соёлоор аялах 3D аялал</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- Эхлэл -->
+  <div id="intro" class="overlay">
+    <div class="intro-box">
+      <img id="intro-soyombo" alt="" />
+      <h1>Монгол Аян</h1>
+      <p>Монгол соёлын 10 өртөөгөөр 3D аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!</p>
+      <button id="start" class="btn big">Аяллыг эхлүүлэх ▶</button>
+      <p class="hint">Чирж эргүүлэх · Объект дээр дарж мэдээлэл авах</p>
+    </div>
+  </div>
+
+  <!-- Дээд мөр -->
+  <header id="hud" class="hidden">
+    <div class="logo">Монгол Аян</div>
+    <div id="progress" title="Цуглуулсан шагай"></div>
+    <div class="hud-btns">
+      <button id="btn-sound" class="icon-btn" title="Дуу">🔊</button>
+      <button id="btn-menu" class="icon-btn" title="Бүх өртөө">☰</button>
+    </div>
+  </header>
+
+  <!-- Өртөөний карт -->
+  <section id="card" class="hidden">
+    <div class="card-head">
+      <div class="card-icon" id="c-icon"></div>
+      <div>
+        <div class="card-step" id="c-step"></div>
+        <h2 id="c-title"></h2>
+        <div class="card-sub" id="c-sub"></div>
+      </div>
+      <button id="c-collapse" class="icon-btn small" title="Хураах">▾</button>
+    </div>
+    <div class="card-tip" id="c-tip"></div>
+    <div class="card-body" id="c-body"></div>
+    <div class="card-foot">
+      <button id="prev" class="btn ghost">◀</button>
+      <button id="quiz-btn" class="btn">🎯 Сорил</button>
+      <button id="next" class="btn ghost">▶</button>
+    </div>
+  </section>
+
+  <!-- Мэдээллийн жижиг цонх -->
+  <div id="toast" class="hidden"><b id="t-title"></b><span id="t-text"></span></div>
+
+  <!-- Өртөөний цэс -->
+  <div id="menu" class="overlay hidden">
+    <div class="menu-box">
+      <h2>Өртөөнүүд</h2>
+      <ol id="menu-list"></ol>
+      <button class="btn ghost" id="menu-close">Хаах</button>
+    </div>
+  </div>
+
+  <!-- Шагнал -->
+  <div id="reward" class="hidden"><div class="reward-shagai">🦴</div><div>Шагай цуглууллаа!</div></div>
+
+  <!-- Гэрчилгээ -->
+  <div id="cert" class="overlay hidden">
+    <div class="cert-box">
+      <div class="cert-inner">
+        <img id="cert-soyombo" alt="" />
+        <div class="cert-label">ГЭРЧИЛГЭЭ</div>
+        <h2>Монгол соёлын элч</h2>
+        <input id="cert-name" placeholder="Нэрээ бичнэ үү" maxlength="40" />
+        <p>Монгол Аяны 10 өртөөг бүгдийг амжилттай туулж, 10 шагай цуглуулсан тул энэхүү гэрчилгээг олгов.</p>
+        <div class="cert-date" id="cert-date"></div>
+      </div>
+      <div class="cert-btns">
+        <button class="btn" id="cert-print">🖨 Хэвлэх</button>
+        <button class="btn ghost" id="cert-close">Хаах</button>
+        <button class="btn ghost" id="cert-reset">Шинээр эхлэх</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
