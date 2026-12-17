@@ -2,10 +2,14 @@
 // 3D хэсэг (three.js ~600 КБ) тусдаа файлд тул эхлэл дэлгэц шууд гарна.
 import { ui, attachApp } from './app.js';
 import { webglSupport, REASON_TEXT } from './webgl.js';
+import { UI } from './icons.js';
+import '@fontsource/noto-sans-mongolian/mongolian-400.css';
+
+let label = 'Аяллыг эхлүүлэх';
 
 const $ = (id) => document.getElementById(id);
 const startBtn = $('start');
-const START_LABEL = startBtn.textContent;
+const startLabel = (txt) => { startBtn.innerHTML = UI.play; startBtn.append(txt); };
 
 // ---------- Ачаалалтын явц ----------
 let shown = 0;
@@ -26,7 +30,7 @@ function ready(app) {
   clearInterval(creep);
   $('load').classList.add('done');
   startBtn.disabled = false;
-  startBtn.textContent = START_LABEL;
+  startLabel(label);
   startBtn.onclick = app.start;
   startBtn.focus({ preventScroll: true });
 }
@@ -38,12 +42,13 @@ async function start2D(reason) {
   const { createView2D } = await import('./view2d.js');
   const app = attachApp(createView2D());
   $('intro-hint').textContent = 'Мэдээллийг уншиж, сорил өгөөд шагай цуглуулаарай.';
+  $('intro-lead').innerHTML = 'Монгол соёлын 10 өртөөгөөр аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!';
   $('webgl-msg').classList.toggle('hidden', reason === 'forced');
   $('webgl-reason').textContent = REASON_TEXT[reason] || REASON_TEXT.error;
   $('start-2d').classList.add('hidden');
   setProgress(100, '2D хувилбар бэлэн');
+  label = '2D аяллыг эхлүүлэх';
   ready(app);
-  startBtn.textContent = '2D аяллыг эхлүүлэх ▶';
 }
 
 // ---------- 3D ----------

@@ -20,7 +20,7 @@ function roundRect(g, x, y, w, h, r) {
 }
 
 // Өртөөний дээгүүр хөвөх нэрийн шошго
-export function labelSprite(icon, n, title) {
+export function labelSprite(n, title) {
   const H = 150;
   const c = document.createElement('canvas');
   const g = c.getContext('2d');
@@ -129,4 +129,31 @@ export function sunSprite() {
   g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: toTexture(c), transparent: true, depthWrite: false, fog: false }));
   return s;
+}
+
+// Зөөлөн үүл (3 хувилбар)
+const cloudTex = [];
+export function cloudSprite(v = 0) {
+  if (!cloudTex[v]) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 112;
+    const g = c.getContext('2d');
+    let seed = v * 97 + 13;
+    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const blobs = [];
+    for (let i = 0; i < 9; i++) blobs.push([40 + rnd() * 176, 52 + rnd() * 22, 22 + rnd() * 26]);
+    // Доод талын сүүдэр, дараа нь цагаан
+    for (const [pass, col, dy] of [[0, '205,218,232', 8], [1, '255,255,255', 0]]) {
+      for (const [x, y, r] of blobs) {
+        const grd = g.createRadialGradient(x, y + dy, r * 0.2, x, y + dy, r);
+        grd.addColorStop(0, `rgba(${col},${pass ? 0.95 : 0.6})`);
+        grd.addColorStop(0.6, `rgba(${col},${pass ? 0.75 : 0.35})`);
+        grd.addColorStop(1, `rgba(${col},0)`);
+        g.fillStyle = grd;
+        g.beginPath(); g.arc(x, y + dy, r, 0, Math.PI * 2); g.fill();
+      }
+    }
+    cloudTex[v] = toTexture(c);
+  }
+  return new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex[v], transparent: true, depthWrite: false, fog: false, opacity: 0.92 }));
 }

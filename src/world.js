@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { M, mesh, box, cyl, sph, cone, info, animal, person, ger, urts, cart, morinKhuur, drum, yatga, bowl, buuz, shagai, mongoliaMap, geoToLocal } from './models.js';
 import { soyomboTexture, flagTexture } from './soyombo.js';
 import * as sfx from './audio.js';
-import { labelSprite, starSprite, textSprite, sunSprite } from './sprites.js';
+import { labelSprite, starSprite, textSprite, sunSprite, cloudSprite } from './sprites.js';
 import { stations as CONTENT } from './content.js';
 import { mergeRigid } from './merge.js';
 
@@ -25,7 +25,18 @@ export const updaters = [];
 // Main thread-ийг удаан түгжихгүйн тулд хэсэг хэсгээр нь бүтээж, хооронд нь хөтөчид амсхийх боломж өгнө
 const yieldTask = () => new Promise((r) => (globalThis.scheduler?.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
 
+const MONGOL_FONT = '"Noto Sans Mongolian"';
+let mongolFontReady = false;
+async function loadMongolFont() {
+  try {
+    const t = new Promise((r) => setTimeout(() => r([]), 4000));
+    const faces = await Promise.race([document.fonts.load(`64px ${MONGOL_FONT}`, 'ᠮᠣᠩᠭᠣᠯ'), t]);
+    mongolFontReady = faces.length > 0;
+  } catch { mongolFontReady = false; }
+}
+
 export async function buildWorld(scene, ui) {
+  const fontP = loadMongolFont();
   // Тэнгэр, манан
   scene.background = new THREE.Color('#cfe8f3');
   scene.fog = new THREE.Fog('#cfe8f3', 150, 560);
@@ -110,34 +121,22 @@ export async function buildWorld(scene, ui) {
   tube.receiveShadow = true;
   scene.add(tube);
 
-  // Алсын уулс (нэг geometry болгон нийлүүлнэ)
-  const mountains = new THREE.Group();
-  for (let i = 0; i < 46; i++) {
-    const a = (i / 46) * Math.PI * 2;
-    const r = 250 + Math.sin(i * 7.3) * 30;
-    const h = 30 + Math.abs(Math.sin(i * 3.1)) * 45;
-    const m = cone(25 + Math.abs(Math.cos(i * 2.2)) * 20, h, i % 3 ? '#8e9fb5' : '#7d8ea6', Math.cos(a) * r * 1.3, h / 2 - 2, Math.sin(a) * r - 20, 6);
-    m.castShadow = false;
-    mountains.add(m);
-    if (h > 55) {
-      const cap = cone(10, h * 0.28, '#f4f7fb', m.position.x, h - h * 0.14 - 2, m.position.z, 6);
-      cap.castShadow = false;
-      mountains.add(cap);
-    }
-  }
-  scene.add(mergeRigid(mountains));
+  // Алсын уулс: олон давхар зөөлөн нуруу. Холын давхар цайвар, хөхөвтөр (агаарын гүн)
+  scene.add(ridges());
+  // Газрын захаас уулс хүртэлх зай — манантай алсын тал
+  const outer = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1300, 1, 1), new THREE.MeshStandardMaterial({ color: '#a7bd6c', roughness: 1 }));
+  outer.rotation.x = -Math.PI / 2;
+  outer.position.set(0, -0.6, -20);
+  outer.receiveShadow = true;
+  scene.add(outer);
 
-  // Үүл
+  // Үүл: зөөлөн ирмэгтэй billboard
   const clouds = new THREE.Group();
   for (let i = 0; i < 18; i++) {
-    const c = new THREE.Group();
-    for (let k = 0; k < 4; k++) {
-      const s = sph(3 + Math.random() * 3, M('#ffffff', { roughness: 1 }), k * 4 - 6, Math.random() * 2, Math.random() * 3, 7);
-      s.castShadow = false;
-      c.add(s);
-    }
-    mergeRigid(c);
-    c.position.set(-260 + Math.random() * 520, 45 + Math.random() * 20, -150 + Math.random() * 200);
+    const c = cloudSprite(i % 3);
+    const w = 38 + Math.random() * 34;
+    c.scale.set(w, w * 0.42, 1);
+    c.position.set(-260 + Math.random() * 520, 48 + Math.random() * 22, -170 + Math.random() * 200);
     clouds.add(c);
   }
   scene.add(clouds);
@@ -185,6 +184,7 @@ export async function buildWorld(scene, ui) {
 
   // ---------- 10 өртөө ----------
   const builders = [stSymbols, stMusic, stHome, stClothes, stAnimals, stFood, stNaadam, stEthnic, stGames, stHistory];
+  await fontP;
   const stations = [];
   for (let i = 0; i < builders.length; i++) {
     await yieldTask();
@@ -199,7 +199,7 @@ export async function buildWorld(scene, ui) {
     fn(g, ui);
 
     // Дээгүүр хөвөх нэрийн шошго (дарвал тэр өртөө рүү нисна)
-    const label = labelSprite(CONTENT[i].icon, i + 1, CONTENT[i].title);
+    const label = labelSprite(i + 1, CONTENT[i].title);
     label.position.set(0, 12, 0);
     label.userData.goto = i;
     g.add(label);
@@ -257,6 +257,49 @@ function addSmoke(parent, x, y, z) {
     p.position.set(x + Math.sin(k * 4 + i) * 0.3 + k * 0.8, y + k * 3.2, z);
     p.scale.setScalar(0.5 + k * 1.6);
   }));
+}
+
+// Олон давхар уулын нуруу — нэг mesh, vertex өнгөтэй, гэрэлгүй (зөөлөн харагдана)
+function ridges() {
+  const haze = new THREE.Color('#cfe8f3');
+  const snow = new THREE.Color('#f4f7fb');
+  const layers = [
+    { R: 300, h: 10, amp: 16, col: '#7d9468', haze: 0.18, seed: 1.3 },
+    { R: 370, h: 26, amp: 26, col: '#6f84a2', haze: 0.32, seed: 2.7 },
+    { R: 450, h: 44, amp: 40, col: '#8396b3', haze: 0.5, seed: 4.1, snow: 70 },
+    { R: 560, h: 70, amp: 58, col: '#a2b2c9', haze: 0.66, seed: 5.9, snow: 104 },
+  ];
+  const N = 320;
+  const pos = [], col = [], idx = [];
+  const c = new THREE.Color();
+  for (const L of layers) {
+    const start = pos.length / 3;
+    const base = new THREE.Color(L.col);
+    for (let j = 0; j <= N; j++) {
+      const a = (j / N) * Math.PI * 2;
+      const n = 0.5 + 0.26 * Math.sin(3 * a + L.seed) + 0.13 * Math.sin(7 * a + L.seed * 2.1)
+        + 0.07 * Math.sin(13 * a + L.seed * 3.3) + 0.035 * Math.sin(29 * a + L.seed);
+      const north = 1 + 0.55 * Math.max(0, -Math.sin(a)); // хойд зүгт өндөр
+      const ht = (L.h + L.amp * n) * north;
+      const x = Math.cos(a) * L.R * 1.35, z = Math.sin(a) * L.R - 20;
+      // 3 мөр: суурь (манантай), дунд, орой
+      pos.push(x, -3, z, x, ht * 0.55, z, x, ht, z);
+      c.copy(base).lerp(haze, Math.min(1, L.haze + 0.45)); col.push(c.r, c.g, c.b);
+      c.copy(base).lerp(haze, L.haze + 0.12); col.push(c.r, c.g, c.b);
+      c.copy(base).lerp(haze, L.haze);
+      if (L.snow && ht > L.snow) c.lerp(snow, Math.min(0.85, (ht - L.snow) / 30)).lerp(haze, L.haze * 0.4);
+      col.push(c.r, c.g, c.b);
+    }
+    for (let j = 0; j < N; j++) {
+      const k = start + j * 3, k2 = k + 3;
+      idx.push(k, k2, k + 1, k2, k2 + 1, k + 1, k + 1, k2 + 1, k + 2, k2 + 1, k2 + 2, k + 2);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false }));
 }
 
 function bird() {
@@ -342,7 +385,7 @@ function stMusic(g) {
   const k = morinKhuur();
   k.position.set(0, 0.8, -1.5);
   k.scale.setScalar(1.8);
-  info(k, 'Морин хуур', 'Хамгийн эрхэм уламжлалт хөгжим. Аялгуу эгшиглэж байна... 🎶', () => {
+  info(k, 'Морин хуур', 'Хамгийн эрхэм уламжлалт хөгжим. Аялгуу эгшиглэж байна…', () => {
     sfx.playMorinKhuur();
     k.userData.playUntil = performance.now() + 6500;
   });
@@ -577,7 +620,7 @@ function stNaadam(g) {
   arrow.userData.dynamic = true;
   g.add(arrow);
   let flying = null;
-  info(wall, 'Сур харваа', 'Сурыг онолоо! 🎯 Харваачид 75 метрийн цаанаас бай онодог.', () => {
+  info(wall, 'Сур харваа', 'Сурыг онолоо! Харваачид 75 метрийн цаанаас бай онодог.', () => {
     const alive = targets.filter((t) => t.visible);
     if (!alive.length) { targets.forEach((t) => (t.visible = true)); return; }
     const tg = alive[Math.floor(Math.random() * alive.length)];
@@ -711,9 +754,9 @@ function stGames(g, ui) {
       const horses = result.filter((r) => r === 0).length;
       const allSame = result.every((r) => r === result[0]);
       let msg = names.join(' · ');
-      if (horses === 4) { msg += ' — Дөрвөн морь! Та ялалаа! 🏆'; sfx.playReward(); }
-      else if (allSame) { msg += ' — Бүгд ижил! Сайхан шидэлт! 🎉'; sfx.playReward(); }
-      else msg += horses ? ` — ${horses} морь буулаа 🐎` : ' — Дахин шидээрэй!';
+      if (horses === 4) { msg += ' — Дөрвөн морь! Та ялалаа!'; sfx.playReward(); }
+      else if (allSame) { msg += ' — Бүгд ижил! Сайхан шидэлт!'; sfx.playReward(); }
+      else msg += horses ? ` — ${horses} морь буулаа` : ' — Дахин шидээрэй!';
       ui.toast('Шагай', msg);
     }
   });
@@ -784,7 +827,21 @@ function stHistory(g) {
   const x = c.getContext('2d');
   x.fillStyle = '#efe4c8'; x.fillRect(0, 0, 128, 256);
   x.strokeStyle = '#3a2a1a'; x.lineWidth = 4; x.lineCap = 'round';
-  for (let col = 0; col < 4; col++) {
+  const script = CONTENT[9].script?.text;
+  if (mongolFontReady && script) {
+    // Жинхэнэ монгол бичиг: хэвтээ бичвэрийг 90° эргүүлэхэд зөв босоо болно
+    x.fillStyle = '#3a2a1a';
+    x.font = `64px ${MONGOL_FONT}`;
+    const w = x.measureText(script).width;
+    const k = Math.min(1, 216 / w);
+    x.save();
+    x.translate(64, (256 - w * k) / 2);
+    x.rotate(Math.PI / 2);
+    x.scale(k, k);
+    x.textBaseline = 'middle';
+    x.fillText(script, 0, 0);
+    x.restore();
+  } else for (let col = 0; col < 4; col++) {
     const cx = 100 - col * 26;
     x.beginPath(); x.moveTo(cx, 16); x.lineTo(cx, 240); x.stroke();
     for (let k = 0; k < 9; k++) {
@@ -801,7 +858,7 @@ function stHistory(g) {
   stele.add(face);
   stele.position.set(5, 0.2, 1.5);
   stele.rotation.y = -0.5;
-  info(stele, 'Монгол бичиг', 'Дээрээс доош, зүүнээс баруун тийш бичдэг уламжлалт босоо бичиг.');
+  info(stele, 'Монгол бичиг', mongolFontReady ? '«Монгол» гэж бичжээ. Дээрээс доош, зүүнээс баруун тийш бичдэг уламжлалт босоо бичиг.' : 'Дээрээс доош, зүүнээс баруун тийш бичдэг уламжлалт босоо бичиг.');
   g.add(stele);
   // Нууц товчоо — ном
   const book = new THREE.Group();

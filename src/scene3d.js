@@ -123,10 +123,13 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   function relayout() {
     const w = innerWidth, h = innerHeight;
     const card = $('card');
-    let ox = 0, oy = $('hud').classList.contains('hidden') ? 0 : -30;
+    // Толгой (дээр) ба самбар (доор/баруун) эзэлсэн хэсгийг хасаж, үлдсэн талбайн төвд харуулна
+    const hud = $('hud');
+    const top = hud.classList.contains('hidden') ? 0 : hud.getBoundingClientRect().height;
+    let ox = 0, oy = -top / 2;
     if (!card.classList.contains('hidden')) {
       const rc = card.getBoundingClientRect();
-      if (isNarrow()) oy = (h - rc.top - 60) / 2;
+      if (isNarrow()) oy = (h - rc.top) / 2 - top / 2;
       else ox = (rc.width + 16) / 2;
     }
     camera.setViewOffset(w, h, ox, oy, w, h);
