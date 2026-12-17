@@ -36,6 +36,11 @@ npm run dev
 | `src/icons.js` | Бүх SVG дүрс (өртөө, товч). Emoji ашиглахгүй |
 | `src/sheet.js` | Мобайлын чирдэг самбар (bottom sheet) |
 | `src/merge.js` | Хөдөлгөөнгүй 3D хэсгүүдийг нэгтгэж draw call багасгах |
+| `src/styles/tokens.css` | Дизайн токен: өнгө, фонт, зай, хөдөлгөөн. Шинэ утга энд л нэмнэ |
+| `src/ornaments.js` | Монгол хээ (түмэн насан, өлзий) — зөвхөн гол цэгүүдэд |
+| `src/landscape.js` | Тал хээрийн SVG давхаргууд (эхлэл, 2D) |
+| `src/cert.js` | Canvas гэрчилгээ (PNG татах, хуваалцах) |
+| `design/DESIGN.md` | Дизайны шийдвэр, шүүмж, moodboard, контраст |
 | `src/style.css` | Харагдах байдал |
 
 ## Интернэтэд байршуулах (Cloudflare)

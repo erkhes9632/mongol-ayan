@@ -3,13 +3,57 @@
 import { ui, attachApp } from './app.js';
 import { webglSupport, REASON_TEXT } from './webgl.js';
 import { UI } from './icons.js';
+import { introLayers } from './landscape.js';
+import { soyomboMarkup } from './soyombo-draw.js';
 import '@fontsource/noto-sans-mongolian/mongolian-400.css';
+import '@fontsource/yeseva-one/cyrillic-400.css';
+import '@fontsource/yeseva-one/cyrillic-ext-400.css';
+import '@fontsource/yeseva-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
 
 let label = 'Аяллыг эхлүүлэх';
 
 const $ = (id) => document.getElementById(id);
 const startBtn = $('start');
 const startLabel = (txt) => { startBtn.innerHTML = UI.play; startBtn.append(txt); };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- Эхлэл: кино шиг нээлт ----------
+(function setupIntro() {
+  $('intro-soyombo').innerHTML = soyomboMarkup();
+  $('hud-soyombo').innerHTML = soyomboMarkup();
+  // Тал хээрийн давхаргууд (хол → ойр), тус бүр өөр гүнтэй
+  const land = $('intro-land');
+  land.innerHTML = introLayers().map((l) => `<div class="layer" style="--d:${l.depth}">${l.svg}</div>`).join('');
+  // Гарчгийг үсэг үсгээр нь гаргана
+  let i = 0;
+  document.querySelectorAll('#intro-title .w').forEach((w) => {
+    w.innerHTML = [...w.textContent].map((ch) => `<span class="ch" style="--i:${i++}" aria-hidden="true">${ch}</span>`).join('');
+  });
+  // Бусад нь гарчгийн дараа дараалан
+  [$('intro-lead'), document.querySelector('.intro-actions'), $('intro-hint'), $('start-2d')].forEach((el, k) => {
+    el.classList.add('reveal');
+    el.style.setProperty('--delay', `${620 + k * 70}ms`);
+  });
+  document.querySelector('.intro-stats').classList.add('reveal');
+  document.querySelector('.intro-stats').style.setProperty('--delay', '900ms');
+  // Хулганы parallax (зөвхөн хулганатай төхөөрөмж)
+  if (!reduced && matchMedia('(hover: hover)').matches) {
+    let raf = 0;
+    addEventListener('pointermove', (e) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; land.style.setProperty('--mx', ((e.clientX / innerWidth) * 2 - 1).toFixed(3)); });
+    }, { passive: true });
+  }
+})();
+
+// Эхлүүлэх товч: тал хээр рүү нисэж орох шилжилт, дараа нь аялал
+function launch(app) {
+  const intro = $('intro');
+  intro.classList.add('launch');
+  app.start();
+  setTimeout(() => intro.classList.add('hidden'), reduced ? 0 : 1000);
+}
 
 // ---------- Ачаалалтын явц ----------
 let shown = 0;
@@ -30,9 +74,9 @@ function ready(app) {
   clearInterval(creep);
   $('load').classList.add('done');
   startBtn.disabled = false;
+  startBtn.classList.remove('is-loading');
   startLabel(label);
-  startBtn.onclick = app.start;
-  startBtn.focus({ preventScroll: true });
+  startBtn.onclick = () => launch(app);
 }
 
 // ---------- 2D хувилбар ----------

@@ -1,20 +1,22 @@
 // Мобайл дээрх картыг доош/дээш чирж хэмжээг нь өөрчилдөг «bottom sheet».
-// Гурван байрлалд наалдана: min (зөвхөн гарчиг ба товч), mid (дэлгэцийн тал), max.
+// Гурван байрлалд наалдана: дэлгэцийн 25% / 60% / 95% (min нь гарчиг+товчноос багагүй).
+// Хажуу тийш шудрахад (swipe) onSwipe(±1) дуудагдана — өртөө солих.
 // Desktop (761px+) дээр энгийн хураах/дэлгэх товч хэвээр ажиллана.
 const isMobile = () => innerWidth <= 760;
 
-export function createSheet(card) {
+export function createSheet(card, { onSwipe } = {}) {
   const grab = card.querySelector('.sheet-grab');
   const head = card.querySelector('.card-head');
   let snap = 'mid';      // хэрэглэгчийн сүүлд сонгосон байрлал
   let fit = false;       // сорилын үед контентод тааруулна
 
-  const hudH = () => document.getElementById('hud').getBoundingClientRect().height;
   const heights = () => {
     const foot = card.querySelector('.card-foot');
-    const min = grab.offsetHeight + head.offsetHeight + (foot.classList.contains('hidden') ? 0 : foot.offsetHeight) + 14;
-    const max = innerHeight - hudH() - 10;
-    return { min, mid: Math.max(min, Math.min(max, innerHeight * 0.5)), max };
+    const need = grab.offsetHeight + head.offsetHeight + (foot.classList.contains('hidden') ? 0 : foot.offsetHeight) + 8;
+    const vh = innerHeight;
+    const max = Math.round(vh * 0.95);
+    const min = Math.min(max, Math.max(need, Math.round(vh * 0.25)));
+    return { min, mid: Math.max(min, Math.round(vh * 0.6)), max };
   };
 
   function apply() {
@@ -68,6 +70,21 @@ export function createSheet(card) {
     el.addEventListener('pointerup', onUp);
     el.addEventListener('pointercancel', onUp);
   }
+  // ---------- Хажуу тийш шудрах: өртөө солих ----------
+  let sw = null;
+  card.addEventListener('pointerdown', (e) => {
+    if (!isMobile() || !onSwipe || e.pointerType === 'mouse' || e.target.closest('button, input, #progress')) return;
+    sw = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
+  });
+  const endSwipe = (e) => {
+    if (!sw || e.pointerId !== sw.id) return;
+    const dx = e.clientX - sw.x, dy = e.clientY - sw.y, dt = performance.now() - sw.t;
+    sw = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6 && dt < 700) onSwipe(dx < 0 ? 1 : -1);
+  };
+  card.addEventListener('pointerup', endSwipe);
+  card.addEventListener('pointercancel', () => (sw = null));
+
   // Гараар: дээш/доош сумаар хэмжээ солих
   grab.addEventListener('keydown', (e) => {
     const order = ['min', 'mid', 'max'];

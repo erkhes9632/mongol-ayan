@@ -1,6 +1,6 @@
 // Бүх дууг WebAudio-гоор кодоор үүсгэнэ (гаднаас аудио файл хэрэггүй).
 let ctx = null;
-let muted = false;
+let muted = true; // анхдагчаар унтраалттай (app.js хэрэглэгчийн сонголтыг тохируулна)
 
 function ac() {
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -131,4 +131,38 @@ export function playWhoosh() {
 export function playClick() {
   if (muted) return;
   pluck(660, ac().currentTime, 0.12, 0.08, 'sine');
+}
+
+// Товч дарах — богино, зөөлөн «тог»
+export function playTap() {
+  if (muted) return;
+  const a = ac(), t = a.currentTime;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(520, t);
+  o.frequency.exponentialRampToValueAtTime(300, t + 0.06);
+  g.gain.setValueAtTime(0.07, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+  o.connect(g).connect(a.destination);
+  o.start(t); o.stop(t + 0.1);
+}
+
+// Шагай унах — ясны хуурай «тас»: шүүсэн шуугиан + богино резонанс, хоёр удаа ойно
+export function playShagai() {
+  if (muted) return;
+  const a = ac(), t0 = a.currentTime + 0.01;
+  const hit = (t, vol) => {
+    const len = 0.05;
+    const buf = a.createBuffer(1, Math.ceil(a.sampleRate * len), a.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+    const src = a.createBufferSource();
+    src.buffer = buf;
+    const f = a.createBiquadFilter();
+    f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 6;
+    const g = a.createGain(); g.gain.value = vol;
+    src.connect(f).connect(g).connect(a.destination);
+    src.start(t);
+  };
+  hit(t0, 0.6); hit(t0 + 0.11, 0.35); hit(t0 + 0.18, 0.18);
 }

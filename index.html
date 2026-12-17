@@ -2,8 +2,9 @@
 <html lang="mn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1f4e8c" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b2747" />
+  <meta name="description" content="Монгол соёлын 10 өртөөгөөр аялж, асуултад хариулан 10 шагай цуглуулах интерактив аялал." />
   <title>Монгол Аян — Монгол соёлоор аялах 3D аялал</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/src/style.css" />
@@ -22,35 +23,48 @@
     </div>
   </div>
 
-  <!-- Эхлэл -->
-  <div id="intro" class="overlay">
-    <div class="intro-box">
-      <img id="intro-soyombo" alt="" />
-      <h1>Монгол Аян</h1>
-      <p id="intro-lead">Монгол соёлын 10 өртөөгөөр 3D аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!</p>
-      <button id="start" class="btn big" disabled>Аяллыг эхлүүлэх</button>
-      <div id="load" class="load" role="progressbar" aria-label="Ачаалалт" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div class="load-bar"><i id="load-fill"></i></div>
-        <span id="load-text" aria-live="polite">Ачаалж байна…</span>
+  <!-- Эхлэл: кино шиг нээлт -->
+  <div id="intro" class="intro">
+    <div class="intro-sky" aria-hidden="true"><i class="intro-sun"></i></div>
+    <div class="intro-land" id="intro-land" aria-hidden="true"></div>
+    <div class="intro-grid">
+      <div class="intro-mark"><span id="intro-soyombo" class="intro-soyombo"></span><span>Монгол соёлын аялал</span></div>
+      <div class="intro-copy">
+        <h1 class="intro-title" id="intro-title" aria-label="Монгол Аян"><span class="w">Монгол</span><span class="w w2">Аян</span></h1>
+        <p id="intro-lead" class="lead">Монгол соёлын 10 өртөөгөөр 3D аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!</p>
+        <div class="intro-actions">
+          <button id="start" class="btn btn-primary big is-loading" disabled>Аяллыг эхлүүлэх</button>
+          <div id="load" class="load" role="progressbar" aria-label="Ачаалалт" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="load-bar"><i id="load-fill"></i></div>
+            <span id="load-text" aria-live="polite">Ачаалж байна…</span>
+          </div>
+        </div>
+        <div id="webgl-msg" class="webgl-msg hidden" role="status">
+          <b><span data-ic="warn"></span>3D график</b>
+          <span id="webgl-reason"></span>
+        </div>
+        <p class="hint" id="intro-hint"><span data-ic="star"></span>Алтан одтой зүйлс дээр дарж нууцыг нээгээрэй · Чирж эргүүлнэ</p>
+        <button id="start-2d" class="link-btn">3D ажиллахгүй байна уу? 2D хувилбараар үзэх</button>
       </div>
-      <div id="webgl-msg" class="webgl-msg hidden" role="status">
-        <b><span data-ic="warn"></span>3D график</b>
-        <span id="webgl-reason"></span>
-      </div>
-      <p class="hint" id="intro-hint"><span data-ic="star"></span>Алтан одтой зүйлс дээр дарж нууцыг нээгээрэй · Чирж эргүүлнэ</p>
-      <button id="start-2d" class="link-btn">3D ажиллахгүй байна уу? 2D хувилбараар үзэх</button>
+      <div class="intro-script" aria-hidden="true"><span class="mongol-v" lang="mn-Mong">ᠮᠣᠩᠭᠣᠯ ᠠᠶᠠᠨ</span></div>
+      <dl class="intro-stats">
+        <div><dt>10</dt><dd>өртөө</dd></div>
+        <div><dt>30</dt><dd>асуулт</dd></div>
+        <div><dt>10</dt><dd>шагай</dd></div>
+      </dl>
     </div>
   </div>
 
   <!-- Дээд мөр -->
   <header id="hud" class="hidden">
-    <div class="logo">Монгол Аян</div>
-    <div id="found-total" class="found-total" title="Нээлт"></div>
+    <div class="brand"><span id="hud-soyombo" class="brand-mark"></span><span class="logo">Монгол Аян</span></div>
     <nav id="progress" aria-label="Өртөөнүүд"></nav>
-    <div class="hud-btns">
-      <button id="btn-map" class="icon-btn" title="Тойм зураг" aria-label="Тойм зураг" data-ic="map"></button>
-      <button id="btn-sound" class="icon-btn" title="Дуу" aria-label="Дуу"></button>
-      <button id="btn-menu" class="icon-btn" title="Бүх өртөө" aria-label="Бүх өртөө" data-ic="menu"></button>
+    <div class="hud-right">
+      <div id="shagai-count" class="counter" title="Цуглуулсан шагай"></div>
+      <div id="found-total" class="counter found-total" title="Нээлт"></div>
+      <button id="btn-map" class="icon-btn" data-tip="Тойм зураг" aria-label="Тойм зураг" data-ic="map"></button>
+      <button id="btn-sound" class="icon-btn" data-tip="Дуу" aria-label="Дуу"></button>
+      <button id="btn-menu" class="icon-btn" data-tip="Бүх өртөө" aria-label="Бүх өртөө" data-ic="menu"></button>
     </div>
   </header>
 
@@ -58,61 +72,59 @@
   <section id="card" class="hidden" aria-label="Өртөөний мэдээлэл">
     <div class="sheet-grab" role="slider" tabindex="0" aria-label="Самбарын хэмжээ (дээш/доош сум)" aria-valuemin="0" aria-valuemax="2"><i></i></div>
     <div class="card-head">
-      <div class="card-icon" id="c-icon"></div>
-      <div>
+      <div class="card-num" id="c-num" aria-hidden="true"></div>
+      <div class="card-titles">
         <div class="card-step" id="c-step"></div>
         <h2 id="c-title"></h2>
         <div class="card-sub" id="c-sub"></div>
-        <div class="card-found" id="c-found"></div>
       </div>
-      <button id="c-collapse" class="icon-btn small" title="Хураах" aria-label="Самбарыг хураах/дэлгэх" data-ic="down"></button>
+      <div class="card-icon" id="c-icon"></div>
+      <button id="c-collapse" class="icon-btn quiet" data-tip="Хураах" aria-label="Самбарыг хураах/дэлгэх" data-ic="down"></button>
     </div>
-    <div class="card-tip" id="c-tip"></div>
+    <div class="card-meta"><div class="card-tip" id="c-tip"></div><div class="card-found" id="c-found"></div></div>
     <div class="card-body" id="c-body"></div>
     <div class="card-foot">
-      <button id="prev" class="btn ghost" aria-label="Өмнөх өртөө" data-ic="left"></button>
-      <button id="quiz-btn" class="btn">Сорил</button>
-      <button id="next" class="btn ghost" aria-label="Дараагийн өртөө" data-ic="right"></button>
+      <button id="prev" class="btn ghost icon-only" data-tip="Өмнөх" aria-label="Өмнөх өртөө" data-ic="left"></button>
+      <button id="quiz-btn" class="btn btn-primary">Сорил</button>
+      <button id="next" class="btn ghost icon-only" data-tip="Дараах" aria-label="Дараагийн өртөө" data-ic="right"></button>
     </div>
   </section>
 
   <!-- Мэдээллийн жижиг цонх -->
-  <div id="toast" class="hidden"><b id="t-title"></b><span id="t-text"></span></div>
+  <div id="toast" class="hidden" role="status"><b id="t-title"></b><span id="t-text"></span></div>
 
   <!-- Өртөөний цэс -->
-  <div id="menu" class="overlay hidden">
+  <div id="menu" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="menu-h">
     <div class="menu-box">
-      <h2>Өртөөнүүд</h2>
+      <div class="menu-top"><h2 id="menu-h">Өртөөнүүд</h2><button class="icon-btn quiet" id="menu-close" aria-label="Хаах" data-tip="Хаах" data-ic="cross"></button></div>
       <ol id="menu-list"></ol>
-      <button class="btn ghost" id="menu-close">Хаах</button>
     </div>
   </div>
 
-  <!-- Шагнал -->
-  <div id="reward" class="hidden"><div class="reward-shagai" data-ic="shagai"></div><div>Шагай цуглууллаа!</div></div>
-
-  <!-- Гэрчилгээ -->
-  <div id="cert" class="overlay hidden">
-    <div class="cert-box">
-      <div class="cert-inner">
-        <img id="cert-soyombo" alt="" />
-        <div class="cert-label">ГЭРЧИЛГЭЭ</div>
-        <h2>Монгол соёлын элч</h2>
-        <input id="cert-name" placeholder="Нэрээ бичнэ үү" maxlength="40" />
-        <p>Монгол Аяны 10 өртөөг бүгдийг амжилттай туулж, 10 шагай цуглуулсан тул энэхүү гэрчилгээг олгов.</p>
-        <div class="cert-stats" id="cert-stats"></div>
-        <div class="cert-date" id="cert-date"></div>
+  <!-- Төгсгөл ба гэрчилгээ -->
+  <div id="cert" class="overlay finale hidden" role="dialog" aria-modal="true" aria-labelledby="fin-h">
+    <div class="finale-grid">
+      <div class="finale-copy">
+        <p class="kicker">Аян төгслөө</p>
+        <h2 id="fin-h" class="finale-title">Та Монгол соёлын <em>элч</em> боллоо</h2>
+        <div class="finale-shagai" id="fin-shagai" aria-hidden="true"></div>
+        <p class="finale-stats" id="cert-stats"></p>
+        <label class="field"><span>Гэрчилгээнд бичих нэр</span><input id="cert-name" placeholder="Нэрээ бичнэ үү" maxlength="40" autocomplete="name" /></label>
+        <div class="cert-btns">
+          <button class="btn btn-primary" id="cert-png"><span data-ic="download"></span>PNG татах</button>
+          <button class="btn ghost on-ink" id="cert-share"><span data-ic="share"></span>Хуваалцах</button>
+        </div>
+        <div class="cert-btns quiet-row">
+          <button class="link-btn" id="cert-close">Аялал руу буцах</button>
+          <button class="link-btn" id="cert-reset">Шинээр эхлэх</button>
+        </div>
       </div>
-      <div class="cert-btns">
-        <button class="btn" id="cert-print"><span data-ic="print"></span>Хэвлэх</button>
-        <button class="btn ghost" id="cert-close">Хаах</button>
-        <button class="btn ghost" id="cert-reset">Шинээр эхлэх</button>
-      </div>
+      <div class="finale-preview skeleton" id="cert-preview"><canvas id="cert-canvas" width="1600" height="1130" aria-label="Гэрчилгээний зураг"></canvas></div>
     </div>
   </div>
 
   <noscript>
-    <div class="overlay"><div class="intro-box"><h1>Монгол Аян</h1><p>Энэ сайтыг үзэхийн тулд хөтөч дээрээ JavaScript-ийг асаана уу.</p></div></div>
+    <div class="intro"><div class="intro-grid"><div class="intro-copy"><h1 class="intro-title">Монгол Аян</h1><p class="lead">Энэ сайтыг үзэхийн тулд хөтөч дээрээ JavaScript-ийг асаана уу.</p></div></div></div>
   </noscript>
   <script type="module" src="/src/main.js"></script>
 </body>

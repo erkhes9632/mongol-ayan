@@ -24,3 +24,10 @@ export function loadName() {
   try { return localStorage.getItem(NAME_KEY) || ''; } catch { return ''; }
 }
 export const saveName = (v) => write(NAME_KEY, v);
+
+// Дуу: анхдагчаар УНТРААЛТТАЙ, хэрэглэгч асаавал санана
+const SOUND_KEY = 'mongol-ayan-sound';
+export function loadSoundOn() {
+  try { return localStorage.getItem(SOUND_KEY) === '1'; } catch { return false; }
+}
+export const saveSoundOn = (on) => write(SOUND_KEY, on ? '1' : '0');

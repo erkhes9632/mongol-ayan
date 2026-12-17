@@ -1,3 +1,4 @@
+import { soyomboMarkup } from './soyombo-draw.js';
 // Бүх дүрс SVG — emoji ашиглахгүй (төхөөрөмж бүр өөрөөр зурдаг, Монгол соёлд тохирохгүй дүрс гарна).
 import { MONGOLIA } from './geo.js';
 
@@ -123,6 +124,8 @@ export const UI = {
   right: line('<path d="m9 5 7 7-7 7"/>'),
   play: solid('<path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/>'),
   target: line('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
+  download: line('<path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/>'),
+  share: line('<circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="6" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="m8.7 10.8 6.6-3.6m-6.6 6 6.6 3.6"/>'),
   print: line('<path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17"/><path d="M7 14h10v6.5H7z"/>'),
   book: line('<path d="M4 5.5c2.6-1.2 5.4-1.2 8 0v14c-2.6-1.2-5.4-1.2-8 0zM12 5.5c2.6-1.2 5.4-1.2 8 0v14c-2.6-1.2-5.4-1.2-8 0z"/>'),
   retry: line('<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4v5h5"/>'),
@@ -135,4 +138,7 @@ export const UI = {
 };
 
 /** Жижиг шагай (явцын дугуй, шагнал) */
+// Соёмбо — далбааны албан ёсны бүтцээр (soyombo-draw.js)
+STATION_ICONS.symbols = `<svg class="st-ic" viewBox="0 0 48 48" role="img" aria-label="Соёмбо"><svg x="12" y="2" width="24" height="44" viewBox="86 56 228 458">${soyomboMarkup(C.gold, 'sy-in').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg></svg>`;
+
 export const SHAGAI = STATION_ICONS.games.replace('class="st-ic"', 'class="st-ic shagai-ic"').replace('aria-label="Шагай"', 'aria-label="Шагай авсан"');

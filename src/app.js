@@ -1,13 +1,19 @@
-// Аяллын UI: карт, сорил, явц, цэс, гэрчилгээ. 3D болон 2D хоёуланд ажиллана.
+// Аяллын UI: карт, сорил, явц, цэс, төгсгөл. 3D болон 2D хоёуланд ажиллана.
 // view = scene3d.js эсвэл view2d.js-ийн буцаасан объект.
 import { stations } from './content.js';
-import { done, found, saveDone, saveFound, loadName, saveName } from './store.js';
-import { soyomboSVG } from './soyombo-draw.js';
+import { done, found, saveDone, saveFound, loadName, saveName, loadSoundOn, saveSoundOn } from './store.js';
 import * as sfx from './audio.js';
 import { STATION_ICONS, UI, SHAGAI } from './icons.js';
+import { MOTIFS, ULZII } from './ornaments.js';
 import { createSheet } from './sheet.js';
+import { drawCert, ensureCertFonts } from './cert.js';
 
 const $ = (id) => document.getElementById(id);
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMobile = () => matchMedia('(max-width: 760px)').matches;
+const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// Текст доторх тоо, онг тод харуулна
+const withNums = (t) => esc(t).replace(/\d[\d\s.,–-]*\d|\d/g, (m) => `<span class="n">${m}</span>`);
 
 // ---------- Жижиг мэдэгдэл ----------
 let toastTimer;
@@ -20,7 +26,8 @@ export const ui = {
     t.classList.remove('hidden');
     t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.add('hidden'), 4200);
+    // Урт текстийг уншиж амжихуйц хугацаа
+    toastTimer = setTimeout(() => t.classList.add('hidden'), Math.min(9000, 3000 + text.length * 45));
   },
 };
 
@@ -30,22 +37,23 @@ function floatText(html, x, y) {
   d.innerHTML = html;
   d.style.left = x + 'px'; d.style.top = y + 'px';
   document.body.appendChild(d);
-  setTimeout(() => d.remove(), 1200);
+  setTimeout(() => d.remove(), 1100);
 }
 
-function confetti(n = 90) {
-  const colors = ['#c4272f', '#1f4e8c', '#f2b632', '#ffffff', '#2e9d4f'];
+function confetti(n = 70) {
+  if (reduced()) return;
+  const colors = ['#b3262d', '#0f3a68', '#d9a23a', '#f6f0e4'];
   for (let i = 0; i < n; i++) {
     const c = document.createElement('i');
     c.className = 'confetti';
     c.style.left = Math.random() * 100 + 'vw';
     c.style.background = colors[i % colors.length];
-    c.style.animationDelay = Math.random() * 0.5 + 's';
-    c.style.animationDuration = 1.8 + Math.random() * 1.4 + 's';
+    c.style.animationDelay = Math.random() * 0.4 + 's';
+    c.style.animationDuration = 1.8 + Math.random() * 1.2 + 's';
     c.style.setProperty('--dx', (Math.random() - 0.5) * 200 + 'px');
     c.style.setProperty('--r', Math.random() * 900 + 'deg');
     document.body.appendChild(c);
-    setTimeout(() => c.remove(), 4000);
+    setTimeout(() => c.remove(), 3600);
   }
 }
 
@@ -55,32 +63,60 @@ document.querySelectorAll('[data-ic]').forEach((el) => {
   el.insertAdjacentHTML('afterbegin', k === 'shagai' ? SHAGAI : UI[k]);
 });
 
-// Эхлэл дэлгэцийн лого — view-ээс үл хамааран шууд
-$('intro-soyombo').src = soyomboSVG('#f5c518');
-$('cert-soyombo').src = soyomboSVG('#c9a227');
+// ---------- Мэдээллийн картын бүтэц ----------
+// Hero: тоо/он агуулсан эхний баримт (том тоогоор), байхгүй бол эхний баримт (ишлэл хэлбэрээр)
+function pickHero(facts) {
+  const k = facts.findIndex((f) => /\d{3,4}/.test(f.t));
+  return k >= 0 ? k : 0;
+}
+function heroHTML(f) {
+  const m = f.t.match(/(\d{3,4})(\s*(?:онд|он|оны))?/);
+  const num = m ? `<div class="hero-num">${m[1]}${m[2] ? `<small>${esc(m[2].trim())}</small>` : ''}</div>` : '';
+  return `<div class="hero${m ? '' : ' quote'}">${num}<h3>${esc(f.h)}</h3><p>${esc(f.t)}</p></div>`;
+}
+function factHTML(f, kind, motif) {
+  const ic = kind === 'row' ? `<span class="fact-ic">${motif}</span>` : '';
+  return `<div class="fact ${kind}">${ic}<div><h3>${esc(f.h)}</h3><p>${withNums(f.t)}</p></div></div>`;
+}
 
-/** Аяллыг view-тэй холбоно. Буцаах утга: { start() } */
+/** Аяллыг view-тэй холбоно. */
 export function attachApp(view) {
   let current = 0;
-  const sheet = createSheet($('card'));
+  const card = $('card');
+  const sheet = createSheet(card, { onSwipe: (d) => goTo(current + d, d) });
   // Толгой ба самбарын бодит өндрийг CSS-д дамжуулна (toast, 2D тайзны байрлал)
   const root = document.documentElement.style;
   const sizes = new ResizeObserver(() => {
     if (!$('hud').classList.contains('hidden')) root.setProperty('--hud-h', $('hud').getBoundingClientRect().height + 'px');
-    root.setProperty('--card-h', $('card').classList.contains('hidden') ? '0px' : $('card').getBoundingClientRect().height + 'px');
+    root.setProperty('--card-h', card.classList.contains('hidden') ? '0px' : card.getBoundingClientRect().height + 'px');
   });
   sizes.observe($('hud'));
-  sizes.observe($('card'));
+  sizes.observe(card);
   const hasItems = view.totalItems > 0;
   if (!hasItems) document.body.classList.add('no-items');
 
-  // ---------- Нээлт ----------
+  // Мобайлд өртөөний мөрийг самбарын доод хэсэгт (эрхий хуруунд ойр) шилжүүлнэ
+  const mq = matchMedia('(max-width: 760px)');
+  const placeProgress = () => {
+    const p = $('progress');
+    if (mq.matches) card.insertBefore(p, card.querySelector('.card-foot'));
+    else $('hud').insertBefore(p, $('hud').querySelector('.hud-right'));
+  };
+  mq.addEventListener('change', () => { placeProgress(); renderProgress(); sheet.apply(); });
+  placeProgress();
+
+  // ---------- Тоолуур ----------
+  function renderCounters(shagaiShown = done.size) {
+    $('shagai-count').innerHTML = `${SHAGAI}<span class="cnt"><b>${shagaiShown}</b>/${stations.length}</span>`;
+    $('shagai-count').setAttribute('aria-label', `Шагай: ${shagaiShown} / ${stations.length}`);
+    if (hasItems) $('found-total').innerHTML = `${UI.star}<span class="cnt"><b>${found.size}</b>/${view.totalItems}</span>`;
+  }
   function renderFound() {
+    renderCounters();
     if (!hasItems) return;
     const keys = view.stationItemKeys(current);
     const n = keys.filter((k) => found.has(k)).length;
-    $('c-found').innerHTML = `${UI.star} Нээлт: <b>${n} / ${keys.length}</b>` + (n === keys.length ? ' · Бүгдийг нээлээ!' : '');
-    $('found-total').innerHTML = `${UI.star}<span>${found.size}/${view.totalItems}</span>`;
+    $('c-found').innerHTML = `${UI.star}<span>Нээлт <b>${n}/${keys.length}</b>${n === keys.length ? ' · бүгдийг нээлээ' : ''}</span>`;
   }
 
   function discover(owner, ev) {
@@ -93,22 +129,31 @@ export function attachApp(view) {
     renderFound();
     const keys = view.stationItemKeys(current);
     if (keys.every((k) => found.has(k))) {
-      setTimeout(() => { ui.toast('Гайхалтай!', 'Энэ өртөөний бүх нууцыг нээлээ!', UI.star); sfx.playReward(); confetti(40); }, 900);
+      setTimeout(() => { ui.toast('Гайхалтай!', 'Энэ өртөөний бүх нууцыг нээлээ!', UI.star); sfx.playReward(); confetti(30); }, 900);
     }
   }
 
   // ---------- Шилжилт ----------
-  function goTo(i) {
-    current = (i + stations.length) % stations.length;
-    $('card').classList.remove('hidden');
-    view.goTo(current);
-    renderCard();
-    renderProgress();
+  function goTo(i, dir) {
+    const next = (i + stations.length) % stations.length;
+    const d = dir ?? Math.sign(next - current || 1);
+    const swap = () => {
+      current = next;
+      card.classList.remove('hidden');
+      view.goTo(current);
+      renderCard();
+      renderProgress();
+    };
+    // Өртөө солигдоход зөөлөн шилжилт (View Transitions API)
+    if (document.startViewTransition && !reduced() && !card.classList.contains('hidden')) {
+      root.setProperty('--vt-dir', String(d));
+      document.startViewTransition(swap);
+    } else swap();
   }
 
   function showOverview() {
     if (view.mode !== '3d') { openMenu(); return; }
-    $('card').classList.add('hidden');
+    card.classList.add('hidden');
     view.overview();
     ui.toast('Тойм зураг', 'Өртөөний нэр дээр дарж тийшээ нисээрэй.', UI.map);
     renderProgress();
@@ -116,11 +161,12 @@ export function attachApp(view) {
 
   // ---------- Карт ----------
   function stepText(s) {
-    return `Өртөө ${current + 1} / ${stations.length}${done.has(s.id) ? ' · шагай авсан' : ''}`;
+    return `Өртөө ${current + 1}/${stations.length}${done.has(s.id) ? ' · шагай авсан' : ''}`;
   }
 
   function renderCard() {
     const s = stations[current];
+    $('c-num').textContent = String(current + 1).padStart(2, '0');
     $('c-icon').innerHTML = STATION_ICONS[s.id];
     $('c-step').textContent = stepText(s);
     $('c-title').textContent = s.title;
@@ -128,37 +174,43 @@ export function attachApp(view) {
     const tip = view.mode === '3d' ? (s.tip || 'Объектууд дээр дарж үзээрэй.') : '';
     $('c-tip').innerHTML = tip ? UI.tap : '';
     $('c-tip').append(tip);
-    $('card').classList.remove('quiz-mode');
-    const body = $('c-body');
-    body.innerHTML = '';
+    card.classList.remove('quiz-mode');
+
+    // Түүх ярих дараалал: hero → хээ → (бичиг) → янз бүрийн хэлбэртэй баримтууд → Мэдэх үү?
+    const parts = [];
+    const hi = pickHero(s.facts);
+    parts.push(heroHTML(s.facts[hi]));
+    parts.push('<div class="rule" aria-hidden="true"></div>');
     if (s.script) {
-      const sc = document.createElement('div');
-      sc.className = 'script-box';
-      sc.innerHTML = '<span class="mongol-v" lang="mn-Mong"></span><span class="script-label"></span>';
-      sc.firstChild.textContent = s.script.text;
-      sc.lastChild.textContent = s.script.label;
-      body.appendChild(sc);
+      parts.push(`<div class="script-box"><span class="mongol-v" lang="mn-Mong">${esc(s.script.text)}</span><span class="script-label"><small>Босоо бичиг</small>${esc(s.script.label)}</span></div>`);
     }
-    s.facts.forEach((f, k) => {
-      const d = document.createElement('div');
-      d.className = 'fact';
-      d.style.animationDelay = `${k * 0.06}s`;
-      d.innerHTML = '<h3></h3><p></p>';
-      d.querySelector('h3').textContent = f.h;
-      d.querySelector('p').textContent = f.t;
-      body.appendChild(d);
-    });
-    if (s.dyk) {
-      const d = document.createElement('div');
-      d.className = 'dyk';
-      d.style.animationDelay = `${s.facts.length * 0.06}s`;
-      d.innerHTML = `<h3>${UI.star}Мэдэх үү?</h3><p></p>`;
-      d.querySelector('p').textContent = s.dyk;
-      body.appendChild(d);
+    const rest = s.facts.filter((_, k) => k !== hi);
+    const kinds = ['row', 'note', 'row', 'panel'];
+    let ki = 0, mi = 0;
+    for (let k = 0; k < rest.length; k++) {
+      const a = rest[k], b = rest[k + 1];
+      if (b && a.t.length < 90 && b.t.length < 90 && k % 3 === 1) {
+        parts.push(`<div class="pair">${factHTML(a, '', '')}${factHTML(b, '', '')}</div>`);
+        k++;
+        continue;
+      }
+      const kind = kinds[ki++ % kinds.length];
+      parts.push(factHTML(a, kind, MOTIFS[mi++ % MOTIFS.length]));
     }
+    if (s.dyk) parts.push(`<div class="dyk"><span class="dyk-orn">${ULZII}</span><h3>Мэдэх үү?</h3><p>${withNums(s.dyk)}</p></div>`);
+
+    const body = $('c-body');
+    body.innerHTML = parts.join('');
+    [...body.children].forEach((el, k) => { el.classList.add('fx'); el.style.setProperty('--i', k); });
     body.scrollTop = 0;
+    const sb = body.querySelector('.script-box');
+    if (sb && document.fonts && !document.fonts.check('40px "Noto Sans Mongolian"', s.script.text)) {
+      sb.classList.add('skeleton');
+      document.fonts.load('40px "Noto Sans Mongolian"', s.script.text).finally(() => sb.classList.remove('skeleton'));
+    }
     $('quiz-btn').innerHTML = UI.target;
-    $('quiz-btn').append(done.has(s.id) ? 'Сорил дахин өгөх' : 'Сорил өгч шагай авах');
+    $('quiz-btn').append(done.has(s.id) ? 'Дахин сорих' : 'Сорил өгөх');
+    $('quiz-btn').setAttribute('aria-label', done.has(s.id) ? 'Сорил дахин өгөх' : 'Сорил өгч шагай авах');
     $('quiz-btn').classList.remove('hidden');
     sheet.show();
     renderFound();
@@ -171,25 +223,34 @@ export function attachApp(view) {
     for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
     return r;
   };
+  const KEYS = ['А', 'Б', 'В', 'Г'];
+  // Урамшуулах үгс — буруу хариултад шийтгэл биш, суралцах мөч
+  const NEAR = ['Ойрхон байлаа!', 'Шинэ зүйл сурлаа!', 'Одоо мэдэх боллоо!'];
 
   function startQuiz() {
     const s = stations[current];
     let qi = 0, mistakes = 0;
+    const results = [];
     const body = $('c-body');
     $('quiz-btn').classList.add('hidden');
-    $('card').classList.add('quiz-mode');
+    card.classList.add('quiz-mode');
     sheet.fit();
+
+    const dots = () => `<div class="quiz-dots" aria-hidden="true">${s.quiz.map((_, k) => `<i class="${k < results.length ? (results[k] ? 'ok' : 'miss') : k === qi ? 'on' : ''}"></i>`).join('')}</div>`;
 
     const showQ = () => {
       const q = s.quiz[qi];
-      body.innerHTML = `<div class="quiz-n">Асуулт ${qi + 1} / ${s.quiz.length}</div><div class="quiz-q"></div><div class="answers"></div>`;
+      body.innerHTML = `${dots()}<div class="quiz-n">Асуулт ${qi + 1} / ${s.quiz.length}</div><div class="quiz-q"></div><div class="answers" role="group"></div>`;
       body.querySelector('.quiz-q').textContent = q.q;
       const box = body.querySelector('.answers');
-      const opts = shuffle(q.a.map((txt, k) => ({ txt, ok: k === 0 })));
-      opts.forEach((o) => {
+      box.setAttribute('aria-label', q.q);
+      shuffle(q.a.map((txt, k) => ({ txt, ok: k === 0 }))).forEach((o, k) => {
         const b = document.createElement('button');
-        b.className = 'answer';
-        b.textContent = o.txt;
+        b.className = 'answer fx';
+        b.style.setProperty('--i', k);
+        b.innerHTML = `<span class="key">${KEYS[k]}</span><span class="txt"></span><span class="mark"></span>`;
+        b.querySelector('.txt').textContent = o.txt;
+        b.dataset.ok = o.ok ? '1' : '';
         b.onclick = () => answer(o, b, box, q);
         box.appendChild(b);
       });
@@ -198,175 +259,265 @@ export function attachApp(view) {
     };
 
     const answer = (o, b, box, q) => {
+      box.classList.add('answered');
       box.querySelectorAll('.answer').forEach((x) => (x.disabled = true));
-      if (o.ok) { b.classList.add('ok'); sfx.playCorrect(); }
-      else {
-        b.classList.add('bad'); mistakes++; sfx.playWrong();
-        [...box.children].find((x) => x.textContent === q.a[0]).classList.add('ok');
-      }
+      const right = box.querySelector('[data-ok="1"]');
+      right.classList.add('ok');
+      right.querySelector('.mark').innerHTML = UI.check;
+      results.push(o.ok);
+      if (o.ok) sfx.playCorrect();
+      else { b.classList.add('bad'); mistakes++; sfx.playWrong(); }
+      body.querySelector('.quiz-dots').outerHTML = dots();
       const ex = document.createElement('div');
-      ex.className = 'quiz-explain ' + (o.ok ? 'is-ok' : 'is-bad');
-      ex.innerHTML = `<b>${o.ok ? UI.check + 'Зөв!' : UI.cross + 'Буруу.'}</b>`;
-      if (!o.ok) ex.querySelector('b').append(` Зөв хариулт: ${q.a[0]}.`);
+      ex.className = 'quiz-explain ' + (o.ok ? 'is-ok' : 'is-learn');
+      ex.innerHTML = `<b>${o.ok ? UI.check + 'Зөв!' : UI.book + NEAR[qi % NEAR.length]}</b>`;
+      if (!o.ok) {
+        const a = document.createElement('span');
+        a.className = 'ans';
+        a.textContent = `Зөв хариулт: ${q.a[0]}`;
+        ex.appendChild(a);
+      }
       const p = document.createElement('p');
       p.textContent = q.e;
       ex.appendChild(p);
       const last = qi === s.quiz.length - 1;
       const nx = document.createElement('button');
-      nx.className = 'btn next-q';
+      nx.className = 'btn btn-primary next-q';
       nx.innerHTML = (last ? 'Дүнг харах' : 'Дараах') + UI.right;
       nx.onclick = () => { qi++; last ? finish() : showQ(); };
       ex.appendChild(nx);
       body.appendChild(ex);
       nx.focus({ preventScroll: true });
-      ex.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      ex.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
     };
 
     const finish = () => {
       const ok = mistakes === 0;
       body.innerHTML = '';
       const r = document.createElement('div');
-      r.className = 'quiz-result';
+      r.className = 'quiz-result fx';
+      const n = s.quiz.length - mistakes;
       if (ok) {
         const first = !done.has(s.id);
         done.add(s.id); saveDone();
-        r.innerHTML = `<div class="big-ic">${SHAGAI}</div><p><b>Гайхалтай!</b> Бүх асуултад зөв хариуллаа.${first ? '<br>Та шагай цуглууллаа!' : ''}</p>`;
-        if (first) showReward();
+        r.innerHTML = `<div class="big-ic">${SHAGAI}</div><h3>${first ? 'Шагай таных боллоо!' : 'Дахиад л бүгд зөв!'}</h3><p>${s.quiz.length}/${s.quiz.length} — та энэ өртөөний мэдлэгийг эзэмшлээ.</p>`;
+        if (first) flyShagai();
         else confetti(30);
       } else {
-        r.innerHTML = `<div class="big-ic dim">${SHAGAI}</div><p>${s.quiz.length - mistakes} / ${s.quiz.length} зөв. Шагай авахын тулд бүх асуултад зөв хариулна. Мэдээллээ дахин уншаад оролдоорой!</p>`;
+        r.innerHTML = `<div class="big-ic dim">${SHAGAI}</div><h3>${n > 0 ? 'Бараг л болчихлоо!' : 'Эхлэл сайн байна!'}</h3><p>${n}/${s.quiz.length} зөв. Шагай авахын тулд бүгдэд зөв хариулна — одоо та хариултуудыг нь мэдэж байгаа.</p>`;
       }
       const row = document.createElement('div');
       row.className = 'result-btns';
-      const again = document.createElement('button');
-      again.className = 'btn ghost';
-      again.innerHTML = ok ? UI.book + 'Мэдээлэл рүү буцах' : UI.retry + 'Дахин оролдох';
-      again.onclick = () => (ok ? renderCard() : startQuiz());
-      row.appendChild(again);
+      const mk = (cls, html, fn) => { const b = document.createElement('button'); b.className = cls; b.innerHTML = html; b.onclick = fn; row.appendChild(b); return b; };
       if (!ok) {
-        const rd = document.createElement('button');
-        rd.className = 'btn ghost';
-        rd.innerHTML = UI.book + 'Мэдээлэл унших';
-        rd.onclick = renderCard;
-        row.appendChild(rd);
-      }
-      if (ok && current < stations.length - 1) {
-        const nx = document.createElement('button');
-        nx.className = 'btn';
-        nx.innerHTML = 'Дараагийн өртөө' + UI.right;
-        nx.onclick = () => goTo(current + 1);
-        row.appendChild(nx);
+        mk('btn btn-primary', UI.retry + 'Дахин оролдох', startQuiz);
+        mk('btn ghost', UI.book + 'Мэдээлэл унших', renderCard);
+      } else {
+        mk('btn ghost', UI.book + 'Мэдээлэл', renderCard);
+        if (done.size < stations.length) {
+          const nextUndone = stations.findIndex((x, k) => k > current && !done.has(x.id));
+          const to = nextUndone >= 0 ? nextUndone : stations.findIndex((x) => !done.has(x.id));
+          mk('btn btn-primary', 'Дараагийн өртөө' + UI.right, () => goTo(to, 1));
+        }
       }
       r.appendChild(row);
       body.appendChild(r);
       renderProgress();
       $('c-step').textContent = stepText(s);
+      row.querySelector('.btn-primary, .btn')?.focus({ preventScroll: true });
     };
     showQ();
   }
 
-  function showReward() {
+  // Шагай дэлгэцийн голоос эргэлдэж нисээд толгойн тоолуурт очиж сууна
+  function flyShagai() {
     sfx.playReward();
-    confetti();
-    const r = $('reward');
-    r.classList.remove('hidden');
-    r.style.animation = 'none'; void r.offsetWidth; r.style.animation = '';
-    setTimeout(() => r.classList.add('hidden'), 1700);
-    if (done.size === stations.length) setTimeout(showCert, 1900);
+    navigator.vibrate?.([24, 60, 40]);
+    const target = $('shagai-count');
+    renderCounters(done.size - 1);
+    const land = () => {
+      renderCounters();
+      target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump');
+      sfx.playShagai();
+      navigator.vibrate?.(30);
+      if (done.size === stations.length) setTimeout(showCert, 700);
+    };
+    if (reduced()) { land(); return; }
+    confetti(50);
+    const el = document.createElement('div');
+    el.className = 'fly-shagai';
+    el.innerHTML = SHAGAI;
+    const glow = document.createElement('div');
+    glow.className = 'fly-glow';
+    const label = document.createElement('div');
+    label.className = 'fly-label';
+    label.textContent = 'Шагай цуглууллаа!';
+    document.body.append(glow, el, label);
+    const cx = innerWidth / 2 - 60, cy = innerHeight * 0.45 - 60;
+    const r = target.getBoundingClientRect();
+    const tx = r.left + 4 - 60 + 9, ty = r.top + r.height / 2 - 60;
+    // Нумарсан зам: дэлгэц дотроо үлдэнэ
+    const mx = cx + (tx - cx) * 0.55 - 30, my = Math.max(24, ty + (cy - ty) * 0.35);
+    el.animate([
+      { transform: `translate(${cx}px, ${cy + 60}px) scale(.2) rotate(-120deg)`, opacity: 0 },
+      { transform: `translate(${cx}px, ${cy}px) scale(1.2) rotate(240deg)`, opacity: 1, offset: 0.28 },
+      { transform: `translate(${cx}px, ${cy}px) scale(1) rotate(360deg)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${mx}px, ${my}px) scale(.55) rotate(560deg)`, opacity: 1, offset: 0.8 },
+      { transform: `translate(${tx}px, ${ty}px) scale(.15) rotate(720deg)`, opacity: 1 },
+    ], { duration: 1400, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' }).onfinish = () => {
+      el.remove(); glow.remove(); label.remove();
+      land();
+    };
   }
 
   function renderProgress() {
     const p = $('progress');
-    p.innerHTML = '';
+    const track = document.createElement('div');
+    track.className = 'track';
     stations.forEach((s, i) => {
       const d = document.createElement('button');
       const got = done.has(s.id), cur = i === current && !view.isOverview;
       d.className = 'slot' + (got ? ' got' : '') + (cur ? ' cur' : '');
       d.innerHTML = `<span>${got ? SHAGAI : i + 1}</span>`;
-      d.title = s.title;
       d.setAttribute('aria-label', `${i + 1}. ${s.title}${got ? ' — шагай авсан' : ''}`);
+      if (!isMobile()) d.dataset.tip = s.title;
       if (cur) d.setAttribute('aria-current', 'step');
-      d.onclick = (e) => { e.stopPropagation(); goTo(i); };
-      p.appendChild(d);
+      d.onclick = (e) => { e.stopPropagation(); if (i !== current || view.isOverview) goTo(i, Math.sign(i - current) || 1); };
+      track.appendChild(d);
     });
-    // Мобайлд гүйдэг мөрөнд одоогийн өртөөг харагдуулна
-    p.querySelector('.cur')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    p.replaceChildren(track);
+    // Гүйдэг мөрөнд одоогийн өртөөг харагдуулна
+    const cur = p.querySelector('.cur');
+    if (cur && p.scrollWidth > p.clientWidth) p.scrollTo({ left: cur.offsetLeft - p.clientWidth / 2 + cur.offsetWidth / 2, behavior: reduced() ? 'auto' : 'smooth' });
   }
 
   // ---------- Цэс ----------
+  let lastFocus = null;
+  function openOverlay(id) { lastFocus = document.activeElement; $(id).classList.remove('hidden'); }
+  function closeOverlay(id) { $(id).classList.add('hidden'); lastFocus?.focus?.({ preventScroll: true }); }
   function openMenu() {
     const l = $('menu-list');
     l.innerHTML = '';
     stations.forEach((s, i) => {
       const li = document.createElement('li');
-      li.innerHTML = `<span class="m-ic">${STATION_ICONS[s.id]}</span><span></span><span class="m-ok">${done.has(s.id) ? SHAGAI : ''}</span>`;
-      li.children[1].textContent = `${i + 1}. ${s.title}`;
-      li.onclick = () => { $('menu').classList.add('hidden'); goTo(i); };
+      li.tabIndex = 0;
+      li.innerHTML = `<span class="m-n">${String(i + 1).padStart(2, '0')}</span><span class="m-t"></span><span class="m-ic">${STATION_ICONS[s.id]}</span><span class="m-ok">${done.has(s.id) ? SHAGAI : ''}</span>`;
+      li.querySelector('.m-t').textContent = s.title;
+      const go = () => { closeOverlay('menu'); goTo(i, Math.sign(i - current) || 1); };
+      li.onclick = go;
+      li.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
       l.appendChild(li);
     });
     if (done.size === stations.length) {
       const li = document.createElement('li');
-      li.innerHTML = `<span class="m-ic">${UI.medal}</span><span>Миний гэрчилгээ</span>`;
-      li.onclick = () => { $('menu').classList.add('hidden'); showCert(); };
+      li.tabIndex = 0;
+      li.innerHTML = `<span class="m-n">${UI.medal}</span><span class="m-t">Миний гэрчилгээ</span>`;
+      li.onclick = () => { closeOverlay('menu'); showCert(); };
       l.appendChild(li);
     }
-    $('menu').classList.remove('hidden');
+    openOverlay('menu');
+    l.querySelector('li')?.focus({ preventScroll: true });
   }
 
-  // ---------- Гэрчилгээ ----------
-  function showCert() {
+  // ---------- Төгсгөл ба гэрчилгээ ----------
+  const certDate = () => { const d = new Date(); return `${d.getFullYear()} оны ${d.getMonth() + 1}-р сарын ${d.getDate()}`; };
+  const certData = () => ({ name: $('cert-name').value, shagai: done.size, found: found.size, total: view.totalItems, date: certDate() });
+  let certTimer;
+  const redrawCert = () => { clearTimeout(certTimer); certTimer = setTimeout(() => drawCert($('cert-canvas'), certData()), 120); };
+  async function showCert() {
     $('cert-name').value = loadName();
-    const d = new Date();
-    $('cert-stats').textContent = `${done.size} шагай` + (hasItems ? ` · ${found.size} / ${view.totalItems} нээлт` : '');
-    $('cert-date').textContent = `${d.getFullYear()} оны ${d.getMonth() + 1}-р сарын ${d.getDate()}`;
-    $('cert').classList.remove('hidden');
+    $('cert-stats').textContent = `${done.size} шагай` + (hasItems ? ` · ${found.size}/${view.totalItems} нээлт` : '') + ' · 10 өртөө';
+    $('fin-shagai').innerHTML = stations.map((_, i) => SHAGAI.replace('class="st-ic', `style="--i:${i}" class="st-ic`)).join('');
+    $('cert-reset').classList.remove('confirm');
+    $('cert-reset').textContent = 'Шинээр эхлэх';
+    openOverlay('cert');
+    sfx.playReward();
+    confetti(80);
+    $('cert-preview').classList.add('skeleton');
+    await ensureCertFonts();
+    drawCert($('cert-canvas'), certData());
+    $('cert-preview').classList.remove('skeleton');
+    $('cert-name').focus({ preventScroll: true });
   }
+  const certBlob = () => new Promise((res) => { drawCert($('cert-canvas'), certData()); $('cert-canvas').toBlob(res, 'image/png'); });
+  $('cert-png').onclick = async () => {
+    const blob = await certBlob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mongol-ayan-gerchilgee.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+  $('cert-share').onclick = async () => {
+    const url = location.origin + location.pathname;
+    const text = 'Би Монгол Аяны 10 өртөөг туулж, 10 шагай цуглууллаа!';
+    try {
+      const file = new File([await certBlob()], 'mongol-ayan-gerchilgee.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Монгол Аян', text });
+      else if (navigator.share) await navigator.share({ title: 'Монгол Аян', text, url });
+      else { await navigator.clipboard.writeText(`${text} ${url}`); ui.toast('Хуулсан', 'Холбоос санах ойд хуулагдлаа — найздаа илгээгээрэй.', UI.check); }
+    } catch (err) {
+      if (err?.name !== 'AbortError') ui.toast('Хуваалцаж чадсангүй', 'PNG татаж аваад өөрөө илгээгээрэй.', UI.warn);
+    }
+  };
 
   // ---------- Товчнууд ----------
   view.syncStars(found);
-  $('prev').onclick = () => goTo(current - 1);
-  $('next').onclick = () => goTo(current + 1);
+  $('prev').onclick = () => goTo(current - 1, -1);
+  $('next').onclick = () => goTo(current + 1, 1);
   $('quiz-btn').onclick = startQuiz;
   $('c-collapse').onclick = () => { sheet.toggle(); view.relayout(); };
   $('btn-menu').onclick = openMenu;
   $('btn-map').onclick = showOverview;
-  $('menu-close').onclick = () => $('menu').classList.add('hidden');
-  $('menu').onclick = (e) => { if (e.target.id === 'menu') $('menu').classList.add('hidden'); };
+  $('menu-close').onclick = () => closeOverlay('menu');
+  $('menu').onclick = (e) => { if (e.target.id === 'menu') closeOverlay('menu'); };
+  sfx.setMuted(!loadSoundOn());
   const syncSound = () => {
-    $('btn-sound').innerHTML = sfx.isMuted() ? UI.soundOff : UI.soundOn;
-    $('btn-sound').setAttribute('aria-label', sfx.isMuted() ? 'Дуу асаах' : 'Дуу хаах');
+    const off = sfx.isMuted();
+    $('btn-sound').innerHTML = off ? UI.soundOff : UI.soundOn;
+    $('btn-sound').setAttribute('aria-label', off ? 'Дуу асаах' : 'Дуу хаах');
+    $('btn-sound').dataset.tip = off ? 'Дуу асаах' : 'Дуу хаах';
+    $('btn-sound').setAttribute('aria-pressed', String(!off));
   };
-  $('btn-sound').onclick = () => { sfx.setMuted(!sfx.isMuted()); syncSound(); };
+  $('btn-sound').onclick = () => { sfx.setMuted(!sfx.isMuted()); saveSoundOn(!sfx.isMuted()); syncSound(); sfx.playTap(); };
   syncSound();
-  $('cert-name').oninput = (e) => saveName(e.target.value);
-  $('cert-print').onclick = () => print();
-  $('cert-close').onclick = () => $('cert').classList.add('hidden');
-  $('cert-reset').onclick = () => {
-    if (!confirm('Цуглуулсан бүх шагайг устгаж шинээр эхлэх үү?')) return;
+  // Товч бүрт зөөлөн дуу (асаасан үед)
+  document.addEventListener('pointerdown', (e) => { if (e.target.closest('.btn, .icon-btn, .slot, #menu-list li')) sfx.playTap(); });
+  $('cert-name').oninput = (e) => { saveName(e.target.value); redrawCert(); };
+  $('cert-close').onclick = () => closeOverlay('cert');
+  // Шинээр эхлэх: confirm() биш, хоёр дахь даралтаар баталгаажуулна
+  $('cert-reset').onclick = (e) => {
+    const b = e.currentTarget;
+    if (!b.classList.contains('confirm')) { b.classList.add('confirm'); b.textContent = 'Бүх шагай устна — дахин дарж батална'; return; }
     done.clear(); saveDone();
     found.clear(); saveFound(); view.syncStars(found);
-    $('cert').classList.add('hidden');
+    closeOverlay('cert');
     goTo(0);
   };
   addEventListener('keydown', (e) => {
-    if ($('intro').classList.contains('hidden') && e.target.tagName !== 'INPUT') {
-      if (e.key === 'ArrowRight') goTo(current + 1);
-      if (e.key === 'ArrowLeft') goTo(current - 1);
+    if (e.key === 'Escape') {
+      if (!$('cert').classList.contains('hidden')) closeOverlay('cert');
+      else if (!$('menu').classList.contains('hidden')) closeOverlay('menu');
+      return;
+    }
+    const overlayOpen = !$('menu').classList.contains('hidden') || !$('cert').classList.contains('hidden');
+    if ($('intro').classList.contains('hidden') && !overlayOpen && !/INPUT|TEXTAREA/.test(e.target.tagName)) {
+      if (e.key === 'ArrowRight') goTo(current + 1, 1);
+      if (e.key === 'ArrowLeft') goTo(current - 1, -1);
     }
   });
 
+  renderCounters();
   return {
     start() {
       sfx.playClick();
-      $('intro').classList.add('hidden');
       $('hud').classList.remove('hidden');
-      $('card').classList.remove('hidden');
       view.start();
       const firstUndone = stations.findIndex((s) => !done.has(s.id));
       goTo(firstUndone < 0 ? 0 : firstUndone);
     },
     // 3D-ээс ирэх үйлдлүүд
-    onStation(i) { if (view.isOverview || i !== current) goTo(i); },
+    onStation(i) { if (view.isOverview || i !== current) goTo(i, Math.sign(i - current) || 1); },
     onItem(inf, owner, ev) {
       if (inf.text !== '...') ui.toast(inf.title, inf.text);
       inf.onClick?.();
