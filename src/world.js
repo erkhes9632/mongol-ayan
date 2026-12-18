@@ -202,19 +202,54 @@ function bird() {
   return b;
 }
 
-// Ширдэг: эсгийн хивс, хүрээ нь шидмэс оёдолтой
+// Эвэр угалз: голоосоо хоёр тийш салаалж, хуцны эвэр шиг гадагш мушгирсан хос угалз (нэг нэгж)
+function hornScroll(x, s) {
+  const spiral = (dir) => {
+    // Иш дээш гарч, гадагшаа (dir) муруйгаад дотогшоо мушгирна
+    x.moveTo(0, 0);
+    x.bezierCurveTo(0, -0.35 * s, dir * 0.15 * s, -0.55 * s, dir * 0.38 * s, -0.55 * s);
+    const cx = dir * 0.38 * s, cy = -0.32 * s;
+    for (let k = 0; k <= 40; k++) {
+      const t = k / 40, a = -Math.PI / 2 + dir * t * Math.PI * 2.1, r = 0.23 * s * (1 - t * 0.78);
+      x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+  };
+  x.beginPath(); spiral(1); spiral(-1); x.stroke();
+}
+
+// Ширдэг: эсгийн хивс, хүрээ нь эвэр угалз хээтэй шидмэс оёдол
 function shirdeg(w, d) {
   const c = document.createElement('canvas');
-  c.width = 512; c.height = Math.round(512 * d / w);
+  c.width = 1024; c.height = Math.round(1024 * d / w);
   const x = c.getContext('2d');
-  x.fillStyle = '#d9cfba'; x.fillRect(0, 0, c.width, c.height);
-  x.strokeStyle = '#5a3b2a'; x.lineWidth = 10;
-  x.strokeRect(18, 18, c.width - 36, c.height - 36);
-  x.lineWidth = 3; x.setLineDash([10, 7]);
-  x.strokeRect(36, 36, c.width - 72, c.height - 72);
+  const W = c.width, H = c.height;
+  x.fillStyle = '#d9cfba'; x.fillRect(0, 0, W, H);
+  // Хүрээний бараан тууз, дотор нь цайвар эвэр угалз
+  const B = 74;
+  x.fillStyle = '#5a3b2a';
+  x.fillRect(16, 16, W - 32, B); x.fillRect(16, H - 16 - B, W - 32, B);
+  x.fillRect(16, 16, B, H - 32); x.fillRect(W - 16 - B, 16, B, H - 32);
+  x.strokeStyle = '#d9cfba'; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round';
+  const S = 44, step = 70;
+  const row = (len) => { for (let p = step / 2; p < len; p += step) { x.save(); x.translate(p, 0); hornScroll(x, S); x.restore(); } };
+  // Дээд, доод (угалз дотогшоо харна), хажуу
+  const o = 16 + B / 2 + 12; // угалзын суурь туузны голоос 12px дотогш
+  x.save(); x.translate(16 + B, o); row(W - 32 - 2 * B); x.restore();
+  x.save(); x.translate(16 + B, H - o); x.scale(1, -1); row(W - 32 - 2 * B); x.restore();
+  x.save(); x.translate(o, H - 16 - B); x.rotate(-Math.PI / 2); row(H - 32 - 2 * B); x.restore();
+  x.save(); x.translate(W - o, H - 16 - B); x.rotate(-Math.PI / 2); x.scale(1, -1); row(H - 32 - 2 * B); x.restore();
+  // Булан бүрт дугуй оёдол
+  for (const [px, py] of [[16 + B / 2, 16 + B / 2], [W - 16 - B / 2, 16 + B / 2], [16 + B / 2, H - 16 - B / 2], [W - 16 - B / 2, H - 16 - B / 2]]) {
+    x.beginPath(); x.arc(px, py, 16, 0, Math.PI * 2); x.stroke();
+  }
+  // Шидмэс оёдол (тасархай шугам)
+  x.strokeStyle = '#7a4a30'; x.lineWidth = 3; x.setLineDash([10, 7]);
+  x.strokeRect(16 + B + 14, 16 + B + 14, W - 2 * (16 + B + 14), H - 2 * (16 + B + 14));
   x.setLineDash([]);
-  x.strokeStyle = '#7a4a30'; x.lineWidth = 6;
-  for (let k = 0; k < 4; k++) { const s = 30 + k * 24; x.strokeRect(c.width / 2 - s, c.height / 2 - s * 0.6, s * 2, s * 1.2); }
+  // Голд нэг том эвэр угалз
+  x.strokeStyle = '#7a4a30'; x.lineWidth = 7;
+  x.save(); x.translate(W / 2, H / 2 + 50); hornScroll(x, 150); x.restore();
+  x.save(); x.translate(W / 2, H / 2 - 50); x.scale(1, -1); hornScroll(x, 150); x.restore();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
@@ -222,7 +257,6 @@ function shirdeg(w, d) {
   m.receiveShadow = true;
   return m;
 }
-
 
 // ============================================================
 // 1. Төрийн бэлгэ тэмдэг

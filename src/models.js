@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { meanderTexture } from './sprites.js';
 import { vnoise, rng } from './noise.js';
+import { knotPath } from './ornaments.js';
 
 // Масштаб: 1 нэгж ≈ 1 метр. Загварууд бүгд smooth shading, PBR (roughness/metalness).
 // Ихэнх амьтан/хүн нэг vertex-color geometry болж нийлдэг (draw call цөөн).
@@ -342,20 +343,28 @@ function lattice() {
 function door() {
   if (doorMat) return doorMat;
   const c = document.createElement('canvas');
-  c.width = 128; c.height = 192;
+  c.width = 256; c.height = 384;
   const x = c.getContext('2d');
-  x.fillStyle = '#a2552b'; x.fillRect(0, 0, 128, 192);
-  // Хоёр хаалт, хүрээ, энгийн түлхүүр хээ
-  x.strokeStyle = '#6e3418'; x.lineWidth = 4;
-  x.strokeRect(6, 6, 56, 180); x.strokeRect(66, 6, 56, 180);
-  x.strokeStyle = '#c99a4a'; x.lineWidth = 3;
-  for (const ox of [12, 72]) {
-    x.strokeRect(ox + 4, 26, 36, 52); x.strokeRect(ox + 4, 108, 36, 52);
-    x.beginPath(); x.moveTo(ox + 14, 52); x.lineTo(ox + 30, 52); x.moveTo(ox + 22, 40); x.lineTo(ox + 22, 64); x.stroke();
-    x.beginPath(); x.arc(ox + 22, 134, 9, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = '#a2552b'; x.fillRect(0, 0, 256, 384);
+  // Хос хаалт, хүрээ; хаалт бүрт өлзий хээ (дээд, доод самбарт)
+  x.strokeStyle = '#6e3418'; x.lineWidth = 8;
+  x.strokeRect(10, 10, 112, 364); x.strokeRect(134, 10, 112, 364);
+  const knot = new Path2D(knotPath);
+  for (const ox of [66, 190]) {
+    x.strokeStyle = '#c99a4a'; x.lineWidth = 4;
+    x.strokeRect(ox - 44, 40, 88, 132); x.strokeRect(ox - 44, 212, 88, 132);
+    for (const cy of [106, 278]) {
+      x.save();
+      x.translate(ox, cy); x.rotate(Math.PI / 4); x.scale(0.95, 0.95);
+      x.lineCap = 'round';
+      x.strokeStyle = '#6e3418'; x.lineWidth = 9; x.stroke(knot); // сүүдэр/хүрээ
+      x.strokeStyle = '#d8ac58'; x.lineWidth = 5; x.stroke(knot);
+      x.restore();
+    }
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
   doorMat = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 });
   return doorMat;
 }
