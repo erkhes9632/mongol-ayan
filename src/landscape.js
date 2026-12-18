@@ -17,26 +17,63 @@ export function ridgePath(seed, base, amp, W = 1200, H = 800) {
   const last = pts[pts.length - 1];
   return d + `L${last[0]} ${last[1].toFixed(1)}L${last[0]} ${H}Z`;
 }
+// ---------- Дүрс (silhouette) ----------
+// Гэр: намхан хана (диаметрийн ~¼), бөмбөгөр дээвэр, тооно, яндан, урагшаа хаалга, бүслүүр олс.
+export function gerSVG(x, y, s, { id = 'g2', ink = '#22180f', door = '#8e4524' } = {}) {
+  const felt = `url(#${id}Felt)`, roof = `url(#${id}Roof)`;
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-30 0V-12.6L-32.6-12.9C-24-18.2-14-22.6-7-24.3H7C14-22.6 24-18.2 32.6-12.9L30-12.6V0Z" fill="${felt}"/>
+    <path d="M-32.6-12.9C-24-18.2-14-22.6-7-24.3H7C14-22.6 24-18.2 32.6-12.9L31.6-12.2C23-16.8 13.6-21 6.6-22.8H-6.6C-13.6-21-23-16.8-31.6-12.2Z" fill="${roof}"/>
+    <path d="M-7-24.3Q0-27.6 7-24.3Z" fill="${ink}" opacity=".55"/>
+    <rect x="2.4" y="-31.5" width="1.6" height="7.4" fill="${ink}"/>
+    <g stroke="${ink}" stroke-width=".55" opacity=".45"><path d="M-30-3.4H30M-30-7.4H30M-30-11.2H30"/></g>
+    <rect x="-3.8" y="-10.6" width="7.6" height="10.6" fill="${door}"/>
+    <path d="M-30 0H30" stroke="${ink}" stroke-width="1" opacity=".35"/>
+  </g>`;
+}
+// Морьтон: намхан, бүдүүн Монгол адуу алхаж буй, дээлтэй хүн уурга барьсан
+export function riderSVG(x, y, s, fill = '#22180f') {
+  return `<g transform="translate(${x} ${y}) scale(${s})" fill="${fill}">
+    <path d="M-15-19Q-15-24-9-24.5Q0-23 6-24.5Q10-31 15-34L17-35.5L17.5-33.5Q21-31 24.5-26.5Q25-24.5 23-24Q20-25 17-24Q14-21 13.5-17L13.5-13L14.6-6L15.6-1L17.2 0H14L12.6-6L11.6-12H10.2L10.6-6L10.4 0H8L8.6-6L8-12Q0-10.5-8-12L-8.5-7L-7-1L-6.6 0H-9L-10.4-6L-11-11H-12.5L-12-6L-13 0H-15.4L-14.6-7L-15.2-13Q-16-16-15-19Z"/>
+    <path d="M-15-21Q-19.5-17-18.8-5.5H-16.9Q-17-14-14.4-18Z"/>
+    <path d="M5.5-25Q10-31.5 14.5-35L13.2-31Q9-27.5 6.2-23.8Z" opacity=".85"/>
+    <path d="M1-23L2.6-16L4.4-15.6L4.8-14.4L1.6-14.2L-.6-22Z"/>
+    <path d="M-2.6-23Q-3.6-20.5-1.5-19.8L5.6-21Q4-23 3.2-25L2.5-32.5Q1-34.5-.8-33L-1.8-26Z"/>
+    <path d="M2-31L7-27.5L7.6-28.6L3-32.5Z"/>
+    <circle cx=".9" cy="-36" r="2.3"/>
+    <path d="M-1.6-36.4H3.4L1.2-41.6Z"/>
+    <path d="M6.8-28Q20-38 37-48" fill="none" stroke="${fill}" stroke-width=".7" stroke-linecap="round"/>
+  </g>`;
+}
+// Хоёр гэрийн өнгөний gradient (зүүн талаас гэрэлтэнэ)
+const gerDefs = (id, lit = '#efe6d3', shade = '#a89d8a', roofLit = '#f6efe2', roofShade = '#bdb29e') => `
+  <linearGradient id="${id}Felt" x1="0" x2="1"><stop offset="0" stop-color="${lit}"/><stop offset="1" stop-color="${shade}"/></linearGradient>
+  <linearGradient id="${id}Roof" x1="0" x2="1"><stop offset="0" stop-color="${roofLit}"/><stop offset="1" stop-color="${roofShade}"/></linearGradient>`;
+
+// 2D тайз: нүүр хуудастай нэг хэлтэй, зураг шиг давхар тал хээр (үүлгүй, агаарын гүнтэй, ширхэгтэй)
 export function landscapeSVG() {
-  const far = ridgePath(5.9, 470, 190);
-  const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" filter="url(#soft)"><ellipse cx="0" cy="0" rx="70" ry="22"/><ellipse cx="-34" cy="-10" rx="36" ry="24"/><ellipse cx="22" cy="-18" rx="44" ry="30"/><ellipse cx="58" cy="-4" rx="30" ry="18"/></g>`;
-  return `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  const W = 1600, H = 900;
+  const P = (seed, base, amp) => ridgePath(seed, base, amp, W, H);
+  const far = P(5.9, 560, 230);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
-      <filter id="soft" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
-      <clipPath id="farClip"><path d="${far}"/></clipPath>
-      <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6ecf5" stop-opacity="0"/><stop offset="1" stop-color="#d6ecf5" stop-opacity=".75"/></linearGradient>
-      <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8c46a"/><stop offset=".35" stop-color="#9cc25e"/><stop offset="1" stop-color="#7fb04f"/></linearGradient>
+      ${gerDefs('g2')}
+      <clipPath id="s2far"><path d="${far}"/></clipPath>
+      <linearGradient id="s2haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6cfa6" stop-opacity="0"/><stop offset="1" stop-color="#e6cfa6" stop-opacity=".55"/></linearGradient>
+      <linearGradient id="s2near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d7046"/><stop offset="1" stop-color="#3f4426"/></linearGradient>
+      <filter id="s2grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .38  0 0 0 .55 0"/></filter>
     </defs>
-    <g fill="#fff" opacity=".9">${cloud(200, 150, 1.1)}${cloud(620, 95, 0.8)}${cloud(980, 180, 1.25)}${cloud(1150, 70, 0.6)}</g>
-    <path d="${far}" fill="#b4c4d8"/>
-    <path d="${ridgePath(8.2, 352, 34, 1200, 0)}" fill="#f4f7fb" opacity=".85" clip-path="url(#farClip)"/>
-    <rect y="330" width="1200" height="200" fill="url(#haze)"/>
-    <path d="${ridgePath(2.7, 520, 150)}" fill="#97a9c3"/>
-    <rect y="400" width="1200" height="160" fill="url(#haze)"/>
-    <path d="${ridgePath(4.1, 570, 110)}" fill="#7f93b0"/>
-    <rect y="470" width="1200" height="130" fill="url(#haze)" opacity=".7"/>
-    <path d="${ridgePath(1.3, 610, 70)}" fill="#8fa572"/>
-    <path d="${ridgePath(0.4, 640, 40)}" fill="url(#grass)"/>
+    <path d="${far}" fill="#8e98a8"/>
+    <path d="${P(8.2, 400, 70)}" fill="#dfe3e8" opacity=".7" clip-path="url(#s2far)"/>
+    <rect y="380" width="${W}" height="260" fill="url(#s2haze)"/>
+    <path d="${P(2.7, 640, 170)}" fill="#76849a"/>
+    <rect y="470" width="${W}" height="220" fill="url(#s2haze)" opacity=".8"/>
+    <path d="${P(4.1, 700, 110)}" fill="#5f6d80"/>
+    ${gerSVG(1180, 690, 1.15)}${gerSVG(1262, 694, 0.85)}${riderSVG(1050, 706, 1.1, '#2a2620')}
+    <rect y="560" width="${W}" height="200" fill="url(#s2haze)" opacity=".55"/>
+    <path d="${P(1.3, 760, 70)}" fill="#7a7a4f"/>
+    <path d="${P(0.4, 820, 40)}" fill="url(#s2near)"/>
+    <rect width="${W}" height="${H}" filter="url(#s2grain)" opacity=".16"/>
   </svg>`;
 }
 
@@ -46,13 +83,13 @@ export function landscapeSVG() {
 export function introLayers() {
   const W = 2400, H = 600;
   const P = (seed, base, amp) => ridgePath(seed, base, amp, W, H);
-  const ger = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-30 0v-16l30-12 30 12v16z" fill="#f6f0e4"/><path d="M-30-16l30-12 30 12" fill="none" stroke="#7a5536" stroke-width="2"/><rect x="-6" y="-12" width="12" height="12" fill="#b3262d"/><path d="M0-28v-4" stroke="#7a5536" stroke-width="2"/></g>`;
-  const rider = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#22180f"><path d="M-14-2c2-6 8-9 16-8l6-6 3 1-3 6c3 2 4 5 3 9l-2 0-1-5-4 1 1 5-2 0-2-5c-4 1-8 1-11-1l-1 6h-2z"/><path d="M-2-11l1-8 3 0 1 8z"/><circle cx="0.5" cy="-21" r="2"/></g>`;
   const far = P(5.9, 380, 300);
+  const dusk = gerDefs('gi', '#d9c9ad', '#7d7468', '#e6d8bf', '#8f8576');
+  const ger = (x, y, s) => gerSVG(x, y, s, { id: 'gi', ink: '#22180f', door: '#e0a050' });
   return [
     { depth: 0.15, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><defs><clipPath id="far"><path d="${far}"/></clipPath></defs><path d="${far}" fill="#8a9cbb"/><path d="${P(8.2, 150, 60)}" fill="#e9edf3" opacity=".85" clip-path="url(#far)"/></svg>` },
     { depth: 0.3, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><path d="${P(2.7, 420, 190)}" fill="#6a7fa0"/></svg>` },
-    { depth: 0.5, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><path d="${P(4.1, 490, 120)}" fill="#4f6680"/>${ger(1640, 450, 1.1)}${ger(1720, 456, 0.8)}${rider(1540, 470, 1.2)}</svg>` },
+    { depth: 0.5, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><defs>${dusk}</defs><path d="${P(4.1, 490, 120)}" fill="#4f6680"/>${ger(1640, 452, 1.05)}${ger(1716, 457, 0.72)}${riderSVG(1520, 470, 1.25)}</svg>` },
     { depth: 0.75, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><path d="${P(1.3, 540, 70)}" fill="#7b8150"/></svg>` },
     { depth: 1, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><path d="${P(0.4, 585, 36)}" fill="#4d5a2c"/></svg>` },
   ];

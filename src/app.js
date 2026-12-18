@@ -395,6 +395,28 @@ export function attachApp(view) {
   let lastFocus = null;
   function openOverlay(id) { lastFocus = document.activeElement; $(id).classList.remove('hidden'); }
   function closeOverlay(id) { $(id).classList.add('hidden'); lastFocus?.focus?.({ preventScroll: true }); }
+  // Тохиргоо: графикийн чанар (зөвхөн 3D)
+  const Q_LABELS = { auto: 'Авто', low: 'Бага', medium: 'Дунд', high: 'Өндөр' };
+  function renderSettings() {
+    const q = view.quality;
+    $('settings').classList.toggle('hidden', !q);
+    if (!q) return;
+    const seg = $('quality-seg');
+    seg.innerHTML = '';
+    for (const k of ['auto', 'low', 'medium', 'high']) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(q.pref === k));
+      b.textContent = Q_LABELS[k];
+      b.onclick = () => { q.set(k); renderSettings(); };
+      seg.appendChild(b);
+    }
+    $('quality-note').textContent = q.pref === 'auto'
+      ? `Таны төхөөрөмжид «${Q_LABELS[q.tier]}» сонгогдсон. Гацвал автоматаар бууруулна.`
+      : 'Бага: сүүдэр, эффектгүй, хурдан. Өндөр: сүүдэр, AO, bloom, нягт өвс.';
+  }
+
   function openMenu() {
     const l = $('menu-list');
     l.innerHTML = '';
@@ -415,6 +437,7 @@ export function attachApp(view) {
       li.onclick = () => { closeOverlay('menu'); showCert(); };
       l.appendChild(li);
     }
+    renderSettings();
     openOverlay('menu');
     l.querySelector('li')?.focus({ preventScroll: true });
   }

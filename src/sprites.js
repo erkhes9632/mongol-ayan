@@ -19,64 +19,83 @@ function roundRect(g, x, y, w, h, r) {
   g.closePath();
 }
 
-// Өртөөний дээгүүр хөвөх нэрийн шошго
+// Өртөөний дээгүүр хөвөх нэрийн шошго — даруу: бараан шил, нарийн алтан хүрээ, serif гарчиг
+const DISPLAY = "'Yeseva One', Georgia, serif";
 export function labelSprite(n, title) {
-  const H = 150;
+  const H = 132, PAD = 46;
   const c = document.createElement('canvas');
   const g = c.getContext('2d');
-  g.font = `800 52px ${FONT}`;
+  g.font = `400 50px ${DISPLAY}`;
   const tw = g.measureText(title).width;
-  c.width = Math.ceil(tw + H + 60);
+  const numW = 92;
+  c.width = Math.ceil(PAD + numW + 34 + tw + PAD);
   c.height = H;
-  g.font = `800 52px ${FONT}`;
-  // Сүүдэр ба суурь
-  g.fillStyle = 'rgba(20,54,95,.35)';
-  roundRect(g, 6, 12, c.width - 10, H - 16, 60); g.fill();
-  g.fillStyle = '#fffaf0';
-  roundRect(g, 2, 4, c.width - 10, H - 18, 60); g.fill();
-  g.lineWidth = 6; g.strokeStyle = '#1f4e8c'; g.stroke();
-  // Дугаар бүхий улаан дугуй
-  g.fillStyle = '#c4272f';
-  g.beginPath(); g.arc(66, H / 2 - 5, 50, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#fff';
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `900 54px ${FONT}`;
-  g.fillText(String(n), 66, H / 2 - 2);
-  g.textAlign = 'left';
-  g.fillStyle = '#2a2118';
-  g.font = `800 52px ${FONT}`;
-  g.fillText(title, 132, H / 2 - 2);
-  const mat = new THREE.SpriteMaterial({ map: toTexture(c), transparent: true, depthWrite: false, fog: false });
+  const w = c.width;
+  const grd = g.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, 'rgba(14,24,36,.72)');
+  grd.addColorStop(1, 'rgba(10,18,28,.82)');
+  g.fillStyle = grd;
+  roundRect(g, 3, 3, w - 6, H - 6, 14); g.fill();
+  g.lineWidth = 2; g.strokeStyle = 'rgba(217,162,58,.75)'; g.stroke();
+  g.textBaseline = 'middle';
+  g.fillStyle = '#d9a23a';
+  g.font = `400 46px ${DISPLAY}`;
+  g.fillText(String(n).padStart(2, '0'), PAD, H / 2 + 2);
+  g.fillStyle = 'rgba(217,162,58,.55)';
+  g.fillRect(PAD + numW, 34, 2, H - 68);
+  g.fillStyle = '#f3ecdd';
+  g.font = `400 50px ${DISPLAY}`;
+  g.fillText(title, PAD + numW + 34, H / 2 + 3);
+  const mat = new THREE.SpriteMaterial({ map: toTexture(c), transparent: true, depthWrite: false, fog: false, toneMapped: false });
   const s = new THREE.Sprite(mat);
-  s.userData.aspect = c.width / H;
+  s.userData.aspect = w / H;
   s.renderOrder = 10;
   return s;
 }
 
-// Нээлтийн алтан од
+// Нээлтийн тэмдэг: жижиг гялбаа (тоглоомын шар од биш) — алтлаг цэг + нарийн 4 туяа
 let starTex;
 export function starSprite() {
   if (!starTex) {
     const c = document.createElement('canvas');
     c.width = c.height = 128;
     const g = c.getContext('2d');
-    const grd = g.createRadialGradient(64, 64, 4, 64, 64, 62);
-    grd.addColorStop(0, 'rgba(255,230,120,.9)');
-    grd.addColorStop(1, 'rgba(255,200,60,0)');
+    const grd = g.createRadialGradient(64, 64, 0, 64, 64, 40);
+    grd.addColorStop(0, 'rgba(255,246,220,1)');
+    grd.addColorStop(0.12, 'rgba(255,226,160,.85)');
+    grd.addColorStop(0.4, 'rgba(230,180,90,.18)');
+    grd.addColorStop(1, 'rgba(230,180,90,0)');
     g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
-    g.fillStyle = '#ffd23f'; g.strokeStyle = '#a86b00'; g.lineWidth = 4;
-    g.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const r = i % 2 ? 14 : 44;
-      const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
-      g[i ? 'lineTo' : 'moveTo'](64 + Math.cos(a) * r, 64 + Math.sin(a) * r);
+    g.globalCompositeOperation = 'lighter';
+    for (const [dx, dy, len] of [[1, 0, 60], [0, 1, 60], [0.707, 0.707, 22], [0.707, -0.707, 22]]) {
+      const lg = g.createLinearGradient(64 - dx * len, 64 - dy * len, 64 + dx * len, 64 + dy * len);
+      lg.addColorStop(0, 'rgba(255,230,170,0)'); lg.addColorStop(0.5, 'rgba(255,240,205,.9)'); lg.addColorStop(1, 'rgba(255,230,170,0)');
+      g.strokeStyle = lg; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(64 - dx * len, 64 - dy * len); g.lineTo(64 + dx * len, 64 + dy * len); g.stroke();
     }
-    g.closePath(); g.fill(); g.stroke();
     starTex = toTexture(c);
   }
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, depthWrite: false }));
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }));
   s.renderOrder = 9;
   return s;
+}
+
+// Утааны зөөлөн бөөм
+let smokeTex;
+export function smokeSprite() {
+  if (!smokeTex) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    for (let i = 0; i < 6; i++) {
+      const x = 32 + Math.cos(i * 1.7) * 7, y = 32 + Math.sin(i * 2.3) * 7, r = 18 + (i % 3) * 4;
+      const grd = g.createRadialGradient(x, y, 0, x, y, r);
+      grd.addColorStop(0, 'rgba(255,255,255,.35)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+    }
+    smokeTex = toTexture(c);
+  }
+  return new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, color: '#d8d6d2', opacity: 0.5 }));
 }
 
 // Энгийн бичигтэй шошго
@@ -114,46 +133,4 @@ export function meanderTexture(bg = '#1f4e8c', fg = '#f2b632', repeat = 16) {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(repeat, 1);
   return t;
-}
-
-// Нарны туяа
-export function sunSprite() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const g = c.getContext('2d');
-  const grd = g.createRadialGradient(128, 128, 10, 128, 128, 128);
-  grd.addColorStop(0, 'rgba(255,255,240,1)');
-  grd.addColorStop(0.18, 'rgba(255,246,200,1)');
-  grd.addColorStop(0.4, 'rgba(255,225,150,.35)');
-  grd.addColorStop(1, 'rgba(255,220,150,0)');
-  g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: toTexture(c), transparent: true, depthWrite: false, fog: false }));
-  return s;
-}
-
-// Зөөлөн үүл (3 хувилбар)
-const cloudTex = [];
-export function cloudSprite(v = 0) {
-  if (!cloudTex[v]) {
-    const c = document.createElement('canvas');
-    c.width = 256; c.height = 112;
-    const g = c.getContext('2d');
-    let seed = v * 97 + 13;
-    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-    const blobs = [];
-    for (let i = 0; i < 9; i++) blobs.push([40 + rnd() * 176, 52 + rnd() * 22, 22 + rnd() * 26]);
-    // Доод талын сүүдэр, дараа нь цагаан
-    for (const [pass, col, dy] of [[0, '205,218,232', 8], [1, '255,255,255', 0]]) {
-      for (const [x, y, r] of blobs) {
-        const grd = g.createRadialGradient(x, y + dy, r * 0.2, x, y + dy, r);
-        grd.addColorStop(0, `rgba(${col},${pass ? 0.95 : 0.6})`);
-        grd.addColorStop(0.6, `rgba(${col},${pass ? 0.75 : 0.35})`);
-        grd.addColorStop(1, `rgba(${col},0)`);
-        g.fillStyle = grd;
-        g.beginPath(); g.arc(x, y + dy, r, 0, Math.PI * 2); g.fill();
-      }
-    }
-    cloudTex[v] = toTexture(c);
-  }
-  return new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex[v], transparent: true, depthWrite: false, fog: false, opacity: 0.92 }));
 }
