@@ -112,7 +112,7 @@ function tsagaanSar() {
     young.add(end);
   }
   g.add(elder, young);
-  return g;
+  return mergeRigid(g); // ~14 mesh → материал бүрт нэг draw call (утсанд хөнгөн)
 }
 
 /** Хөхүүр: айраг исгэдэг арьсан сав, бүлүүртэй */

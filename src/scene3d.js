@@ -72,16 +72,24 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   const modelsP = loadModels(renderer);
   const world = await buildWorld(scene, ui, { tier, grassMax });
   // Тэнгэр (Preetham) + үүл + IBL. Үдээс хойшхи алтлаг гэрэл: нар баруун урд, 24° өндөрт.
+  // Алхам бүрийн хооронд кадр өгнө: нэг урт task (>1 с) биш, хэд хэдэн богино — хуудас хариу үйлдэлтэй үлдэнэ (TBT)
+  await nextFrame();
   const sky = createSky(renderer, scene);
   // Улирал, шөнийн нэмэлтүүд, цаг агаар, уур амьсгалын удирдлага (2-р үе шат B)
   const models = await modelsP;
+  await nextFrame();
   const props = buildProps(scene, { land: world.land, stationPos: STATION_POS, tierName, models });
+  await nextFrame();
   buildLife(scene, { land: world.land, stationPos: STATION_POS, updaters, tierName });
+  await nextFrame();
   const seasonal = buildSeasonal(scene, { land: world.land, stations: world.stations, stationPos: STATION_POS, tier, updaters, models });
+  await nextFrame();
   const weather = createWeather(scene, tierName);
   let post = null;
   const atmos = createAtmos({ renderer, scene, sky, world, seasonal, weather, props, getPost: () => post, getTier: () => tierName });
+  await nextFrame();
   atmos.setEnv(resolveEnv(), true);
+  await nextFrame();
   onProgress(82, tr('Эсгий, мод, өвсийг бэлдэж байна…'));
   const tex = await texP;
   let texKit = null;

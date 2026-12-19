@@ -775,3 +775,18 @@ body.photo-mode #hud, body.photo-mode #card, body.photo-mode #inside, body.photo
 
 body.in-ger .s2-center { opacity: 0; pointer-events: none; }
 .photo-bar .btn { white-space: nowrap; }
+
+.prefs-photo { width: 100%; margin-bottom: var(--sp-2); }
+@media (max-width: 760px) { #hud #btn-photo { display: none; } }
+@media (min-width: 761px) { .prefs-photo { display: none; } }
+@media (max-width: 760px) {
+  #hud .brand { min-width: 0; overflow: hidden; }
+  #hud .logo { overflow: hidden; text-overflow: ellipsis; }
+  #hud .hud-right { flex: none; }
+}
+@media (max-width: 400px) {
+  #hud { gap: 6px; }
+  #hud .hud-right .icon-btn { width: 40px; }
+  #hud .logo { font-size: 17px; }
+  #hud .counter { padding: 0 6px 0 10px; }
+}

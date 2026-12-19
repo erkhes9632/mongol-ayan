@@ -112,7 +112,11 @@ async function start2D(reason) {
   $('intro-lead').innerHTML = tr('Монгол соёлын 10 өртөөгөөр аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!');
   $('webgl-msg').classList.toggle('hidden', reason === 'forced');
   $('webgl-reason').textContent = tr(REASON_TEXT[reason] || REASON_TEXT.error);
-  $('start-2d').classList.add('hidden');
+  if (reason === 'software') {
+    const b = $('start-2d');
+    b.textContent = tr('3D-ээр оролдох (удаан байж магадгүй)');
+    b.onclick = () => { location.search = '?3d'; };
+  } else $('start-2d').classList.add('hidden');
   setProgress(100, tr('2D хувилбар бэлэн'));
   label = tr('2D аяллыг эхлүүлэх');
   ready(app);
@@ -157,5 +161,7 @@ $('start-2d').onclick = () => { location.search = '?2d'; };
 const support = webglSupport();
 startBtn.disabled = true;
 startBtn.textContent = tr('Ачаалж байна…');
-if (support.ok) start3D(support);
-else start2D(support.reason);
+// GPU-гүй (программаар зурдаг, жишээ нь SwiftShader) бол 3D хэдхэн кадр/с — анхдагчаар 2D, «3D-ээр оролдох» холбоостой
+const force3d = new URLSearchParams(location.search).has('3d');
+if (support.ok && (!support.slow || force3d)) start3D(support);
+else start2D(support.ok ? 'software' : support.reason);

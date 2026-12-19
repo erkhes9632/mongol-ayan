@@ -6,10 +6,12 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 
 const BASE = import.meta.env.BASE_URL + 'tex/';
 let loader = null;
+/** Нэг л KTX2Loader (transcoder worker-ууд давхардахгүй) — assets.js ч үүнийг хэрэглэнэ */
+export const ktx2Loader = (renderer) => (loader ??= new KTX2Loader().setTranscoderPath(import.meta.env.BASE_URL + 'basis/').detectSupport(renderer));
 
 export async function loadTextures(renderer, tier) {
   try {
-    loader ??= new KTX2Loader().setTranscoderPath(import.meta.env.BASE_URL + 'basis/').detectSupport(renderer);
+    ktx2Loader(renderer);
     const meta = await (await fetch(BASE + 'avg.json')).json();
     const normals = tier !== 'low';
     const aniso = Math.min(renderer.capabilities.getMaxAnisotropy(), tier === 'high' ? 8 : 4);

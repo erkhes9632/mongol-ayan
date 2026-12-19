@@ -74,6 +74,8 @@ export default {
   '3D график эхлүүлэх үед алдаа гарлаа.': 'Something went wrong while starting 3D graphics.',
   '3D хэсгийг ачаалж чадсангүй. Интернэт холболтоо шалгаад хуудсаа дахин ачаална уу.': 'Could not load the 3D part. Check your connection and reload the page.',
   '2D хувилбар нээгдлээ.': 'The 2D version is open.',
+  'Таны төхөөрөмж 3D-г GPU-гүйгээр (программаар) зурах тул маш удаан ажиллана. Иймээс 2D хувилбарыг нээлээ.': 'Your device would draw 3D without a GPU (in software), which is very slow, so the 2D version is open.',
+  '3D-ээр оролдох (удаан байж магадгүй)': 'Try 3D anyway (may be slow)',
   'Тал нутгийг бүтээж байна…': 'Building the steppe…',
   'Эсгий, мод, өвсийг бэлдэж байна…': 'Preparing felt, wood and grass…',
   'Өнгө будгийг бэлдэж байна…': 'Mixing the colours…',

@@ -635,6 +635,7 @@ export function attachApp(view) {
     view.relayout();
   };
   $('btn-photo').onclick = () => hooks.photo(true);
+  $('prefs-photo').onclick = () => { closeOverlay('prefs'); hooks.photo(true); };
   $('pb-exit').onclick = () => hooks.photo(false);
   $('pb-time').addEventListener('input', (e) => { envPref.time = +e.target.value; env = resolveEnv(); $('pb-time-out').textContent = fmtHour(env.hour); pushSoon(); });
   $('pb-save').onclick = async () => {

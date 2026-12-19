@@ -8,9 +8,13 @@ export function webglSupport() {
     if (!gl) return { ok: false, reason: window.WebGLRenderingContext ? 'blocked' : 'unsupported' };
     // Программ хангамжаар зурдаг (GPU-гүй) бол удаан ажиллана
     const fast = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    // Зарим хөтөч (шинэ headless Chrome) SwiftShader-ийг «хурдан» гэж мэдээлдэг тул нэрээр нь ч шалгана
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    const software = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     fast?.getExtension('WEBGL_lose_context')?.loseContext();
-    return { ok: true, slow: !fast };
+    return { ok: true, slow: !fast || software };
   } catch {
     return { ok: false, reason: 'error' };
   }
@@ -22,4 +26,5 @@ export const REASON_TEXT = {
   error: '3D график эхлүүлэх үед алдаа гарлаа.',
   load: '3D хэсгийг ачаалж чадсангүй. Интернэт холболтоо шалгаад хуудсаа дахин ачаална уу.',
   forced: '2D хувилбар нээгдлээ.',
+  software: 'Таны төхөөрөмж 3D-г GPU-гүйгээр (программаар) зурах тул маш удаан ажиллана. Иймээс 2D хувилбарыг нээлээ.',
 };
