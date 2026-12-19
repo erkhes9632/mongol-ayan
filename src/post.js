@@ -15,7 +15,7 @@ const GradeShader = {
     tDiffuse: { value: null },
     uExposure: { value: 0.5 },
     uSat: { value: 0.86 },
-    uContrast: { value: 0.12 },
+    uContrast: { value: 0.2 },
     uShadowTint: { value: new THREE.Vector3(-0.012, 0.002, 0.02) },
     uHighTint: { value: new THREE.Vector3(0.02, 0.008, -0.018) },
     uVignette: { value: 0.32 },
@@ -108,7 +108,7 @@ export function createPost(renderer, scene, camera, tier) {
   }
   let bloom = null;
   if (tier.bloom) {
-    bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.16, 0.55, 1.6);
+    bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.09, 0.5, 1.7);
     composer.addPass(bloom);
   }
   // Гүний бүдгэрэл (зөвхөн Өндөр): өртөөн дээр төвлөрч, алс тэнгэрийн хаяа зөөлөн бүдгэрнэ

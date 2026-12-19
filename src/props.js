@@ -37,14 +37,21 @@ export function buildProps(scene, { land, stationPos, tierName, models }) {
     d.updateMatrix();
     rockLists[Math.floor(R() * rockParts.length)].push(d.matrix.clone());
   }
+  // Орон зайн хэсгүүдэд (150 м) хуваана — харагдахгүй хэсэг frustum culling-ээр алгасагдана
+  const chunked = (list) => {
+    const cells = new Map(), v = new THREE.Vector3();
+    for (const mx of list) { v.setFromMatrixPosition(mx); const key = `${Math.floor(v.x / 150)},${Math.floor(v.z / 150)}`; if (!cells.has(key)) cells.set(key, []); cells.get(key).push(mx); }
+    return [...cells.values()];
+  };
   rockParts.forEach((p, k) => {
-    if (!rockLists[k].length) return;
-    const m = new THREE.InstancedMesh(p.geometry, p.material, rockLists[k].length);
-    rockLists[k].forEach((mx, i) => m.setMatrixAt(i, mx));
-    m.computeBoundingSphere();
-    m.castShadow = m.receiveShadow = true;
-    m.name = 'rocks';
-    group.add(m);
+    for (const cell of chunked(rockLists[k])) {
+      const m = new THREE.InstancedMesh(p.geometry, p.material, cell.length);
+      cell.forEach((mx, i) => m.setMatrixAt(i, mx));
+      m.computeBoundingSphere();
+      m.castShadow = m.receiveShadow = true;
+      m.name = 'rocks';
+      group.add(m);
+    }
   });
 
   // ---------- Ургамал (бут, хогийн ургамал, багваахай) ----------

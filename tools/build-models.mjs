@@ -11,7 +11,7 @@ import { execFileSync } from 'child_process';
 import { MODELS } from './fetch-models.mjs';
 
 // Гурвалжны дээд тоо
-const TARGET = { rock_07: 1200, rock_09: 1200, boulder_01: 2000, stone_fire_pit: 2200, wooden_bucket_01: 1500, shrub_03: 2500, weed_plant_02: 1600, dandelion_01: 900 };
+const TARGET = { rock_07: 380, rock_09: 380, boulder_01: 2000, stone_fire_pit: 2200, wooden_bucket_01: 1500, shrub_03: 2500, weed_plant_02: 1600, dandelion_01: 900 };
 await MeshoptEncoder.ready; await MeshoptDecoder.ready; await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 mkdirSync('public/models', { recursive: true });
