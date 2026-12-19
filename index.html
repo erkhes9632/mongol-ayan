@@ -29,7 +29,7 @@
     <div class="intro-land" id="intro-land" aria-hidden="true"></div>
     <div class="intro-dark s2-wx-host" aria-hidden="true"><div class="s2-wx"></div></div>
     <div class="intro-grid">
-      <div class="intro-mark"><span id="intro-soyombo" class="intro-soyombo"></span><span>Монгол соёлын аялал</span></div>
+      <div class="intro-mark"><span id="intro-soyombo" class="intro-soyombo"></span><span>Монгол соёлын аялал</span><button id="lang-toggle" class="lang-toggle" lang="en" aria-label="Switch to English">EN</button></div>
       <div class="intro-copy">
         <h1 class="intro-title" id="intro-title" aria-label="Монгол Аян"><span class="w">Монгол</span><span class="w w2">Аян</span></h1>
         <p id="intro-lead" class="lead">Монгол соёлын 10 өртөөгөөр 3D аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!</p>
@@ -65,6 +65,7 @@
       <div id="found-total" class="counter found-total" title="Нээлт"></div>
       <button id="btn-map" class="icon-btn" data-tip="Тойм зураг" aria-label="Тойм зураг" data-ic="map"></button>
       <button id="btn-sound" class="icon-btn" data-tip="Дуу" aria-label="Дуу"></button>
+      <button id="btn-settings" class="icon-btn" data-tip="Тохиргоо" aria-label="Тохиргоо" data-ic="gear"></button>
       <button id="btn-menu" class="icon-btn" data-tip="Бүх өртөө" aria-label="Бүх өртөө" data-ic="menu"></button>
     </div>
   </header>
@@ -109,6 +110,17 @@
     <div class="menu-box">
       <div class="menu-top"><h2 id="menu-h">Өртөөнүүд</h2><button class="icon-btn quiet" id="menu-close" aria-label="Хаах" data-tip="Хаах" data-ic="cross"></button></div>
       <ol id="menu-list"></ol>
+    </div>
+  </div>
+
+  <!-- Тохиргоо -->
+  <div id="prefs" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="prefs-h">
+    <div class="menu-box prefs-box">
+      <div class="menu-top"><h2 id="prefs-h">Тохиргоо</h2><button class="icon-btn quiet" id="prefs-close" aria-label="Хаах" data-tip="Хаах" data-ic="cross"></button></div>
+      <section class="settings" aria-labelledby="set-lang">
+        <h3 id="set-lang">Хэл · Language</h3>
+        <div class="seg seg-2" role="radiogroup" aria-labelledby="set-lang" id="lang-seg"></div>
+      </section>
       <section id="env-settings" class="settings" aria-labelledby="set-env">
         <h3 id="set-env">Цаг ба улирал</h3>
         <div class="env-time">
@@ -125,13 +137,23 @@
       </section>
       <section class="settings" aria-labelledby="set-snd">
         <h3 id="set-snd">Дуу</h3>
+        <div class="seg seg-2" role="radiogroup" aria-labelledby="set-snd" id="sound-seg"></div>
         <div id="mixer" class="mixer"></div>
         <p class="set-note">Бүх дуу нь бодит бичлэг (CC0). Анхны даралтын дараа эхэлнэ.</p>
       </section>
-      <section id="settings" class="settings hidden" aria-labelledby="set-q">
+      <section id="settings" class="settings" aria-labelledby="set-q">
         <h3 id="set-q">Графикийн чанар</h3>
         <div class="seg" role="radiogroup" aria-labelledby="set-q" id="quality-seg"></div>
         <p class="set-note" id="quality-note"></p>
+      </section>
+      <section class="settings" aria-labelledby="set-motion">
+        <h3 id="set-motion">Хөдөлгөөн</h3>
+        <div class="seg seg-3" role="radiogroup" aria-labelledby="set-motion" id="motion-seg"></div>
+        <p class="set-note">Багасгавал камерын нислэг, гялбаа, хэлбэлзэл, конфетти унтарна.</p>
+      </section>
+      <section class="settings keys-help" aria-labelledby="set-keys">
+        <h3 id="set-keys">Товчлуур</h3>
+        <dl class="keys"><div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Өртөө солих</dd></div><div><dt><kbd>Q</kbd></dt><dd>Сорил</dd></div><div><dt><kbd>M</kbd></dt><dd>Тойм зураг</dd></div><div><dt><kbd>S</kbd></dt><dd>Тохиргоо</dd></div><div><dt><kbd>P</kbd></dt><dd>Зургийн горим</dd></div><div><dt><kbd>Esc</kbd></dt><dd>Хаах</dd></div></dl>
       </section>
     </div>
   </div>

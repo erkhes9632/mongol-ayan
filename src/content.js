@@ -7,7 +7,10 @@
 //  Дүрс: icons.js-ийн STATION_ICONS[id]
 // ============================================================
 
-export const stations = [
+import { isEN } from './i18n.js';
+import { EN } from './content-en.js';
+
+const MN = [
   {
     id: 'symbols',
     title: 'Төрийн бэлгэ тэмдэг',
@@ -196,3 +199,8 @@ export const stations = [
     ],
   },
 ];
+
+// Англи хэлээр: бүтэц ижил, текстийг content-en.js-ээс (Монгол бичиг өөрчлөгдөхгүй)
+export const stations = isEN
+  ? MN.map((s) => ({ ...s, ...EN[s.id], script: s.script && { ...s.script, ...(EN[s.id]?.script || {}) } }))
+  : MN;

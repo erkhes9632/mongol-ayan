@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { M, VC, mesh, box, cyl, sph, cone, info, loft, animal, person, ger, urts, cart, morinKhuur, drum, yatga, bowl, buuz, shagai, mongoliaMap, geoToLocal, withDetail } from './models.js';
 import { soyomboTexture, flagTexture } from './soyombo.js';
 import * as sfx from './audio.js';
+import { tr, fmt } from './i18n.js';
 import { labelSprite, starSprite, textSprite, smokeSprite } from './sprites.js';
 import { stations as CONTENT } from './content.js';
 import { mergeRigid } from './merge.js';
@@ -669,7 +670,7 @@ function stGames(g, ui) {
   }
   g.add(grp);
   const sideLabels = pieces.map(() => SIDES.map((sd) => {
-    const t = textSprite(sd.n, { bg: 'rgba(14,24,36,.82)' });
+    const t = textSprite(tr(sd.n), { bg: 'rgba(14,24,36,.82)' });
     t.visible = false;
     grp.add(t);
     return t;
@@ -704,13 +705,13 @@ function stGames(g, ui) {
       t.position.set(pieces[i].position.x, 2.2 + (i % 2) * 0.35, 0);
     }));
     if (rolling <= 0) {
-      const names = result.map((r) => SIDES[r].n);
+      const names = result.map((r) => tr(SIDES[r].n));
       const horses = result.filter((r) => r === 0).length;
       const allSame = result.every((r) => r === result[0]);
       let msg = names.join(' · ');
-      if (horses === 4) { msg += ' — Дөрвөн морь! Та ялалаа!'; sfx.playReward(); }
-      else if (allSame) { msg += ' — Бүгд ижил! Сайхан шидэлт!'; sfx.playReward(); }
-      else msg += horses ? ` — ${horses} морь буулаа` : ' — Дахин шидээрэй!';
+      if (horses === 4) { msg += tr(' — Дөрвөн морь! Та ялалаа!'); sfx.playReward(); }
+      else if (allSame) { msg += tr(' — Бүгд ижил! Сайхан шидэлт!'); sfx.playReward(); }
+      else msg += horses ? fmt(' — {n} морь буулаа', { n: horses }) : tr(' — Дахин шидээрэй!');
       ui.toast('Шагай', msg);
     }
   });

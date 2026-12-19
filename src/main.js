@@ -6,24 +6,38 @@ import { UI } from './icons.js';
 import { introLayers } from './landscape.js';
 import { soyomboMarkup } from './soyombo-draw.js';
 import { resolveEnv } from './env.js';
+import { tr, translateDOM, takeResume, isEN, setLang } from './i18n.js';
 import '@fontsource/noto-sans-mongolian/mongolian-400.css';
 import '@fontsource/yeseva-one/cyrillic-400.css';
 import '@fontsource/yeseva-one/cyrillic-ext-400.css';
 import '@fontsource/yeseva-one/latin-400.css';
 import '@fontsource-variable/onest/wght.css';
 
-let label = 'Аяллыг эхлүүлэх';
+let label = tr('Аяллыг эхлүүлэх');
 
 const $ = (id) => document.getElementById(id);
 const startBtn = $('start');
 const startLabel = (txt) => { startBtn.innerHTML = UI.play; startBtn.append(txt); };
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { reduced as isReduced } from './motion.js';
+const reduced = isReduced();
 
 // Нүүр хуудас ч одоогийн улирал, цагийг дагана (өвөл цастай, шөнө одтой) — 2D тайзтай ижил CSS хувьсагч
 {
   const env = resolveEnv();
   Object.assign(document.documentElement.dataset, { season: env.season, phase: env.phase, weather: env.weather });
   document.documentElement.style.setProperty('--sun-el', env.sun.elevation.toFixed(1));
+}
+
+// ---------- Хэл (MN/EN): статик текстийг орчуулна ----------
+for (const id of ['intro-lead', 'fin-h']) { const el = $(id); el.innerHTML = tr(el.innerHTML.trim()); }
+translateDOM();
+const resume = takeResume();
+{
+  const lt = $('lang-toggle');
+  lt.textContent = isEN ? 'МН' : 'EN';
+  lt.lang = isEN ? 'mn' : 'en';
+  lt.setAttribute('aria-label', isEN ? 'Монгол хэлээр' : 'Switch to English');
+  lt.onclick = () => setLang(isEN ? 'mn' : 'en', false);
 }
 
 // ---------- Эхлэл: кино шиг нээлт ----------
@@ -85,6 +99,7 @@ function ready(app) {
   startBtn.classList.remove('is-loading');
   startLabel(label);
   startBtn.onclick = () => launch(app);
+  if (resume) launch(app); // хэл солисны дараа аялал руу шууд
 }
 
 // ---------- 2D хувилбар ----------
@@ -93,19 +108,19 @@ async function start2D(reason) {
   $('scene').classList.add('hidden');
   const { createView2D } = await import('./view2d.js');
   const app = attachApp(createView2D());
-  $('intro-hint').textContent = 'Мэдээллийг уншиж, сорил өгөөд шагай цуглуулаарай.';
-  $('intro-lead').innerHTML = 'Монгол соёлын 10 өртөөгөөр аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!';
+  $('intro-hint').textContent = tr('Мэдээллийг уншиж, сорил өгөөд шагай цуглуулаарай.');
+  $('intro-lead').innerHTML = tr('Монгол соёлын 10 өртөөгөөр аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!');
   $('webgl-msg').classList.toggle('hidden', reason === 'forced');
-  $('webgl-reason').textContent = REASON_TEXT[reason] || REASON_TEXT.error;
+  $('webgl-reason').textContent = tr(REASON_TEXT[reason] || REASON_TEXT.error);
   $('start-2d').classList.add('hidden');
-  setProgress(100, '2D хувилбар бэлэн');
-  label = '2D аяллыг эхлүүлэх';
+  setProgress(100, tr('2D хувилбар бэлэн'));
+  label = tr('2D аяллыг эхлүүлэх');
   ready(app);
 }
 
 // ---------- 3D ----------
 async function start3D(support) {
-  setProgress(8, '3D хөдөлгүүр татаж байна…');
+  setProgress(8, tr('3D хөдөлгүүр татаж байна…'));
   creepTo(65);
   let mod;
   try {
@@ -132,7 +147,7 @@ async function start3D(support) {
   }
   if (support.slow) {
     $('webgl-msg').classList.remove('hidden');
-    $('webgl-reason').textContent = 'Таны төхөөрөмж дээр 3D удаан ажиллаж магадгүй. Гацвал 2D хувилбарыг сонгоорой.';
+    $('webgl-reason').textContent = tr('Таны төхөөрөмж дээр 3D удаан ажиллаж магадгүй. Гацвал 2D хувилбарыг сонгоорой.');
   }
   ready(app);
 }
@@ -141,6 +156,6 @@ $('start-2d').onclick = () => { location.search = '?2d'; };
 
 const support = webglSupport();
 startBtn.disabled = true;
-startBtn.textContent = 'Ачаалж байна…';
+startBtn.textContent = tr('Ачаалж байна…');
 if (support.ok) start3D(support);
 else start2D(support.reason);

@@ -1,4 +1,5 @@
 // Гэрчилгээ — canvas дээр зурж PNG болгоно (татах, хуваалцах).
+import { tr } from './i18n.js';
 import { drawSoyombo } from './soyombo-draw.js';
 
 const W = 1600, H = 1130;
@@ -61,14 +62,14 @@ export function drawCert(canvas, { name, shagai, found, total, date }) {
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   if ('letterSpacing' in g) g.letterSpacing = '10px';
   g.fillStyle = RED; g.font = `600 28px ${BODY}`;
-  g.fillText('ГЭРЧИЛГЭЭ', cx + 5, 340);
+  g.fillText(tr('ГЭРЧИЛГЭЭ'), cx + 5, 340);
   if ('letterSpacing' in g) g.letterSpacing = '0px';
   g.fillStyle = BLUE; g.font = `84px ${DISPLAY}`;
-  g.fillText('Монгол соёлын элч', cx, 450);
+  g.fillText(tr('Монгол соёлын элч'), cx, 450);
 
   g.fillStyle = MUTED; g.font = `400 28px ${BODY}`;
-  g.fillText('Энэхүү гэрчилгээг', cx, 540);
-  const who = (name || '').trim() || 'Аянчин';
+  g.fillText(tr('Энэхүү гэрчилгээг'), cx, 540);
+  const who = (name || '').trim() || tr('Аянчин');
   let fs = 92;
   g.font = `${fs}px ${DISPLAY}`;
   while (g.measureText(who).width > 980 && fs > 40) { fs -= 4; g.font = `${fs}px ${DISPLAY}`; }
@@ -76,10 +77,10 @@ export function drawCert(canvas, { name, shagai, found, total, date }) {
   g.fillStyle = GOLD; g.fillRect(cx - 360, 685, 720, 2);
 
   g.fillStyle = INK; g.font = `400 30px ${BODY}`;
-  wrap(g, 'Монгол Аяны 10 өртөөг амжилттай туулж, бүх сорилд зөв хариулан 10 шагай цуглуулсан тул олгов.', cx, 760, 900, 44);
+  wrap(g, tr('Монгол Аяны 10 өртөөг амжилттай туулж, бүх сорилд зөв хариулан 10 шагай цуглуулсан тул олгов.'), cx, 760, 900, 44);
 
   // Тоо
-  const stats = [[String(shagai), 'шагай'], ...(total ? [[`${found}/${total}`, 'нээлт']] : []), ['10', 'өртөө']];
+  const stats = [[String(shagai), tr('шагай')], ...(total ? [[`${found}/${total}`, tr('нээлт')]] : []), ['10', tr('өртөө')]];
   const gap = 260, x0 = cx - ((stats.length - 1) * gap) / 2;
   stats.forEach(([n, l], k) => {
     g.fillStyle = RED; g.font = `64px ${DISPLAY}`; g.fillText(n, x0 + k * gap, 930);

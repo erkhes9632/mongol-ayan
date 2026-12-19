@@ -5,6 +5,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { stations } from './content.js';
 import { buildWorld, STATION_POS, CAMERA, updaters } from './world.js';
 import * as sfx from './audio.js';
+import { tr, fmt } from './i18n.js';
+import { reduced as motionReduced } from './motion.js';
 import { createSky } from './sky.js';
 import { createAtmos } from './atmos.js';
 import { buildSeasonal } from './seasonal.js';
@@ -60,7 +62,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     minDistance: 4, maxDistance: 45, maxPolarAngle: 1.53, rotateSpeed: 0.6,
   });
 
-  onProgress(72, 'Тал нутгийг бүтээж байна…');
+  onProgress(72, tr('Тал нутгийг бүтээж байна…'));
   await nextFrame();
   performance.mark('world-start');
   const grassMax = isTouch ? TIERS.medium.grass : TIERS.high.grass;
@@ -79,7 +81,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   let post = null;
   const atmos = createAtmos({ renderer, scene, sky, world, seasonal, weather, props, getPost: () => post, getTier: () => tierName });
   atmos.setEnv(resolveEnv(), true);
-  onProgress(82, 'Эсгий, мод, өвсийг бэлдэж байна…');
+  onProgress(82, tr('Эсгий, мод, өвсийг бэлдэж байна…'));
   const tex = await texP;
   if (tex) {
     world.ground.userData.setTextures(tex.ground);
@@ -99,7 +101,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   const allItems = [...world.stations.flatMap((g) => g.userData.items), ...seasonal.secrets];
 
   // Ачаалсны дараа гацахгүйн тулд shader-уудыг урьдчилан бэлдэнэ
-  onProgress(88, 'Өнгө будгийг бэлдэж байна…');
+  onProgress(88, tr('Өнгө будгийг бэлдэж байна…'));
   await nextFrame();
   performance.mark('compile-start');
   try { await renderer.compileAsync(scene, camera); } catch { /* compileAsync дэмжихгүй бол алгасна */ }
@@ -200,7 +202,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
         settle();
         saveAuto(tierName, scale, true);
         onQuality?.();
-        ui.toast('График', `Жигд ажиллуулахын тулд чанарыг «${TIER_NAMES[tierName]}»${scale < 1 ? ` (${Math.round(scale * 100)}% нягтрал)` : ''} болгов.`);
+        ui.toast('График', fmt('Жигд ажиллуулахын тулд чанарыг «{q}»{r} болгов.', { q: TIER_NAMES[tierName], r: scale < 1 ? fmt(' ({p}% нягтрал)', { p: Math.round(scale * 100) }) : '' }));
       }
     }
   }
@@ -224,7 +226,8 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     flight = {
       fromP: camera.position.clone(), toP: pos,
       fromT: controls.target.clone(), toT: look,
-      t: 0, dur: Math.min(4.2, 1.6 + dist / 70), arc: Math.min(32, dist * arcScale), // өртөө хооронд дээгүүр нисэнэ
+      t: 0, dur: motionReduced() ? 0.001 : Math.min(4.2, 1.6 + dist / 70), arc: Math.min(32, dist * arcScale), // өртөө хооронд дээгүүр нисэнэ
+      fov: (camera.userData.baseFov ??= camera.fov), kick: dist > 20 ? 7 : 0, // кино шиг: нислэгийн дунд FOV бага зэрэг өргөснө
     };
     controls.enabled = false;
     sfx.playWhoosh();
@@ -342,7 +345,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     const V = () => new THREE.Vector3();
     const posOf = (o) => o.getWorldPosition(V());
     const items = world.stations.flatMap((g) => g.userData.items);
-    const flagObj = items.find((o) => o.userData.info?.title === 'Төрийн далбаа');
+    const flagObj = items.find((o) => o.userData.info?.key === 'Төрийн далбаа');
     const fire = seasonal.secrets.find((o) => o.userData.when === 'night');
     const [nx, nz] = STATION_POS[6];
     // { pos, name, vol, on() } — 70 м-ээс хол бол зогсооно (санах ой, CPU)
@@ -392,7 +395,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   const slowMs = location.search.includes('debug') ? +new URLSearchParams(location.search).get('slowms') || 0 : 0;
   // Амьсгалын мэт зөөлөн хөдөлгөөн (өртөөн дээр, хөдөлгөөн багасгах тохиргоонд унтарна)
   const sway = new THREE.Vector3();
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const reducedMotion = { get matches() { return motionReduced(); } };
   function loop() {
     camera.position.sub(sway); sway.set(0, 0, 0);
     const rawDt = clock.getDelta();
@@ -413,7 +416,8 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       camera.position.y += Math.sin(Math.PI * e) * flight.arc;
       controls.target.lerpVectors(flight.fromT, flight.toT, e);
       camera.lookAt(controls.target);
-      if (flight.t >= 1) { flight = null; controls.enabled = true; }
+      if (flight.kick) { camera.fov = flight.fov + Math.sin(Math.PI * e) * flight.kick; camera.updateProjectionMatrix(); }
+      if (flight.t >= 1) { if (flight.kick) { camera.fov = flight.fov; camera.updateProjectionMatrix(); } flight = null; controls.enabled = true; }
     } else if (intro) {
       const a = t * 0.04;
       camera.position.set(Math.sin(a) * 260, 24, Math.cos(a) * 260 - 15);
@@ -445,7 +449,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     if (post) post.render(t, overview || intro ? 0 : camera.position.distanceTo(controls.target)); else renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(loop);
-  onProgress(100, 'Бэлэн!');
+  onProgress(100, tr('Бэлэн!'));
 
   if (import.meta.env.DEV || location.search.includes('debug')) {
     window.__ayan = { THREE, world, atmos, seasonal, weather, renderer, scene, camera, buildMs, fps, sky, get cal() { return cal; }, get compiling() { return compiling; }, get scale() { return scale; }, setScale, get tier() { return tierName; }, setTier, get post() { return post; } };
@@ -457,7 +461,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     totalItems: allItems.length,
     /** Гар оролцоонд 3D хариу: тухайн өртөөний нэртэй объектын onClick (морин хуур эгшиглэх, шагай шидэх) */
     actionFx(i, title) {
-      const o = world.stations[i]?.userData.items.find((it) => it.userData.info?.title === title);
+      const o = world.stations[i]?.userData.items.find((it) => it.userData.info?.key === title);
       o?.userData.info.onClick?.();
     },
     /** Цаг, улирал, цаг агаар (env.js — resolveEnv). Шилжилт 2.5 секунд. */

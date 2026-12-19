@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tr } from './i18n.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { meanderTexture } from './sprites.js';
 import { vnoise, rng } from './noise.js';
@@ -55,7 +56,8 @@ export const cone = (r, h, c, x, y, z, seg = 16) => mesh(G.cone(r, h, Math.max(s
 
 // Объектод дарахад гарах мэдээлэл
 export function info(obj, title, text, onClick) {
-  obj.userData.info = { title, text, onClick };
+  // key: монгол гарчиг (дуу, оролцоо зэрэг код үүгээр хайдаг), title/text — одоогийн хэлээр
+  obj.userData.info = { key: title, title: tr(title), text: tr(text), onClick };
   return obj;
 }
 

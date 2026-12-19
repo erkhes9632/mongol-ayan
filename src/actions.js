@@ -1,6 +1,7 @@
 // Өртөө бүрт нэг гар оролцоо (10–20 секунд): уншихаас гадна хийж үзэх.
 // DOM дээр ажиллана — 3D болон 2D хоёуланд. 3D үзэгдэлд хариу өгөх бол hooks.fx(stationId, title) (scene3d).
 import * as sfx from './audio.js';
+import { tr, fmt, observeTranslate } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'mongol-ayan-actions';
@@ -74,7 +75,7 @@ const ACTIONS = {
       stage.querySelector('.a-go').addEventListener('click', () => {
         if (Math.abs(x - 0.5) < 0.07) { sfx.playCorrect(); done('Тооно байрандаа суулаа — унь бүр тооны нүхэнд орно.'); return; }
         sfx.playWrong();
-        msg.textContent = --tries > 0 ? `Арай ${x < 0.5 ? 'зүүн' : 'баруун'} тийш байна. ${tries} оролдлого үлдлээ.` : 'Дахин оролдъё.';
+        msg.textContent = --tries > 0 ? fmt(x < 0.5 ? 'Арай зүүн тийш байна. {n} оролдлого үлдлээ.' : 'Арай баруун тийш байна. {n} оролдлого үлдлээ.', { n: tries }) : tr('Дахин оролдъё.');
         if (tries <= 0) tries = 3;
       });
     },
@@ -124,7 +125,7 @@ const ACTIONS = {
       const bar = stage.querySelector('.a-bar i'), stick = stage.querySelector('.a-stick'), msg = stage.querySelector('.a-msg');
       let n = 0, start = 0, timer = 0;
       stage.querySelector('.a-go').addEventListener('click', () => {
-        if (!start) { start = performance.now(); timer = setInterval(() => { const left = 12 - (performance.now() - start) / 1000; if (left <= 0) { clearInterval(timer); if (n < 30) { msg.textContent = `${n} удаа — айраг арай исээгүй. Дахин!`; n = 0; start = 0; bar.style.width = '0'; } } else if (n < 30) msg.textContent = `${Math.ceil(left)} сек`; }, 200); }
+        if (!start) { start = performance.now(); timer = setInterval(() => { const left = 12 - (performance.now() - start) / 1000; if (left <= 0) { clearInterval(timer); if (n < 30) { msg.textContent = fmt('{n} удаа — айраг арай исээгүй. Дахин!', { n }); n = 0; start = 0; bar.style.width = '0'; } } else if (n < 30) msg.textContent = fmt('{n} сек', { n: Math.ceil(left) }); }, 200); }
         n++; sfx.playTap();
         stick.classList.remove('down'); void stick.offsetWidth; stick.classList.add('down');
         bar.style.width = `${Math.min(100, (n / 30) * 100)}%`;
@@ -147,7 +148,7 @@ const ACTIONS = {
         const hit = Math.abs(x - 0.5) < 0.2 && Math.abs(y - 0.62) < 0.12;
         sfx.playBow();
         if (hit) { hits++; setTimeout(sfx.playCorrect, 450); msg.textContent = '«Уухай!» — онолоо!'; } else { sfx.playWrong(); msg.textContent = 'Алдлаа.'; }
-        if (arrows === 0) setTimeout(() => (hits > 0 ? done(`${hits} сум онов. Онох бүрд шүүгчид «уухай» гэж дуудна.`) : (msg.textContent = 'Нэг ч онсонгүй — дахин оролдъё.', arrows = 3)), 700);
+        if (arrows === 0) setTimeout(() => (hits > 0 ? done(fmt('{n} сум онов. Онох бүрд шүүгчид «уухай» гэж дуудна.', { n: hits })) : (msg.textContent = 'Нэг ч онсонгүй — дахин оролдъё.', arrows = 3)), 700);
       });
     },
   },
@@ -160,7 +161,7 @@ const ACTIONS = {
       let left = 4;
       stage.querySelectorAll('.a-chip').forEach((b) => b.addEventListener('click', () => {
         if (b.dataset.w === '1') { b.disabled = true; b.classList.add('ok'); sfx.playCorrect(); if (--left === 0) done('Зөв! Эдгээр нь Баруун Монголын ястнууд.'); }
-        else { b.classList.add('no'); sfx.playWrong(); stage.querySelector('.a-msg').textContent = `${b.textContent} — өөр бүс нутгийн ястан.`; }
+        else { b.classList.add('no'); sfx.playWrong(); stage.querySelector('.a-msg').textContent = fmt('{n} — өөр бүс нутгийн ястан.', { n: b.textContent }); }
       }));
     },
   },
@@ -175,10 +176,10 @@ const ACTIONS = {
         if (throws <= 0) return;
         throws--; sfx.playShagaiRoll(); hooks.fx?.('Шагай шидэх');
         const res = cells.map(() => { let r = Math.random(); for (const [n, p] of SIDE) { if ((r -= p) < 0) return n; } return 'Ямаа'; });
-        cells.forEach((c, i) => { c.textContent = res[i]; c.className = res[i] === 'Морь' ? 'horse' : ''; });
+        cells.forEach((c, i) => { c.textContent = tr(res[i]); c.className = res[i] === 'Морь' ? 'horse' : ''; });
         horses += res.filter((r) => r === 'Морь').length;
-        msg.textContent = `${3 - throws}-р шидэлт · нийт ${horses} морь`;
-        if (throws === 0) setTimeout(() => done(horses ? `${horses} морь буулаа — азтай шидэлт!` : 'Морь буусангүй — шагайд морь ховор буудаг.'), 900);
+        msg.textContent = fmt('{k}-р шидэлт · нийт {h} морь', { k: 3 - throws, h: horses });
+        if (throws === 0) setTimeout(() => done(horses ? fmt('{n} морь буулаа — азтай шидэлт!', { n: horses }) : 'Морь буусангүй — шагайд морь ховор буудаг.'), 900);
       });
     },
   },
@@ -197,27 +198,28 @@ const ACTIONS = {
 /** Апп руу холбоно. buttonEl — карт доорх «Оролцох» товч */
 export function createActions({ ui, confetti, hooks = {} }) {
   const box = $('act'), stage = $('act-stage');
+  observeTranslate(stage);
   let cleanup = null, lastFocus = null, currentId = null;
   const close = () => { cleanup?.(); cleanup = null; stage.innerHTML = ''; box.classList.add('hidden'); lastFocus?.focus?.({ preventScroll: true }); };
   $('act-close').onclick = close;
   box.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   return {
     has: (id) => !!ACTIONS[id],
-    label: (id) => ACTIONS[id]?.title,
+    label: (id) => tr(ACTIONS[id]?.title),
     isDone: (id) => doneSet.has(id),
     open(id) {
       const a = ACTIONS[id];
       if (!a) return;
       currentId = id;
       lastFocus = document.activeElement;
-      $('act-h').textContent = a.title;
-      $('act-hint').textContent = a.hint;
+      $('act-h').textContent = tr(a.title);
+      $('act-hint').textContent = tr(a.hint);
       box.classList.remove('hidden');
       stage.innerHTML = '';
       cleanup = a.run(stage, (msg) => {
         doneSet.add(currentId); save();
         sfx.playReward(); confetti?.(24);
-        stage.insertAdjacentHTML('beforeend', `<p class="a-done" role="status">✦ ${msg}</p>`);
+        stage.insertAdjacentHTML('beforeend', `<p class="a-done" role="status">✦ ${tr(msg)}</p>`);
         stage.querySelectorAll('button:not(.a-again)').forEach((b) => (b.disabled = true));
         hooks.onDone?.(currentId);
       }, hooks) || null;

@@ -8,10 +8,11 @@ import { MOTIFS, ULZII } from './ornaments.js';
 import { createSheet } from './sheet.js';
 import { drawCert, ensureCertFonts } from './cert.js';
 import { createActions } from './actions.js';
+import { tr, fmt, isEN, LANG, setLang } from './i18n.js';
 import { envPref, resolveEnv, fmtHour, SEASONS, SEASON_NAMES, SEASON_WEATHER, WEATHER_NAMES, PHASE_NAMES } from './env.js';
 
 const $ = (id) => document.getElementById(id);
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { reduced, motionPref, setMotion } from './motion.js';
 const isMobile = () => matchMedia('(max-width: 760px)').matches;
 const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // Текст доторх тоо, онг тод харуулна
@@ -22,7 +23,8 @@ let toastTimer;
 export const ui = {
   toast(title, text, icon = '') {
     $('t-title').innerHTML = icon;
-    $('t-title').append(title);
+    $('t-title').append(tr(title));
+    text = tr(text);
     $('t-text').textContent = text;
     const t = $('toast');
     t.classList.remove('hidden');
@@ -107,10 +109,20 @@ export function attachApp(view) {
   mq.addEventListener('change', () => { placeProgress(); renderProgress(); sheet.apply(); });
   placeProgress();
 
+  // 2D: тайзыг хажуу тийш шудрахад өртөө солигдоно (3D-д чирэх нь камер эргүүлнэ)
+  if (view.mode === '2d') {
+    let sx = 0, sy = 0, st = 0;
+    $('stage2d').addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; st = performance.now(); });
+    $('stage2d').addEventListener('pointerup', (e) => {
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && performance.now() - st < 700) goTo(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    });
+  }
+
   // ---------- Тоолуур ----------
   function renderCounters(shagaiShown = done.size) {
     $('shagai-count').innerHTML = `${SHAGAI}<span class="cnt"><b>${shagaiShown}</b>/${stations.length}</span>`;
-    $('shagai-count').setAttribute('aria-label', `Шагай: ${shagaiShown} / ${stations.length}`);
+    $('shagai-count').setAttribute('aria-label', fmt('Шагай: {a} / {b}', { a: shagaiShown, b: stations.length }));
     if (hasItems) $('found-total').innerHTML = `${UI.star}<span class="cnt"><b>${found.size}</b>/${view.totalItems}</span>`;
   }
   function renderFound() {
@@ -118,7 +130,7 @@ export function attachApp(view) {
     if (!hasItems) return;
     const keys = view.stationItemKeys(current);
     const n = keys.filter((k) => found.has(k)).length;
-    $('c-found').innerHTML = `${UI.star}<span>Нээлт <b>${n}/${keys.length}</b>${n === keys.length ? ' · бүгдийг нээлээ' : ''}</span>`;
+    $('c-found').innerHTML = `${UI.star}<span>${tr('Нээлт')} <b>${n}/${keys.length}</b>${n === keys.length ? ' · ' + tr('бүгдийг нээлээ') : ''}</span>`;
   }
 
   function discover(owner, ev) {
@@ -163,7 +175,7 @@ export function attachApp(view) {
 
   // ---------- Карт ----------
   function stepText(s) {
-    return `Өртөө ${current + 1}/${stations.length}${done.has(s.id) ? ' · шагай авсан' : ''}`;
+    return fmt('Өртөө {n}/{t}', { n: current + 1, t: stations.length }) + (done.has(s.id) ? ' · ' + tr('шагай авсан') : '');
   }
 
   function renderCard() {
@@ -173,7 +185,7 @@ export function attachApp(view) {
     $('c-step').textContent = stepText(s);
     $('c-title').textContent = s.title;
     $('c-sub').textContent = s.subtitle;
-    const tip = view.mode === '3d' ? (s.tip || 'Объектууд дээр дарж үзээрэй.') : '';
+    const tip = view.mode === '3d' ? (s.tip || tr('Объектууд дээр дарж үзээрэй.')) : '';
     $('c-tip').innerHTML = tip ? UI.tap : '';
     $('c-tip').append(tip);
     card.classList.remove('quiz-mode');
@@ -184,7 +196,7 @@ export function attachApp(view) {
     parts.push(heroHTML(s.facts[hi]));
     parts.push('<div class="rule" aria-hidden="true"></div>');
     if (s.script) {
-      parts.push(`<div class="script-box"><span class="mongol-v" lang="mn-Mong">${esc(s.script.text)}</span><span class="script-label"><small>Босоо бичиг</small>${esc(s.script.label)}</span></div>`);
+      parts.push(`<div class="script-box"><span class="mongol-v" lang="mn-Mong">${esc(s.script.text)}</span><span class="script-label"><small>${tr('Босоо бичиг')}</small>${esc(s.script.label)}</span></div>`);
     }
     const rest = s.facts.filter((_, k) => k !== hi);
     const kinds = ['row', 'note', 'row', 'panel'];
@@ -201,9 +213,9 @@ export function attachApp(view) {
     }
     // Улирлын тэмдэглэл: өвөл Хоолны өртөөнд Цагаан сар (3D-д тайз нь харагдана)
     if (s.id === 'food' && env.season === 'winter') {
-      parts.push(`<div class="fact panel season-note"><div><h3>Цагаан сар</h3><p>Цагаан сараар залуу хүн ахмаддаа золгохдоо ахмадынхаа гарыг доороос нь тосож барьдаг, цэнхэр хадаг барина. Ширээнд ул боов, ууц, цагаан идээ, ааруул, бууз засна. Ул боовыг сондгой давхраар өрнө: ихэвчлэн 5, ахмад настай айлд 7 эсвэл 9.</p></div></div>`);
+      parts.push(`<div class="fact panel season-note"><div><h3>${tr('Цагаан сар')}</h3><p>${tr('Цагаан сараар залуу хүн ахмаддаа золгохдоо ахмадынхаа гарыг доороос нь тосож барьдаг, цэнхэр хадаг барина. Ширээнд ул боов, ууц, цагаан идээ, ааруул, бууз засна. Ул боовыг сондгой давхраар өрнө: ихэвчлэн 5, ахмад настай айлд 7 эсвэл 9.')}</p></div></div>`);
     }
-    if (s.dyk) parts.push(`<div class="dyk"><span class="dyk-orn">${ULZII}</span><h3>Мэдэх үү?</h3><p>${withNums(s.dyk)}</p></div>`);
+    if (s.dyk) parts.push(`<div class="dyk"><span class="dyk-orn">${ULZII}</span><h3>${tr('Мэдэх үү?')}</h3><p>${withNums(s.dyk)}</p></div>`);
 
     const body = $('c-body');
     body.innerHTML = parts.join('');
@@ -215,8 +227,8 @@ export function attachApp(view) {
       document.fonts.load('40px "Noto Sans Mongolian"', s.script.text).finally(() => sb.classList.remove('skeleton'));
     }
     $('quiz-btn').innerHTML = UI.target;
-    $('quiz-btn').append(done.has(s.id) ? 'Дахин сорих' : 'Сорил өгөх');
-    $('quiz-btn').setAttribute('aria-label', done.has(s.id) ? 'Сорил дахин өгөх' : 'Сорил өгч шагай авах');
+    $('quiz-btn').append(tr(done.has(s.id) ? 'Дахин сорих' : 'Сорил өгөх'));
+    $('quiz-btn').setAttribute('aria-label', tr(done.has(s.id) ? 'Сорил дахин өгөх' : 'Сорил өгч шагай авах'));
     $('quiz-btn').classList.remove('hidden');
     renderAct(s.id);
     sheet.show();
@@ -230,9 +242,9 @@ export function attachApp(view) {
     for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
     return r;
   };
-  const KEYS = ['А', 'Б', 'В', 'Г'];
+  const KEYS = isEN ? ['A', 'B', 'C', 'D'] : ['А', 'Б', 'В', 'Г'];
   // Урамшуулах үгс — буруу хариултад шийтгэл биш, суралцах мөч
-  const NEAR = ['Ойрхон байлаа!', 'Шинэ зүйл сурлаа!', 'Одоо мэдэх боллоо!'];
+  const NEAR = ['Ойрхон байлаа!', 'Шинэ зүйл сурлаа!', 'Одоо мэдэх боллоо!'].map(tr);
 
   function startQuiz() {
     const s = stations[current];
@@ -247,7 +259,7 @@ export function attachApp(view) {
 
     const showQ = () => {
       const q = s.quiz[qi];
-      body.innerHTML = `${dots()}<div class="quiz-n">Асуулт ${qi + 1} / ${s.quiz.length}</div><div class="quiz-q"></div><div class="answers" role="group"></div>`;
+      body.innerHTML = `${dots()}<div class="quiz-n">${fmt('Асуулт {n} / {t}', { n: qi + 1, t: s.quiz.length })}</div><div class="quiz-q"></div><div class="answers" role="group"></div>`;
       body.querySelector('.quiz-q').textContent = q.q;
       const box = body.querySelector('.answers');
       box.setAttribute('aria-label', q.q);
@@ -277,11 +289,11 @@ export function attachApp(view) {
       body.querySelector('.quiz-dots').outerHTML = dots();
       const ex = document.createElement('div');
       ex.className = 'quiz-explain ' + (o.ok ? 'is-ok' : 'is-learn');
-      ex.innerHTML = `<b>${o.ok ? UI.check + 'Зөв!' : UI.book + NEAR[qi % NEAR.length]}</b>`;
+      ex.innerHTML = `<b>${o.ok ? UI.check + tr('Зөв!') : UI.book + NEAR[qi % NEAR.length]}</b>`;
       if (!o.ok) {
         const a = document.createElement('span');
         a.className = 'ans';
-        a.textContent = `Зөв хариулт: ${q.a[0]}`;
+        a.textContent = fmt('Зөв хариулт: {a}', { a: q.a[0] });
         ex.appendChild(a);
       }
       const p = document.createElement('p');
@@ -290,7 +302,7 @@ export function attachApp(view) {
       const last = qi === s.quiz.length - 1;
       const nx = document.createElement('button');
       nx.className = 'btn btn-primary next-q';
-      nx.innerHTML = (last ? 'Дүнг харах' : 'Дараах') + UI.right;
+      nx.innerHTML = tr(last ? 'Дүнг харах' : 'Дараах') + UI.right;
       nx.onclick = () => { qi++; last ? finish() : showQ(); };
       ex.appendChild(nx);
       body.appendChild(ex);
@@ -307,24 +319,24 @@ export function attachApp(view) {
       if (ok) {
         const first = !done.has(s.id);
         done.add(s.id); saveDone();
-        r.innerHTML = `<div class="big-ic">${SHAGAI}</div><h3>${first ? 'Шагай таных боллоо!' : 'Дахиад л бүгд зөв!'}</h3><p>${s.quiz.length}/${s.quiz.length} — та энэ өртөөний мэдлэгийг эзэмшлээ.</p>`;
+        r.innerHTML = `<div class="big-ic">${SHAGAI}</div><h3>${tr(first ? 'Шагай таных боллоо!' : 'Дахиад л бүгд зөв!')}</h3><p>${fmt('{n}/{t} — та энэ өртөөний мэдлэгийг эзэмшлээ.', { n: s.quiz.length, t: s.quiz.length })}</p>`;
         if (first) flyShagai();
         else confetti(30);
       } else {
-        r.innerHTML = `<div class="big-ic dim">${SHAGAI}</div><h3>${n > 0 ? 'Бараг л болчихлоо!' : 'Эхлэл сайн байна!'}</h3><p>${n}/${s.quiz.length} зөв. Шагай авахын тулд бүгдэд зөв хариулна — одоо та хариултуудыг нь мэдэж байгаа.</p>`;
+        r.innerHTML = `<div class="big-ic dim">${SHAGAI}</div><h3>${tr(n > 0 ? 'Бараг л болчихлоо!' : 'Эхлэл сайн байна!')}</h3><p>${fmt('{n}/{t} зөв. Шагай авахын тулд бүгдэд зөв хариулна — одоо та хариултуудыг нь мэдэж байгаа.', { n, t: s.quiz.length })}</p>`;
       }
       const row = document.createElement('div');
       row.className = 'result-btns';
       const mk = (cls, html, fn) => { const b = document.createElement('button'); b.className = cls; b.innerHTML = html; b.onclick = fn; row.appendChild(b); return b; };
       if (!ok) {
-        mk('btn btn-primary', UI.retry + 'Дахин оролдох', startQuiz);
-        mk('btn ghost', UI.book + 'Мэдээлэл унших', renderCard);
+        mk('btn btn-primary', UI.retry + tr('Дахин оролдох'), startQuiz);
+        mk('btn ghost', UI.book + tr('Мэдээлэл унших'), renderCard);
       } else {
-        mk('btn ghost', UI.book + 'Мэдээлэл', renderCard);
+        mk('btn ghost', UI.book + tr('Мэдээлэл'), renderCard);
         if (done.size < stations.length) {
           const nextUndone = stations.findIndex((x, k) => k > current && !done.has(x.id));
           const to = nextUndone >= 0 ? nextUndone : stations.findIndex((x) => !done.has(x.id));
-          mk('btn btn-primary', 'Дараагийн өртөө' + UI.right, () => goTo(to, 1));
+          mk('btn btn-primary', tr('Дараагийн өртөө') + UI.right, () => goTo(to, 1));
         }
       }
       r.appendChild(row);
@@ -336,6 +348,27 @@ export function attachApp(view) {
     showQ();
   }
 
+  // Тоолуур дээр алтан оч цацарна (хөдөлгөөн багасгавал алгасна)
+  function burst(el) {
+    if (reduced()) return;
+    const r = el.getBoundingClientRect(), x = r.left + 18, y = r.top + r.height / 2;
+    const ring = document.createElement('i');
+    ring.className = 'ring-burst';
+    ring.style.left = x + 'px'; ring.style.top = y + 'px';
+    document.body.appendChild(ring);
+    setTimeout(() => ring.remove(), 800);
+    for (let k = 0; k < 14; k++) {
+      const p = document.createElement('i');
+      p.className = 'spark';
+      document.body.appendChild(p);
+      const a = (k / 14) * Math.PI * 2 + Math.random() * 0.3, d = 34 + Math.random() * 30;
+      p.animate([
+        { transform: `translate(${x - 3}px, ${y - 3}px) scale(1)`, opacity: 1 },
+        { transform: `translate(${x - 3 + Math.cos(a) * d}px, ${y - 3 + Math.sin(a) * d + 10}px) scale(.3)`, opacity: 0 },
+      ], { duration: 600 + Math.random() * 300, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }).onfinish = () => p.remove();
+    }
+  }
+
   // Шагай дэлгэцийн голоос эргэлдэж нисээд толгойн тоолуурт очиж сууна
   function flyShagai() {
     sfx.playReward();
@@ -344,6 +377,7 @@ export function attachApp(view) {
     renderCounters(done.size - 1);
     const land = () => {
       renderCounters();
+      burst(target);
       target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump');
       sfx.playShagai();
       navigator.vibrate?.(30);
@@ -358,7 +392,7 @@ export function attachApp(view) {
     glow.className = 'fly-glow';
     const label = document.createElement('div');
     label.className = 'fly-label';
-    label.textContent = 'Шагай цуглууллаа!';
+    label.textContent = tr('Шагай цуглууллаа!');
     document.body.append(glow, el, label);
     const cx = innerWidth / 2 - 60, cy = innerHeight * 0.45 - 60;
     const r = target.getBoundingClientRect();
@@ -386,7 +420,7 @@ export function attachApp(view) {
       const got = done.has(s.id), cur = i === current && !view.isOverview;
       d.className = 'slot' + (got ? ' got' : '') + (cur ? ' cur' : '');
       d.innerHTML = `<span>${got ? SHAGAI : i + 1}</span>`;
-      d.setAttribute('aria-label', `${i + 1}. ${s.title}${got ? ' — шагай авсан' : ''}`);
+      d.setAttribute('aria-label', `${i + 1}. ${s.title}${got ? ' — ' + tr('шагай авсан') : ''}`);
       if (!isMobile()) d.dataset.tip = s.title;
       if (cur) d.setAttribute('aria-current', 'step');
       d.onclick = (e) => { e.stopPropagation(); if (i !== current || view.isOverview) goTo(i, Math.sign(i - current) || 1); };
@@ -403,7 +437,7 @@ export function attachApp(view) {
   function openOverlay(id) { lastFocus = document.activeElement; $(id).classList.remove('hidden'); }
   function closeOverlay(id) { $(id).classList.add('hidden'); lastFocus?.focus?.({ preventScroll: true }); }
   // Тохиргоо: графикийн чанар (зөвхөн 3D)
-  const Q_LABELS = { auto: 'Авто', low: 'Бага', medium: 'Дунд', high: 'Өндөр' };
+  const Q_LABELS = { auto: tr('Авто'), low: tr('Бага'), medium: tr('Дунд'), high: tr('Өндөр') };
   function renderSettings() {
     const q = view.quality;
     $('settings').classList.toggle('hidden', !q);
@@ -420,12 +454,12 @@ export function attachApp(view) {
       seg.appendChild(b);
     }
     q.onchange = () => { if (!$('settings').closest('.hidden')) renderSettings(); };
-    const res = q.scale < 1 ? ` (${Math.round(q.scale * 100)}% нягтрал)` : '';
+    const res = q.scale < 1 ? fmt(' ({p}% нягтрал)', { p: Math.round(q.scale * 100) }) : '';
     $('quality-note').textContent = q.pref === 'auto'
       ? (q.calibrating
-        ? `Таны төхөөрөмжийн хурдыг хэмжиж байна… Одоогоор «${Q_LABELS[q.tier]}»${res}.`
-        : `Таны төхөөрөмжид «${Q_LABELS[q.tier]}»${res} сонгогдсон. Гацвал автоматаар бууруулна.`)
-      : 'Бага: сүүдэргүй, хамгийн хурдан. Дунд: сүүдэртэй. Өндөр: сүүдэр, AO, bloom, нягт өвс.';
+        ? fmt('Таны төхөөрөмжийн хурдыг хэмжиж байна… Одоогоор «{q}»{r}.', { q: Q_LABELS[q.tier], r: res })
+        : fmt('Таны төхөөрөмжид «{q}»{r} сонгогдсон. Гацвал автоматаар бууруулна.', { q: Q_LABELS[q.tier], r: res }))
+      : tr('Бага: сүүдэргүй, хамгийн хурдан. Дунд: сүүдэртэй. Өндөр: сүүдэр, AO, bloom, нягт өвс.');
   }
 
   // ---------- Гар оролцоо (actions.js): өртөө бүрт 10–20 секундийн үйлдэл ----------
@@ -434,7 +468,7 @@ export function attachApp(view) {
     const b = $('act-btn');
     b.hidden = !actions.has(id);
     b.classList.toggle('done', actions.isDone(id));
-    b.setAttribute('aria-label', `Оролцох: ${actions.label(id)}`);
+    b.setAttribute('aria-label', fmt('Оролцох: {a}', { a: actions.label(id) }));
     b.dataset.tip = actions.label(id) || '';
   }
   $('act-btn').onclick = () => actions.open(stations[current].id);
@@ -449,7 +483,7 @@ export function attachApp(view) {
     html.style.setProperty('--sun-el', env.sun.elevation.toFixed(1));
     view.setEnv?.(env, instant);
     sfx.ambience.set(env);
-    if (!$('menu').classList.contains('hidden')) renderEnv();
+    if (!$('prefs').classList.contains('hidden')) renderEnv();
   }
   let envTimer = 0;
   const pushSoon = () => { clearTimeout(envTimer); envTimer = setTimeout(pushEnv, 160); };
@@ -472,18 +506,18 @@ export function attachApp(view) {
     if (document.activeElement !== range) range.value = String(Math.round(env.hour * 4) / 4 % 24);
     $('env-time-out').textContent = `${fmtHour(env.hour)} · ${PHASE_NAMES[env.phase]}`;
     $('env-real').setAttribute('aria-pressed', String(envPref.time === 'real'));
-    segment($('season-seg'), [['auto', 'Авто'], ...SEASONS.map((k) => [k, SEASON_NAMES[k]])], envPref.season, (k) => {
+    segment($('season-seg'), [['auto', tr('Авто')], ...SEASONS.map((k) => [k, SEASON_NAMES[k]])], envPref.season, (k) => {
       envPref.season = k;
       if (envPref.weather !== 'auto' && !SEASON_WEATHER[resolveEnv().season].includes(envPref.weather)) envPref.weather = 'auto';
       pushEnv(); renderEnv();
     });
-    segment($('weather-seg'), [['auto', 'Авто'], ...SEASON_WEATHER[env.season].map((k) => [k, WEATHER_NAMES[k]])], envPref.weather, (k) => {
+    segment($('weather-seg'), [['auto', tr('Авто')], ...SEASON_WEATHER[env.season].map((k) => [k, WEATHER_NAMES[k]])], envPref.weather, (k) => {
       envPref.weather = k; pushEnv(); renderEnv();
     });
     const real = envPref.time === 'real' && envPref.season === 'auto';
     $('env-note').textContent = real
-      ? `Улаанбаатарын одоогийн цаг: ${SEASON_NAMES[env.season].toLowerCase()}, ${WEATHER_NAMES[env.weather].toLowerCase()}. Өөр цаг, улиралд өөр нууц ✦ нээгдэнэ.`
-      : `${SEASON_NAMES[env.season]}, ${WEATHER_NAMES[env.weather].toLowerCase()}. «Одоо» дарвал бодит цаг руу буцна. Өөр цаг, улиралд өөр нууц ✦ нээгдэнэ.`;
+      ? fmt('Улаанбаатарын одоогийн цаг: {s}, {w}. Өөр цаг, улиралд өөр нууц ✦ нээгдэнэ.', { s: SEASON_NAMES[env.season].toLowerCase(), w: WEATHER_NAMES[env.weather].toLowerCase() })
+      : fmt('{s}, {w}. «Одоо» дарвал бодит цаг руу буцна. Өөр цаг, улиралд өөр нууц ✦ нээгдэнэ.', { s: SEASON_NAMES[env.season], w: WEATHER_NAMES[env.weather].toLowerCase() });
   }
   $('env-time').addEventListener('input', (e) => {
     envPref.time = +e.target.value;
@@ -511,28 +545,44 @@ export function attachApp(view) {
     if (done.size === stations.length) {
       const li = document.createElement('li');
       li.tabIndex = 0;
-      li.innerHTML = `<span class="m-n">${UI.medal}</span><span class="m-t">Миний гэрчилгээ</span>`;
+      li.innerHTML = `<span class="m-n">${UI.medal}</span><span class="m-t">${tr('Миний гэрчилгээ')}</span>`;
       li.onclick = () => { closeOverlay('menu'); showCert(); };
       l.appendChild(li);
     }
-    renderSettings();
-    renderEnv();
-    renderMixer();
     openOverlay('menu');
     l.querySelector('li')?.focus({ preventScroll: true });
   }
 
+  // ---------- Тохиргоо (хэл, цаг/улирал, чанар, дуу, хөдөлгөөн) ----------
+  function renderPrefs() {
+    segment($('lang-seg'), [['mn', 'Монгол'], ['en', 'English']], LANG, (k) => { if (k !== LANG) setLang(k); });
+    segment($('motion-seg'), [['auto', tr('Авто')], ['reduce', tr('Багасгах')], ['full', tr('Бүтэн')]], motionPref(), (k) => { setMotion(k); renderPrefs(); });
+    segment($('sound-seg'), [['on', tr('Асаалттай')], ['off', tr('Унтраалттай')]], sfx.isMuted() ? 'off' : 'on', (k) => {
+      sfx.unlock(); sfx.setMuted(k === 'off'); saveSoundOn(k === 'on'); syncSound(); renderPrefs(); sfx.playTap();
+    });
+  }
+  function openPrefs() {
+    closeOverlay('menu');
+    renderPrefs();
+    renderSettings();
+    renderEnv();
+    renderMixer();
+    openOverlay('prefs');
+    $('prefs').querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
+  }
+  const hooks = {};
+
   // ---------- Төгсгөл ба гэрчилгээ ----------
-  const certDate = () => { const d = new Date(); return `${d.getFullYear()} оны ${d.getMonth() + 1}-р сарын ${d.getDate()}`; };
+  const certDate = () => { const d = new Date(); return isEN ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : `${d.getFullYear()} оны ${d.getMonth() + 1}-р сарын ${d.getDate()}`; };
   const certData = () => ({ name: $('cert-name').value, shagai: done.size, found: found.size, total: view.totalItems, date: certDate() });
   let certTimer;
   const redrawCert = () => { clearTimeout(certTimer); certTimer = setTimeout(() => drawCert($('cert-canvas'), certData()), 120); };
   async function showCert() {
     $('cert-name').value = loadName();
-    $('cert-stats').textContent = `${done.size} шагай` + (hasItems ? ` · ${found.size}/${view.totalItems} нээлт` : '') + ' · 10 өртөө';
+    $('cert-stats').textContent = fmt('{n} шагай', { n: done.size }) + (hasItems ? ' · ' + fmt('{a}/{b} нээлт', { a: found.size, b: view.totalItems }) : '') + ' · ' + tr('10 өртөө');
     $('fin-shagai').innerHTML = stations.map((_, i) => SHAGAI.replace('class="st-ic', `style="--i:${i}" class="st-ic`)).join('');
     $('cert-reset').classList.remove('confirm');
-    $('cert-reset').textContent = 'Шинээр эхлэх';
+    $('cert-reset').textContent = tr('Шинээр эхлэх');
     openOverlay('cert');
     sfx.playReward();
     confetti(80);
@@ -553,11 +603,11 @@ export function attachApp(view) {
   };
   $('cert-share').onclick = async () => {
     const url = location.origin + location.pathname;
-    const text = 'Би Монгол Аяны 10 өртөөг туулж, 10 шагай цуглууллаа!';
+    const text = tr('Би Монгол Аяны 10 өртөөг туулж, 10 шагай цуглууллаа!');
     try {
       const file = new File([await certBlob()], 'mongol-ayan-gerchilgee.png', { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Монгол Аян', text });
-      else if (navigator.share) await navigator.share({ title: 'Монгол Аян', text, url });
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: tr('Монгол Аян'), text });
+      else if (navigator.share) await navigator.share({ title: tr('Монгол Аян'), text, url });
       else { await navigator.clipboard.writeText(`${text} ${url}`); ui.toast('Хуулсан', 'Холбоос санах ойд хуулагдлаа — найздаа илгээгээрэй.', UI.check); }
     } catch (err) {
       if (err?.name !== 'AbortError') ui.toast('Хуваалцаж чадсангүй', 'PNG татаж аваад өөрөө илгээгээрэй.', UI.warn);
@@ -571,6 +621,9 @@ export function attachApp(view) {
   $('quiz-btn').onclick = startQuiz;
   $('c-collapse').onclick = () => { sheet.toggle(); view.relayout(); };
   $('btn-menu').onclick = openMenu;
+  $('btn-settings').onclick = openPrefs;
+  $('prefs-close').onclick = () => closeOverlay('prefs');
+  $('prefs').onclick = (e) => { if (e.target.id === 'prefs') closeOverlay('prefs'); };
   $('btn-map').onclick = showOverview;
   $('menu-close').onclick = () => closeOverlay('menu');
   $('menu').onclick = (e) => { if (e.target.id === 'menu') closeOverlay('menu'); };
@@ -578,8 +631,8 @@ export function attachApp(view) {
   const syncSound = () => {
     const off = sfx.isMuted();
     $('btn-sound').innerHTML = off ? UI.soundOff : UI.soundOn;
-    $('btn-sound').setAttribute('aria-label', off ? 'Дуу асаах' : 'Дуу хаах');
-    $('btn-sound').dataset.tip = off ? 'Дуу асаах' : 'Дуу хаах';
+    $('btn-sound').setAttribute('aria-label', tr(off ? 'Дуу асаах' : 'Дуу хаах'));
+    $('btn-sound').dataset.tip = tr(off ? 'Дуу асаах' : 'Дуу хаах');
     $('btn-sound').setAttribute('aria-pressed', String(!off));
   };
   $('btn-sound').onclick = () => { sfx.unlock(); sfx.setMuted(!sfx.isMuted()); saveSoundOn(!sfx.isMuted()); syncSound(); sfx.playTap(); };
@@ -590,7 +643,7 @@ export function attachApp(view) {
   addEventListener('keydown', firstGesture, { once: true, capture: true });
   document.addEventListener('pointerdown', (e) => { if (e.target.closest('.btn, .icon-btn, .slot, #menu-list li, .seg button')) sfx.playTap(); });
   // Миксер (Тохиргоо → Дуу)
-  const MIX = [['master', 'Ерөнхий'], ['amb', 'Орчин'], ['sfx', 'Эффект'], ['ui', 'Товч']];
+  const MIX = [['master', 'Ерөнхий'], ['amb', 'Орчин'], ['sfx', 'Эффект'], ['ui', 'Товч']].map(([k, l]) => [k, tr(l)]);
   function renderMixer() {
     const box = $('mixer');
     if (!box || box.childElementCount) return;
@@ -611,23 +664,32 @@ export function attachApp(view) {
   // Шинээр эхлэх: confirm() биш, хоёр дахь даралтаар баталгаажуулна
   $('cert-reset').onclick = (e) => {
     const b = e.currentTarget;
-    if (!b.classList.contains('confirm')) { b.classList.add('confirm'); b.textContent = 'Бүх шагай устна — дахин дарж батална'; return; }
+    if (!b.classList.contains('confirm')) { b.classList.add('confirm'); b.textContent = tr('Бүх шагай устна — дахин дарж батална'); return; }
     done.clear(); saveDone();
     found.clear(); saveFound(); view.syncStars(found);
     closeOverlay('cert');
     goTo(0);
   };
+  // Товчлуурын shortcut: ← → өртөө, Q сорил, M тойм, S тохиргоо, P зургийн горим, Esc хаах
   addEventListener('keydown', (e) => {
+    const open = (id) => !$(id).classList.contains('hidden');
     if (e.key === 'Escape') {
-      if (!$('cert').classList.contains('hidden')) closeOverlay('cert');
-      else if (!$('menu').classList.contains('hidden')) closeOverlay('menu');
+      if (open('cert')) closeOverlay('cert');
+      else if (open('prefs')) closeOverlay('prefs');
+      else if (open('menu')) closeOverlay('menu');
+      else if (document.body.classList.contains('photo-mode')) hooks.photo?.(false);
       return;
     }
-    const overlayOpen = !$('menu').classList.contains('hidden') || !$('cert').classList.contains('hidden');
-    if ($('intro').classList.contains('hidden') && !overlayOpen && !/INPUT|TEXTAREA/.test(e.target.tagName)) {
-      if (e.key === 'ArrowRight') goTo(current + 1, 1);
-      if (e.key === 'ArrowLeft') goTo(current - 1, -1);
-    }
+    const overlayOpen = ['menu', 'cert', 'prefs', 'act'].some(open);
+    if (!$('intro').classList.contains('hidden') || overlayOpen || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.type === 'range') return;
+    const k = e.key.toLowerCase();
+    if (e.key === 'ArrowRight') goTo(current + 1, 1);
+    else if (e.key === 'ArrowLeft') goTo(current - 1, -1);
+    else if (k === 'q' && !card.classList.contains('quiz-mode') && !card.classList.contains('hidden')) startQuiz();
+    else if (k === 'm') showOverview();
+    else if (k === 's') openPrefs();
+    else if (k === 'p') hooks.photo?.(!document.body.classList.contains('photo-mode'));
   });
 
   renderCounters();

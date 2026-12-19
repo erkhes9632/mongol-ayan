@@ -1,12 +1,14 @@
 // Өдрийн цаг, улирал, цаг агаар — three.js-гүй (2D горим ч ашиглана).
+import { tr } from './i18n.js';
 // Анхдагч нь Улаанбаатарын бодит цаг, огноо (UTC+8). Хэрэглэгч тохиргооноос сольж болно (зөвхөн энэ удаад).
 
 export const UB = { lat: 47.92, lon: 106.92, tz: 8 };
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
-export const SEASON_NAMES = { spring: 'Хавар', summer: 'Зун', autumn: 'Намар', winter: 'Өвөл' };
+const T = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, tr(v)]));
+export const SEASON_NAMES = T({ spring: 'Хавар', summer: 'Зун', autumn: 'Намар', winter: 'Өвөл' });
 export const WEATHERS = ['clear', 'rain', 'snow', 'storm', 'dust'];
-export const WEATHER_NAMES = { clear: 'Цэлмэг', rain: 'Бороо', snow: 'Цас', storm: 'Шуурга', dust: 'Шороо' };
-export const PHASE_NAMES = { dawn: 'Үүр', morning: 'Өглөө', noon: 'Үд', afternoon: 'Үдээс хойш', dusk: 'Нар жаргах', night: 'Шөнө' };
+export const WEATHER_NAMES = T({ clear: 'Цэлмэг', rain: 'Бороо', snow: 'Цас', storm: 'Шуурга', dust: 'Шороо' });
+export const PHASE_NAMES = T({ dawn: 'Үүр', morning: 'Өглөө', noon: 'Үд', afternoon: 'Үдээс хойш', dusk: 'Нар жаргах', night: 'Шөнө' });
 // Улирал бүрийн цаг агаар (автомат үед боломжтой нь)
 export const SEASON_WEATHER = {
   spring: ['clear', 'dust', 'snow', 'rain'],

@@ -3,9 +3,11 @@
 // Тохируулсан үр дүнг төхөөрөмж (GPU + дэлгэц) бүрээр хадгалж, дараагийн удаа шууд зөв түвшнээс эхэлнэ.
 // three.js-гүй тул UI (app.js) ч ашиглаж болно.
 
+import { tr } from './i18n.js';
+
 const KEY = 'mongol-ayan-quality';
 const AUTO_KEY = 'mongol-ayan-auto';
-export const TIER_NAMES = { low: 'Бага', medium: 'Дунд', high: 'Өндөр' };
+export const TIER_NAMES = { low: tr('Бага'), medium: tr('Дунд'), high: tr('Өндөр') };
 export const ORDER = ['low', 'medium', 'high'];
 
 // Түвшин бүрийн тохиргоо (2026-12-19 профайлаар тааруулсан, ROADMAP «Тэмдэглэл»-ийг үз).
