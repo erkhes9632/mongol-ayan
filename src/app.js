@@ -7,6 +7,7 @@ import { STATION_ICONS, UI, SHAGAI } from './icons.js';
 import { MOTIFS, ULZII } from './ornaments.js';
 import { createSheet } from './sheet.js';
 import { drawCert, ensureCertFonts } from './cert.js';
+import { createActions } from './actions.js';
 import { envPref, resolveEnv, fmtHour, SEASONS, SEASON_NAMES, SEASON_WEATHER, WEATHER_NAMES, PHASE_NAMES } from './env.js';
 
 const $ = (id) => document.getElementById(id);
@@ -213,6 +214,7 @@ export function attachApp(view) {
     $('quiz-btn').append(done.has(s.id) ? 'Дахин сорих' : 'Сорил өгөх');
     $('quiz-btn').setAttribute('aria-label', done.has(s.id) ? 'Сорил дахин өгөх' : 'Сорил өгч шагай авах');
     $('quiz-btn').classList.remove('hidden');
+    renderAct(s.id);
     sheet.show();
     renderFound();
     requestAnimationFrame(view.relayout);
@@ -421,6 +423,17 @@ export function attachApp(view) {
         : `Таны төхөөрөмжид «${Q_LABELS[q.tier]}»${res} сонгогдсон. Гацвал автоматаар бууруулна.`)
       : 'Бага: сүүдэргүй, хамгийн хурдан. Дунд: сүүдэртэй. Өндөр: сүүдэр, AO, bloom, нягт өвс.';
   }
+
+  // ---------- Гар оролцоо (actions.js): өртөө бүрт 10–20 секундийн үйлдэл ----------
+  const actions = createActions({ ui, confetti, hooks: { fx: (title) => view.actionFx?.(current, title), onDone: () => renderAct(stations[current].id) } });
+  function renderAct(id) {
+    const b = $('act-btn');
+    b.hidden = !actions.has(id);
+    b.classList.toggle('done', actions.isDone(id));
+    b.setAttribute('aria-label', `Оролцох: ${actions.label(id)}`);
+    b.dataset.tip = actions.label(id) || '';
+  }
+  $('act-btn').onclick = () => actions.open(stations[current].id);
 
   // ---------- Цаг, улирал, цаг агаар (2-р үе шат B) ----------
   // Анхдагч нь Улаанбаатарын бодит цаг, огноо. Сонголт зөвхөн энэ удаад хүчинтэй.

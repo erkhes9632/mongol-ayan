@@ -85,6 +85,7 @@
     <div class="card-body" id="c-body"></div>
     <div class="card-foot">
       <button id="prev" class="btn ghost icon-only" data-tip="Өмнөх" aria-label="Өмнөх өртөө" data-ic="left"></button>
+      <button id="act-btn" class="btn ghost act-btn" hidden><span class="act-ic" aria-hidden="true">✋</span><span class="act-l">Оролцох</span></button>
       <button id="quiz-btn" class="btn btn-primary">Сорил</button>
       <button id="next" class="btn ghost icon-only" data-tip="Дараах" aria-label="Дараагийн өртөө" data-ic="right"></button>
     </div>
@@ -92,6 +93,15 @@
 
   <!-- Мэдээллийн жижиг цонх -->
   <div id="toast" class="hidden" role="status"><b id="t-title"></b><span id="t-text"></span></div>
+
+  <!-- Гар оролцоо (actions.js) -->
+  <div id="act" class="overlay act hidden" role="dialog" aria-modal="true" aria-labelledby="act-h">
+    <div class="act-box">
+      <div class="menu-top"><h2 id="act-h"></h2><button class="icon-btn quiet" id="act-close" aria-label="Хаах" data-tip="Хаах" data-ic="cross"></button></div>
+      <p class="act-hint" id="act-hint"></p>
+      <div class="act-stage" id="act-stage"></div>
+    </div>
+  </div>
 
   <!-- Өртөөний цэс -->
   <div id="menu" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="menu-h">

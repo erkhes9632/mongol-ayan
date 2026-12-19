@@ -403,6 +403,11 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   return {
     mode: '3d',
     totalItems: allItems.length,
+    /** Гар оролцоонд 3D хариу: тухайн өртөөний нэртэй объектын onClick (морин хуур эгшиглэх, шагай шидэх) */
+    actionFx(i, title) {
+      const o = world.stations[i]?.userData.items.find((it) => it.userData.info?.title === title);
+      o?.userData.info.onClick?.();
+    },
     /** Цаг, улирал, цаг агаар (env.js — resolveEnv). Шилжилт 2.5 секунд. */
     setEnv(env, instant) { atmos.setEnv(env, instant); },
     stationItemKeys: (i) => world.stations[i].userData.items.map((o) => o.userData.itemKey),
