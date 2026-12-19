@@ -13,9 +13,20 @@ export const PALETTE = {
   dirt: '#8b7558',   // шороо, зам
 };
 
+// Улирлын палитр (sRGB). atmos.js нь эдгээрийн хооронд 2.5 секундэд lerp хийнэ.
+//   snow — цасан бүрхүүл (0–1, хавар толбо, өвөл бүтэн), grassH — өвсний өндөр, grassTint — өвсний өнгөний үржүүлэгч,
+//   snowLine — уулын цасны шугам (м), mtTint — уулын өнгө
+export const SEASON_LAND = {
+  spring: { lush: '#6d7444', dry: '#857b55', straw: '#9a8b66', rock: '#7a736a', dirt: '#86705a', snow: 0.24, grassH: 0.55, grassTint: [0.95, 0.92, 0.8], snowLine: 55, mtTint: [0.95, 0.93, 0.92] },
+  summer: { lush: '#5d7536', dry: '#6f7d3e', straw: '#8f8c58', rock: '#7a736a', dirt: '#8b7558', snow: 0, grassH: 1.1, grassTint: [0.9, 1.06, 0.82], snowLine: 9999, mtTint: [0.92, 1.02, 0.9] },
+  autumn: { lush: '#a08a4a', dry: '#ad9152', straw: '#bba062', rock: '#7d7568', dirt: '#8b7558', snow: 0, grassH: 0.9, grassTint: [1.7, 1.22, 0.55], snowLine: 120, mtTint: [1.08, 0.98, 0.86] },
+  winter: { lush: '#8a8269', dry: '#968a6c', straw: '#a39674', rock: '#77726c', dirt: '#6d6153', snow: 0.9, grassH: 0.4, grassTint: [1.3, 1.18, 1.0], snowLine: 12, mtTint: [0.95, 0.96, 1.0] },
+};
+
 const SPLAT_GLSL = /* glsl */`
 uniform sampler2D uDetail;
 uniform vec3 uLush, uDry, uStraw, uRock, uDirt;
+uniform float uSnow, uFrost;
 varying vec4 vSplat;
 varying vec3 vWPos;
 `;
@@ -104,6 +115,8 @@ export function createLand(stationPos, tier) {
     uStraw: { value: new THREE.Color(PALETTE.straw) },
     uRock: { value: new THREE.Color(PALETTE.rock) },
     uDirt: { value: new THREE.Color(PALETTE.dirt) },
+    uSnow: { value: 0 },
+    uFrost: { value: 0 }, // цан: цасан дээрх гялтганасан мөсөн талст (зөвхөн Өндөр)
   };
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.97, metalness: 0, normalMap: tex.normal, normalScale: new THREE.Vector2(0.5, 0.5) });
   mat.onBeforeCompile = (sh) => {
@@ -124,7 +137,20 @@ export function createLand(stationPos, tier) {
         float dirt = smoothstep(0.25, 0.75, vSplat.w + (d1 - 0.5) * 0.55 + (d2 - 0.5) * 0.3);
         col = mix(col, uDirt * (0.85 + d2 * 0.3), dirt);
         col *= 0.82 + d1 * 0.26 + (d2 - 0.5) * 0.16;
-        diffuseColor.rgb *= col;`);
+        // Цас: noise-ийн босгоор — бага үед хайлж буй толбо, их үед бүтэн бүрхүүл (зам дээр нимгэн)
+        float snowK = 0.0;
+        if (uSnow > 0.001) {
+          float m = d3 * 0.5 + d2 * 0.35 + d1 * 0.15;
+          snowK = smoothstep(m - 0.05, m + 0.05, uSnow * 1.12 - 0.06) * (1.0 - dirt * 0.45);
+          col = mix(col, vec3(0.72, 0.75, 0.81) * (0.9 + d1 * 0.14 + (d2 - 0.5) * 0.1), snowK);
+        }
+        diffuseColor.rgb *= col;`)
+      .replace('#include <emissivemap_fragment>', /* glsl */`#include <emissivemap_fragment>
+        if (uFrost > 0.001) {
+          vec2 gc = floor(vWPos.xz * 22.0);
+          float gl = step(0.993, fract(sin(dot(gc, vec2(12.9898, 78.233))) * 43758.5453));
+          totalEmissiveRadiance += vec3(0.9, 0.95, 1.0) * gl * snowK * uFrost;
+        }`);
   };
   const ground = new THREE.Mesh(geo, mat);
   ground.receiveShadow = true;
@@ -169,9 +195,19 @@ function mountains() {
   g.setIndex(idx);
   g.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+  const uniforms = { uSnowLine: { value: 9999 }, uMtTint: { value: new THREE.Color(1, 1, 1) } };
   // Агаарын гүн: хол уулс хөхөвтөр саарал болж бүдгэрнэ (нүүр хуудасны давхар нуруутай адил)
   mat.onBeforeCompile = (sh) => {
-    sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', /* glsl */`
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vWY;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWY = (modelMatrix * vec4(position, 1.0)).y;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uSnowLine;\nuniform vec3 uMtTint;\nvarying float vWY;')
+      .replace('#include <color_fragment>', /* glsl */`#include <color_fragment>
+        diffuseColor.rgb *= uMtTint;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.9, 0.95), smoothstep(uSnowLine, uSnowLine + 35.0, vWY) * 0.92);`)
+      .replace('#include <fog_fragment>', /* glsl */`
       #ifdef USE_FOG
         float fogF = (1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth)) * 0.86;
         vec3 aerial = fogColor * vec3(0.52, 0.6, 0.74);
@@ -180,6 +216,7 @@ function mountains() {
   };
   const m = new THREE.Mesh(g, mat);
   m.name = 'mountains';
+  m.userData.uniforms = uniforms;
   return m;
 }
 
@@ -222,15 +259,20 @@ export function createGrass(land, stationPos, maxCount) {
   const geo = clumpGeometry();
   const uTime = { value: 0 };
   const uWind = { value: 1 };
+  const uH = { value: 1 };                              // улирлын өндөр
+  const uTint = { value: new THREE.Color(1, 1, 1) };    // улирлын өнгө
+  const uSnowG = { value: 0 };                          // цасанд дарагдсан доод хэсэг
   const pal = land.uniforms;
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.92, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = uTime;
     sh.uniforms.uWind = uWind;
+    Object.assign(sh.uniforms, { uH, uTint, uSnowG });
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aT;\nuniform float uTime, uWind;\nvarying float vT;')
+      .replace('#include <common>', '#include <common>\nattribute float aT;\nuniform float uTime, uWind, uH;\nvarying float vT;')
       .replace('#include <begin_vertex>', /* glsl */`#include <begin_vertex>
         vT = aT;
+        transformed.y *= uH;
         vec3 ip = vec3(instanceMatrix[3][0], 0.0, instanceMatrix[3][2]);
         float gust = sin(uTime * 0.9 + ip.x * 0.045 + ip.z * 0.03) * 0.5 + 0.5;
         float sway = sin(uTime * 2.3 + ip.x * 0.7 + ip.z * 0.4) * (0.35 + gust * 0.65) + sin(uTime * 4.7 + ip.z * 1.3) * 0.15;
@@ -238,8 +280,8 @@ export function createGrass(land, stationPos, maxCount) {
         transformed.x += sway * 0.12 * k;
         transformed.z += sway * 0.07 * k;`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vT;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(0.42, 1.12, vT);');
+      .replace('#include <common>', '#include <common>\nuniform vec3 uTint;\nuniform float uSnowG;\nvarying float vT;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(0.42, 1.12, vT) * uTint;\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.75, 0.81), uSnowG * (1.0 - vT));');
   };
 
   const tmpC = new THREE.Color(), cL = pal.uLush.value, cD = pal.uDry.value, cS = pal.uStraw.value, cR = pal.uRock.value;
@@ -302,7 +344,7 @@ export function createGrass(land, stationPos, maxCount) {
   const group = new THREE.Group();
   meshes.forEach((m) => group.add(m));
   return {
-    group, uTime, uWind,
+    group, uTime, uWind, uH, uTint, uSnowG,
     /** 0..1 — чанарын түвшинд тааруулж тоог багасгана (байршил аль хэдийн холилдсон) */
     setDensity(f) { meshes.forEach((m) => { m.count = Math.max(0, Math.floor(m.userData.full * f)); }); },
   };

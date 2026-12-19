@@ -157,6 +157,9 @@ export async function buildWorld(scene, ui, { tier, grassMax }) {
 }
 
 // ------------------------------------------------------------
+// Уур амьсгалаас хамаарах эффектийн хүч (atmos.js тохируулна): шөнө, өвөл утаа илүү тод
+export const envFx = { smoke: 1 };
+
 // Утаа: зөөлөн бөөмс дээшилж, тэлж, салхинд хазайж уусна
 function addSmoke(parent, at, strength = 1) {
   const puffs = [];
@@ -171,7 +174,7 @@ function addSmoke(parent, at, strength = 1) {
     const k = (t * 0.12 + i / N) % 1;
     p.position.set(at.x + k * k * 2.2 + Math.sin(k * 5 + i) * 0.15, at.y + k * 4.2, at.z + Math.sin(k * 3 + i * 2) * 0.2);
     p.scale.setScalar(0.35 + k * 2.4);
-    p.material.opacity = Math.sin(Math.PI * Math.min(1, k * 1.15)) * 0.42 * strength;
+    p.material.opacity = Math.min(0.85, Math.sin(Math.PI * Math.min(1, k * 1.15)) * 0.42 * strength * envFx.smoke);
     p.material.rotation = i + k;
   }));
 }

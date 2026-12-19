@@ -7,6 +7,7 @@ import { STATION_ICONS, UI, SHAGAI } from './icons.js';
 import { MOTIFS, ULZII } from './ornaments.js';
 import { createSheet } from './sheet.js';
 import { drawCert, ensureCertFonts } from './cert.js';
+import { envPref, resolveEnv, fmtHour, SEASONS, SEASON_NAMES, SEASON_WEATHER, WEATHER_NAMES, PHASE_NAMES } from './env.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -421,6 +422,61 @@ export function attachApp(view) {
       : 'Бага: сүүдэргүй, хамгийн хурдан. Дунд: сүүдэртэй. Өндөр: сүүдэр, AO, bloom, нягт өвс.';
   }
 
+  // ---------- Цаг, улирал, цаг агаар (2-р үе шат B) ----------
+  // Анхдагч нь Улаанбаатарын бодит цаг, огноо. Сонголт зөвхөн энэ удаад хүчинтэй.
+  let env = resolveEnv();
+  const html = document.documentElement;
+  function pushEnv(instant = false) {
+    env = resolveEnv();
+    Object.assign(html.dataset, { season: env.season, phase: env.phase, weather: env.weather });
+    html.style.setProperty('--sun-el', env.sun.elevation.toFixed(1));
+    view.setEnv?.(env, instant);
+    if (!$('menu').classList.contains('hidden')) renderEnv();
+  }
+  let envTimer = 0;
+  const pushSoon = () => { clearTimeout(envTimer); envTimer = setTimeout(pushEnv, 160); };
+  // Бодит цагийн горимд 30 секунд тутам (atmos нь бага өөрчлөлтийг алгасна)
+  setInterval(() => { if (envPref.time === 'real' || envPref.season === 'auto') pushEnv(); }, 30000);
+  function segment(el, items, current, onPick) {
+    el.innerHTML = '';
+    for (const [k, label] of items) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(current === k));
+      b.textContent = label;
+      b.onclick = () => onPick(k);
+      el.appendChild(b);
+    }
+  }
+  function renderEnv() {
+    const range = $('env-time');
+    if (document.activeElement !== range) range.value = String(Math.round(env.hour * 4) / 4 % 24);
+    $('env-time-out').textContent = `${fmtHour(env.hour)} · ${PHASE_NAMES[env.phase]}`;
+    $('env-real').setAttribute('aria-pressed', String(envPref.time === 'real'));
+    segment($('season-seg'), [['auto', 'Авто'], ...SEASONS.map((k) => [k, SEASON_NAMES[k]])], envPref.season, (k) => {
+      envPref.season = k;
+      if (envPref.weather !== 'auto' && !SEASON_WEATHER[resolveEnv().season].includes(envPref.weather)) envPref.weather = 'auto';
+      pushEnv(); renderEnv();
+    });
+    segment($('weather-seg'), [['auto', 'Авто'], ...SEASON_WEATHER[env.season].map((k) => [k, WEATHER_NAMES[k]])], envPref.weather, (k) => {
+      envPref.weather = k; pushEnv(); renderEnv();
+    });
+    const real = envPref.time === 'real' && envPref.season === 'auto';
+    $('env-note').textContent = real
+      ? `Улаанбаатарын одоогийн цаг: ${SEASON_NAMES[env.season].toLowerCase()}, ${WEATHER_NAMES[env.weather].toLowerCase()}. Өөр цаг, улиралд өөр нууц ✦ нээгдэнэ.`
+      : `${SEASON_NAMES[env.season]}, ${WEATHER_NAMES[env.weather].toLowerCase()}. «Одоо» дарвал бодит цаг руу буцна. Өөр цаг, улиралд өөр нууц ✦ нээгдэнэ.`;
+  }
+  $('env-time').addEventListener('input', (e) => {
+    envPref.time = +e.target.value;
+    env = resolveEnv();
+    $('env-time-out').textContent = `${fmtHour(env.hour)} · ${PHASE_NAMES[env.phase]}`;
+    $('env-real').setAttribute('aria-pressed', 'false');
+    pushSoon();
+  });
+  $('env-real').onclick = () => { envPref.time = 'real'; envPref.season = 'auto'; envPref.weather = 'auto'; pushEnv(); renderEnv(); };
+  pushEnv(); // 3D нь үүсэхдээ аль хэдийн тохируулсан (atmos ижил нөхцлийг алгасна)
+
   function openMenu() {
     const l = $('menu-list');
     l.innerHTML = '';
@@ -442,6 +498,7 @@ export function attachApp(view) {
       l.appendChild(li);
     }
     renderSettings();
+    renderEnv();
     openOverlay('menu');
     l.querySelector('li')?.focus({ preventScroll: true });
   }

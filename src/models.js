@@ -116,7 +116,7 @@ export function loft(pts, rad, { seg = 12, col = null, hint = [0, 1, 0], caps = 
 }
 
 /** Энгийн geometry-г өнгө, байрлалтай болгож нийлүүлэхэд бэлдэнэ */
-function part(geo, color, { pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1] } = {}) {
+export function part(geo, color, { pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1] } = {}) {
   const g = geo.index ? geo : geo.setIndex([...Array(geo.attributes.position.count).keys()]);
   g.deleteAttribute('uv');
   const c = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(n * 3);
@@ -133,7 +133,7 @@ function merged(parts, mat = VC()) {
   return m;
 }
 /** Хэлбэрийг noise-оор бага зэрэг сэгсийлгэнэ (ноос, үс) */
-function roughen(geo, amt, freq = 9, seed = 1) {
+export function roughen(geo, amt, freq = 9, seed = 1) {
   const p = geo.attributes.position, nrm = geo.attributes.normal;
   for (let i = 0; i < p.count; i++) {
     const k = (vnoise(p.getX(i) * freq + p.getZ(i) * 3.1, p.getY(i) * freq, seed) - 0.5) * 2 * amt;
@@ -329,6 +329,7 @@ export function person({ deel = '#3b4a63', belt = '#b8873a', hat = 'loovuuz', sk
   P.push(part(G.sphere(0.022, 8, 6), '#7a2e26', { pos: [0.01, hat === 'janjin' ? 1.83 : 1.96, 0] }));
   const rest = merged(P, metal || VC(0.75));
   g.add(rest);
+  g.userData.person = true; // өвлийн амьсгалын уур (seasonal.js); нүүр нь +x тийш
   return g;
 }
 
@@ -463,6 +464,7 @@ export function ger(scale = 1, { rolled = false } = {}) {
   const pipe = cyl(0.065, 0.065, 1.1, M('#3b3835', { metalness: 0.6, roughness: 0.55 }), 0.12, TOP + 0.35, 0.1, 12);
   g.add(pipe);
   g.userData.chimney = new THREE.Vector3(0.12, TOP + 0.92, 0.1);
+  g.userData.ger = { R, TOP, y0 }; // шөнийн гэрэл (seasonal.js) хаалга, тоонын байрлалыг үүнээс авна
   g.scale.setScalar(scale);
   return g;
 }

@@ -347,6 +347,17 @@ button { font-family: inherit; }
 .seg button:hover { background: rgba(255, 255, 255, .55); }
 .seg button[aria-checked="true"] { background: var(--brand); color: var(--text-on-ink, #f6f0e4); }
 .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Цаг ба улирал */
+.env-time { display: flex; align-items: baseline; gap: var(--sp-3); }
+.env-label { font-size: var(--fs-14); color: var(--text-muted, #6b5744); }
+.env-time output { font: 400 var(--fs-24, 1.5rem)/1 var(--font-display); font-variant-numeric: tabular-nums; flex: 1; }
+.env-real { min-height: 36px; padding: 0 var(--sp-3); border-radius: 999px; border: 1px solid var(--line, rgba(34, 24, 15, .18)); background: transparent; color: inherit; font: 600 var(--fs-14)/1 var(--font-body); cursor: pointer; }
+.env-real[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--text-on-ink, #f6f0e4); }
+.env-real:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#env-time { width: 100%; height: 44px; margin: var(--sp-1) 0 var(--sp-2); accent-color: var(--brand); cursor: pointer; }
+.env-h { font: 600 var(--fs-12)/1 var(--font-body); color: var(--text-muted, #6b5744); margin: var(--sp-4) 0 var(--sp-2); }
+.seg.seg-5 { grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); }
+.seg.seg-5 button { font-size: var(--fs-13, .8125rem); padding: 0 2px; }
 .set-note { font-size: var(--fs-14); color: var(--text-muted, #6b5744); margin: var(--sp-3) 0 0; line-height: 1.45; }
 
 /* =========================================================================
@@ -397,10 +408,53 @@ button { font-family: inherit; }
 /* =========================================================================
    2D тайз
    ========================================================================= */
+/* 2D тайз: өдрийн цаг (data-phase) ба улирал (data-season) — html дээрх data атрибутаар (app.js — pushEnv).
+   Өнгөнүүд @property-ээр бүртгэгдсэн тул 2.5 секундэд жигд шилжинэ. */
+@property --s2-a { syntax: '<color>'; inherits: true; initial-value: #1d3553; }
+@property --s2-b { syntax: '<color>'; inherits: true; initial-value: #3f6080; }
+@property --s2-c { syntax: '<color>'; inherits: true; initial-value: #8ea2b0; }
+@property --s2-d { syntax: '<color>'; inherits: true; initial-value: #d8c3a0; }
+@property --s2-e { syntax: '<color>'; inherits: true; initial-value: #e6cfa6; }
+:root { --s2-far: #8e98a8; --s2-cap: #dfe3e8; --s2-cap-o: .7; --s2-mid1: #76849a; --s2-mid2: #5f6d80; --s2-hill: #7a7a4f; --s2-near-a: #6d7046; --s2-near-b: #3f4426;
+  --s2-dark-o: 0; --s2-stars: 0; --s2-glow: 0; --s2-sun: 1; }
+/* Өдрийн үе: тэнгэр */
+:root[data-phase="morning"], :root[data-phase="noon"], :root[data-phase="afternoon"] { --s2-a: #44709c; --s2-b: #6f95b8; --s2-c: #a9bfcf; --s2-d: #d3d9d6; --s2-e: #e4e2d4; }
+:root[data-phase="dawn"] { --s2-a: #22385a; --s2-b: #5a6f92; --s2-c: #b3a7ad; --s2-d: #e3b996; --s2-e: #edcfa4; --s2-dark-o: .16; --s2-stars: .25; --s2-glow: .5; }
+:root[data-phase="dusk"] { --s2-dark-o: .14; --s2-stars: .2; --s2-glow: .6; }
+:root[data-phase="night"] { --s2-a: #050a15; --s2-b: #0b162a; --s2-c: #17263d; --s2-d: #26364b; --s2-e: #34414f; --s2-dark-o: .66; --s2-stars: 1; --s2-glow: 1; --s2-sun: 0; }
+/* Улирал: газар, уулс */
+:root[data-season="spring"] { --s2-hill: #857b55; --s2-near-a: #7a744e; --s2-near-b: #4a4630; --s2-cap-o: .85; }
+:root[data-season="autumn"] { --s2-hill: #a08a52; --s2-near-a: #9a8450; --s2-near-b: #5e4f2c; --s2-cap-o: .55; }
+:root[data-season="winter"] { --s2-hill: #d3d8de; --s2-near-a: #e2e6ec; --s2-near-b: #aeb6c1; --s2-cap-o: 1; --s2-mid1: #8f9cb0; --s2-mid2: #a3adbb; --s2-far: #b3bccb; }
+:root[data-season="summer"] { --s2-hill: #6f7a45; --s2-near-a: #627040; --s2-near-b: #3a4424; --s2-cap-o: .4; }
+:root[data-weather="rain"], :root[data-weather="storm"], :root[data-weather="dust"], :root[data-weather="snow"] { --s2-sun: 0; }
+:root[data-weather="dust"] { --s2-c: #b49c7c; --s2-d: #c9ae88; --s2-e: #d3b893; }
+.s2-hills svg path, .s2-hills svg stop { transition: fill 2.5s ease, stop-color 2.5s ease, opacity 2.5s ease; }
+.s2-far { fill: var(--s2-far); } .s2-cap { fill: var(--s2-cap); opacity: var(--s2-cap-o); }
+.s2-mid1 { fill: var(--s2-mid1); } .s2-mid2 { fill: var(--s2-mid2); } .s2-hill { fill: var(--s2-hill); }
+.s2-dark { fill: #0a1426; opacity: var(--s2-dark-o); transition: opacity 2.5s ease; }
+.s2-glow { opacity: var(--s2-glow); transition: opacity 2.5s ease; mix-blend-mode: screen; }
 #stage2d { position: fixed; inset: 0; overflow: hidden; z-index: var(--z-stage);
-  background: linear-gradient(180deg, #1d3553 0%, #3f6080 30%, #8ea2b0 52%, #d8c3a0 68%, #e6cfa6 100%); }
+  background: linear-gradient(180deg, var(--s2-a) 0%, var(--s2-b) 30%, var(--s2-c) 52%, var(--s2-d) 68%, var(--s2-e) 100%);
+  transition: --s2-a 2.5s ease, --s2-b 2.5s ease, --s2-c 2.5s ease, --s2-d 2.5s ease, --s2-e 2.5s ease; }
+/* Од (шөнө): хэд хэдэн давхар цэгэн хээ */
+#stage2d::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 60%; pointer-events: none; opacity: var(--s2-stars); transition: opacity 2.5s ease;
+  background-image: radial-gradient(1.2px 1.2px at 20% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 70% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 45% 55%, #ffeedd 50%, transparent 51%), radial-gradient(1px 1px at 85% 40%, #dde6ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 10% 70%, #fff 50%, transparent 51%), radial-gradient(1.6px 1.6px at 60% 80%, #fff 50%, transparent 51%);
+  background-size: 173px 151px, 211px 197px, 263px 229px, 149px 167px, 307px 281px, 389px 331px; }
+/* Цаг агаар (2D): бороо, цас — CSS давхарга */
+.s2-wx { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 2.5s ease; }
+:root[data-weather="rain"] .s2-wx { opacity: .55; background-image: repeating-linear-gradient(100deg, transparent 0 22px, rgba(210, 220, 232, .35) 22px 23px); background-size: 120px 120px; animation: s2rain .5s linear infinite; }
+:root[data-weather="snow"] .s2-wx, :root[data-weather="storm"] .s2-wx { opacity: .9; background-image: radial-gradient(2px 2px at 20% 30%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 70% 60%, #fff 50%, transparent 51%), radial-gradient(2.5px 2.5px at 45% 85%, #fff 50%, transparent 51%); background-size: 90px 90px, 130px 130px, 170px 170px; animation: s2snow 6s linear infinite; }
+:root[data-weather="storm"] .s2-wx { animation-duration: 1.4s; }
+:root[data-weather="dust"] .s2-wx { opacity: .35; background: linear-gradient(180deg, transparent 30%, rgba(180, 140, 95, .7)); }
+@keyframes s2rain { to { background-position: -20px 120px; } }
+@keyframes s2snow { to { background-position: 40px 90px, -30px 130px, 20px 170px; } }
+@media (prefers-reduced-motion: reduce) { .s2-wx { animation: none !important; } }
 /* Нам нар: жижиг диск + зөөлөн туяа (нүүр хуудастай ижил) */
-#stage2d::before { content: ''; position: absolute; width: 22vmin; height: 22vmin; left: 30%; top: 46%; border-radius: 50%; transform: translate(-50%, -50%);
+#stage2d::before { content: ''; position: absolute; width: 22vmin; height: 22vmin; left: 30%; top: clamp(14%, calc(52% - var(--sun-el, 6) * 0.7%), 52%); border-radius: 50%; transform: translate(-50%, -50%);
+  opacity: var(--s2-sun); transition: opacity 2.5s ease, top 2.5s ease;
   background: radial-gradient(circle, #fff4dc 0 9%, rgba(255, 222, 170, .65) 11%, rgba(255, 200, 140, .2) 24%, rgba(255, 190, 130, .06) 46%, transparent 70%); }
 .s2-hills { position: absolute; inset: 0; }
 .s2-hills svg { width: 100%; height: 100%; display: block; }

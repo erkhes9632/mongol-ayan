@@ -15,6 +15,9 @@ export function createView2D() {
   document.body.classList.add('mode-2d');
   stage.classList.remove('hidden');
   stage.querySelector('.s2-hills').innerHTML = landscapeSVG();
+  const wx = document.createElement('div');
+  wx.className = 's2-wx';
+  stage.querySelector('.s2-hills').after(wx);
 
   const show = (i) => {
     const s = stations[i];
@@ -46,5 +49,6 @@ export function createView2D() {
     overview() {},
     get isOverview() { return false; },
     relayout() {},
+    setEnv() {}, // 2D: өнгө нь CSS-ээр (html[data-season|phase|weather])
   };
 }

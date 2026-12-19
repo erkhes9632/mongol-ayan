@@ -60,19 +60,22 @@ export function landscapeSVG() {
       ${gerDefs('g2')}
       <clipPath id="s2far"><path d="${far}"/></clipPath>
       <linearGradient id="s2haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6cfa6" stop-opacity="0"/><stop offset="1" stop-color="#e6cfa6" stop-opacity=".55"/></linearGradient>
-      <linearGradient id="s2near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d7046"/><stop offset="1" stop-color="#3f4426"/></linearGradient>
+      <linearGradient id="s2near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s2-near-a)"/><stop offset="1" style="stop-color:var(--s2-near-b)"/></linearGradient>
+      <radialGradient id="s2glow"><stop offset="0" stop-color="#ffc277"/><stop offset=".35" stop-color="#ff9f55" stop-opacity=".5"/><stop offset="1" stop-color="#ff9f55" stop-opacity="0"/></radialGradient>
       <filter id="s2grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .38  0 0 0 .55 0"/></filter>
     </defs>
-    <path d="${far}" fill="#8e98a8"/>
-    <path d="${P(8.2, 400, 70)}" fill="#dfe3e8" opacity=".7" clip-path="url(#s2far)"/>
+    <path d="${far}" class="s2-far"/>
+    <path d="${P(8.2, 400 + 0, 70)}" class="s2-cap" clip-path="url(#s2far)"/>
     <rect y="380" width="${W}" height="260" fill="url(#s2haze)"/>
-    <path d="${P(2.7, 640, 170)}" fill="#76849a"/>
+    <path d="${P(2.7, 640, 170)}" class="s2-mid1"/>
     <rect y="470" width="${W}" height="220" fill="url(#s2haze)" opacity=".8"/>
-    <path d="${P(4.1, 700, 110)}" fill="#5f6d80"/>
+    <path d="${P(4.1, 700, 110)}" class="s2-mid2"/>
     ${gerSVG(1180, 690, 1.15)}${gerSVG(1262, 694, 0.85)}${riderSVG(1050, 706, 1.1, '#2a2620')}
     <rect y="560" width="${W}" height="200" fill="url(#s2haze)" opacity=".55"/>
-    <path d="${P(1.3, 760, 70)}" fill="#7a7a4f"/>
+    <path d="${P(1.3, 760, 70)}" class="s2-hill"/>
     <path d="${P(0.4, 820, 40)}" fill="url(#s2near)"/>
+    <rect width="${W}" height="${H}" class="s2-dark"/>
+    <g class="s2-glow"><ellipse cx="1180" cy="684" rx="26" ry="20" fill="url(#s2glow)"/><ellipse cx="1262" cy="690" rx="19" ry="15" fill="url(#s2glow)"/></g>
     <rect width="${W}" height="${H}" filter="url(#s2grain)" opacity=".16"/>
   </svg>`;
 }

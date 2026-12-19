@@ -6,6 +6,10 @@ import { stations } from './content.js';
 import { buildWorld, STATION_POS, CAMERA, updaters } from './world.js';
 import * as sfx from './audio.js';
 import { createSky } from './sky.js';
+import { createAtmos } from './atmos.js';
+import { buildSeasonal } from './seasonal.js';
+import { createWeather } from './weather.js';
+import { resolveEnv } from './env.js';
 import { createPost, installCheapGrade } from './post.js';
 import { TIERS, ORDER, TIER_NAMES, loadQualityPref, saveQualityPref, resolveTier, loadAuto, saveAuto, maxAutoTier } from './quality.js';
 
@@ -58,7 +62,12 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   const world = await buildWorld(scene, ui, { tier, grassMax });
   // Тэнгэр (Preetham) + үүл + IBL. Үдээс хойшхи алтлаг гэрэл: нар баруун урд, 24° өндөрт.
   const sky = createSky(renderer, scene);
-  sky.setSun(24, 236);
+  // Улирал, шөнийн нэмэлтүүд, цаг агаар, уур амьсгалын удирдлага (2-р үе шат B)
+  const seasonal = buildSeasonal(scene, { land: world.land, stations: world.stations, stationPos: STATION_POS, tier, updaters });
+  const weather = createWeather(scene, tierName);
+  let post = null;
+  const atmos = createAtmos({ renderer, scene, sky, world, seasonal, weather, getPost: () => post, getTier: () => tierName });
+  atmos.setEnv(resolveEnv(), true);
   const applyShadowTier = () => {
     sky.setCloudDetail(tier.cloudOct);
     sky.sun.castShadow = tier.shadows;
@@ -70,7 +79,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   };
   applyShadowTier();
   const buildMs = performance.measure('buildWorld', 'world-start').duration;
-  const allItems = world.stations.flatMap((g) => g.userData.items);
+  const allItems = [...world.stations.flatMap((g) => g.userData.items), ...seasonal.secrets];
 
   // Ачаалсны дараа гацахгүйн тулд shader-уудыг урьдчилан бэлдэнэ
   onProgress(88, 'Өнгө будгийг бэлдэж байна…');
@@ -84,7 +93,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   let flight = null;
 
   // ---------- Post-processing ----------
-  let post = createPost(renderer, scene, camera, tier);
+  post = createPost(renderer, scene, camera, tier);
 
   /** Чанарыг ажиллаж байхад солино (хуудсыг дахин ачаалахгүй) */
   function setTier(name) {
@@ -95,6 +104,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     applyShadowTier();
     scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => (m.needsUpdate = true)); });
     world.grass.setDensity(Math.min(1, tier.grass / grassMax));
+    weather.setTier(name);
     post?.dispose();
     post = createPost(renderer, scene, camera, tier);
     // Shader-уудыг ар талд нь бэлдэнэ (KHR_parallel_shader_compile). Бэлэн болтол хуучин кадр үлдэнэ —
@@ -104,6 +114,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       compiling = null;
       applyPixelRatio();
       resize();
+      atmos.retier();
     });
     compiling = p;
   }
@@ -216,7 +227,9 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     const hits = raycaster.intersectObjects(world.stations, true);
     for (const h of hits) {
       let o = h.object;
-      if (!o.visible) continue;
+      let shown = true;
+      for (let q = o; q; q = q.parent) if (!q.visible) { shown = false; break; }
+      if (!shown) continue;
       while (o && !o.userData.info && o.userData.goto === undefined) o = o.parent;
       if (o) return o.userData.goto !== undefined ? { goto: o.userData.goto } : { inf: o.userData.info, owner: o };
     }
@@ -315,6 +328,8 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     const t = clock.elapsedTime;
     for (const u of updaters) u(dt, t);
     sky.update(t);
+    atmos.update(dt);
+    weather.update(t, camera, atmos.light, renderer.getPixelRatio());
     watchFps(rawDt);
     tickMeter();
 
@@ -355,13 +370,15 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   onProgress(100, 'Бэлэн!');
 
   if (import.meta.env.DEV || location.search.includes('debug')) {
-    window.__ayan = { renderer, scene, camera, buildMs, fps, sky, get cal() { return cal; }, get compiling() { return compiling; }, get scale() { return scale; }, setScale, get tier() { return tierName; }, setTier, get post() { return post; } };
+    window.__ayan = { THREE, world, atmos, seasonal, weather, renderer, scene, camera, buildMs, fps, sky, get cal() { return cal; }, get compiling() { return compiling; }, get scale() { return scale; }, setScale, get tier() { return tierName; }, setTier, get post() { return post; } };
   }
 
   // ---------- view интерфейс (app.js ашиглана) ----------
   return {
     mode: '3d',
     totalItems: allItems.length,
+    /** Цаг, улирал, цаг агаар (env.js — resolveEnv). Шилжилт 2.5 секунд. */
+    setEnv(env, instant) { atmos.setEnv(env, instant); },
     stationItemKeys: (i) => world.stations[i].userData.items.map((o) => o.userData.itemKey),
     syncStars(found) {
       allItems.forEach((o) => (o.userData.star.visible = !found.has(o.userData.itemKey)));
@@ -370,7 +387,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     goTo(i) {
       overview = false;
       controls.maxDistance = 45;
-      scene.fog.density = 0.00095;
+      atmos.setFogBase(0.00095);
       const { pos, look } = camFor(i);
       flyTo(pos, look);
       sky.aim(look);
@@ -378,7 +395,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     overview() {
       overview = true;
       controls.maxDistance = 420;
-      scene.fog.density = 0.0006;
+      atmos.setFogBase(0.0006);
       flyTo(new THREE.Vector3(0, 210, 190), new THREE.Vector3(0, 0, -20), 0);
       relayout();
     },

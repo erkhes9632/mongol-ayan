@@ -98,6 +98,20 @@
     <div class="menu-box">
       <div class="menu-top"><h2 id="menu-h">Өртөөнүүд</h2><button class="icon-btn quiet" id="menu-close" aria-label="Хаах" data-tip="Хаах" data-ic="cross"></button></div>
       <ol id="menu-list"></ol>
+      <section id="env-settings" class="settings" aria-labelledby="set-env">
+        <h3 id="set-env">Цаг ба улирал</h3>
+        <div class="env-time">
+          <label for="env-time" class="env-label">Цаг</label>
+          <output id="env-time-out" for="env-time"></output>
+          <button type="button" id="env-real" class="env-real">Одоо</button>
+        </div>
+        <input type="range" id="env-time" min="0" max="23.75" step="0.25" aria-describedby="env-note">
+        <h4 class="env-h" id="set-season">Улирал</h4>
+        <div class="seg seg-5" role="radiogroup" aria-labelledby="set-season" id="season-seg"></div>
+        <h4 class="env-h" id="set-weather">Цаг агаар</h4>
+        <div class="seg seg-5" role="radiogroup" aria-labelledby="set-weather" id="weather-seg"></div>
+        <p class="set-note" id="env-note"></p>
+      </section>
       <section id="settings" class="settings hidden" aria-labelledby="set-q">
         <h3 id="set-q">Графикийн чанар</h3>
         <div class="seg" role="radiogroup" aria-labelledby="set-q" id="quality-seg"></div>

@@ -111,6 +111,7 @@ export function createPost(renderer, scene, camera, tier) {
     composer.addPass(bloom);
   }
   const grade = new ShaderPass(GradeShader);
+  grade.uniforms.uExposure.value = renderer.toneMappingExposure; // atmos.js шөнө өсгөдөг
   composer.addPass(grade);
 
   return {
