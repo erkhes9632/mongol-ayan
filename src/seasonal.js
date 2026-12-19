@@ -154,8 +154,8 @@ function geese(updaters) {
   updaters.push((dt, t) => {
     if (!g.parent?.visible) return;
     // Хойноос урагш (өмнө зүг рүү нүүнэ), удаан тойрог
-    const a = (t * 0.012) % 1;
-    g.position.set(-260 + a * 520, 62 + Math.sin(t * 0.2) * 3, -40 + Math.sin(a * 6.28) * 30);
+    const a = (t * 0.006) % 1;
+    g.position.set(-600 + a * 1200, 62 + Math.sin(t * 0.2) * 3, -60 + Math.sin(a * 6.28) * 50);
     g.rotation.y = -0.25;
     birds.forEach((b, i) => { b.rotation.x = Math.sin(t * 5 + b.userData.phase) * 0.35; b.updateMatrix(); flock.setMatrixAt(i, b.matrix); });
     flock.instanceMatrix.needsUpdate = true;

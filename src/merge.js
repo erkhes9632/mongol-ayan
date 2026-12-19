@@ -8,6 +8,7 @@
 // гэрэлтдэг материалтай mesh-ийг хэвээр нь үлдээнэ.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { setKit } from './matkit.js';
 
 const matCache = new Map();
 function bakedMaterial(src) {
@@ -61,6 +62,7 @@ export function mergeRigid(root) {
       const n = g.attributes.position.count, col = new Float32Array(n * 3), c = m.material.color;
       for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
       out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      out.setAttribute('aKit', g.attributes.aKit || setKit(new THREE.BufferGeometry().setAttribute('position', g.attributes.position), c).attributes.aKit);
       g.dispose();
       return out;
     });

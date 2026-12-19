@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { SEASON_LAND } from './terrain.js';
 import { envFx } from './world.js';
+import { uObjSnow, patchMaterials } from './matkit.js';
 
 const DUR = 2.5;
 const lerp = THREE.MathUtils.lerp, sstep = THREE.MathUtils.smoothstep;
@@ -15,31 +16,7 @@ const lerpAngle = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
 const SNOW_COL = new THREE.Color(0.86, 0.89, 0.95);
 const DUST = new THREE.Color(0.42, 0.33, 0.22);
 
-// Объект дээрх цас: дээшээ харсан гадаргууг цагаан болгоно (дээвэр, мал, эд зүйлс). Нэг uniform бүгдэд.
-const uObjSnow = { value: 0 };
-function snowPatch(sh) {
-  sh.uniforms.uObjSnow = uObjSnow;
-  sh.fragmentShader = sh.fragmentShader
-    .replace('#include <common>', '#include <common>\nuniform float uObjSnow;')
-    .replace('#include <lights_physical_fragment>', /* glsl */`
-      if (uObjSnow > 0.001) {
-        float snowUp = dot(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz));
-        float sK = uObjSnow * smoothstep(0.5, 0.85, snowUp);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.77, 0.83), sK);
-        roughnessFactor = mix(roughnessFactor, 0.8, sK);
-      }
-      #include <lights_physical_fragment>`);
-}
-function patchSnow(root) {
-  const base = THREE.Material.prototype.onBeforeCompile;
-  root.traverse((o) => {
-    if (!o.isMesh || o.name === 'ground' || o.name === 'grass' || o.name === 'mountains') return;
-    for (const m of [].concat(o.material)) {
-      // Texture-тэй материал (хивс, хаалга, далбаа) цасгүй үлдэнэ: хээ нь харагдах ёстой
-      if (m?.isMeshStandardMaterial && !m.map && m.onBeforeCompile === base) { m.onBeforeCompile = snowPatch; m.needsUpdate = true; }
-    }
-  });
-}
+// Объект дээрх цас ба бодит текстур: matkit.js (нэг onBeforeCompile)
 
 /** Нөхцлөөс зорилтот параметрүүд */
 function target(env, tierName) {
@@ -78,7 +55,7 @@ function target(env, tierName) {
 }
 
 export function createAtmos({ renderer, scene, sky, world, seasonal, weather, getPost, getTier }) {
-  patchSnow(scene);
+  patchMaterials(scene);
   let cur = null, from = null, to = null, t = 1, fogBase = scene.fog.density;
   let lastEnv = null;
   const haze = new THREE.Color();

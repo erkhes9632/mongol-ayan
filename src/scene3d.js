@@ -10,6 +10,8 @@ import { createAtmos } from './atmos.js';
 import { buildSeasonal } from './seasonal.js';
 import { createWeather } from './weather.js';
 import { resolveEnv } from './env.js';
+import { loadTextures } from './textures.js';
+import { setKitTextures } from './matkit.js';
 import { createPost, installCheapGrade } from './post.js';
 import { TIERS, ORDER, TIER_NAMES, loadQualityPref, saveQualityPref, resolveTier, loadAuto, saveAuto, maxAutoTier } from './quality.js';
 
@@ -46,19 +48,21 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   applyPixelRatio();
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.5, 6000);
+  const camera = new THREE.PerspectiveCamera(58, 1, 0.3, 7000); // A2: өргөн өнцөг, нүдний түвшин
   camera.position.set(-180, 90, 120);
 
   const controls = new OrbitControls(camera, canvas);
   Object.assign(controls, {
     enablePan: false, enableDamping: true, dampingFactor: 0.08,
-    minDistance: 7, maxDistance: 45, maxPolarAngle: 1.38, rotateSpeed: 0.6,
+    minDistance: 4, maxDistance: 45, maxPolarAngle: 1.53, rotateSpeed: 0.6,
   });
 
   onProgress(72, 'Тал нутгийг бүтээж байна…');
   await nextFrame();
   performance.mark('world-start');
   const grassMax = isTouch ? TIERS.medium.grass : TIERS.high.grass;
+  // Бодит текстурууд (KTX2) ертөнц бүтээхтэй зэрэг ачаалагдана
+  const texP = loadTextures(renderer, tierName);
   const world = await buildWorld(scene, ui, { tier, grassMax });
   // Тэнгэр (Preetham) + үүл + IBL. Үдээс хойшхи алтлаг гэрэл: нар баруун урд, 24° өндөрт.
   const sky = createSky(renderer, scene);
@@ -68,6 +72,12 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   let post = null;
   const atmos = createAtmos({ renderer, scene, sky, world, seasonal, weather, getPost: () => post, getTier: () => tierName });
   atmos.setEnv(resolveEnv(), true);
+  onProgress(82, 'Эсгий, мод, өвсийг бэлдэж байна…');
+  const tex = await texP;
+  if (tex) {
+    world.ground.userData.setTextures(tex.ground);
+    setKitTextures(scene, tex.kit);
+  }
   const applyShadowTier = () => {
     sky.setCloudDetail(tier.cloudOct);
     sky.sun.castShadow = tier.shadows;
@@ -194,10 +204,10 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   function camFor(i) {
     const cfg = CAMERA[stations[i].id] || CAMERA.default;
     const [x, z] = STATION_POS[i];
-    // Босоо (утасны) дэлгэц дээр камерыг холдуулна
-    const k = camera.aspect < 1 ? Math.min(1.9, 1 / Math.pow(camera.aspect, 0.75)) : 1;
+    // Босоо (утасны) дэлгэц дээр камерыг холдуулна — өндөр нь бараг хэвээр (нүдний түвшин)
+    const k = camera.aspect < 1 ? Math.min(1.8, 1 / Math.pow(camera.aspect, 0.7)) : 1;
     return {
-      pos: new THREE.Vector3(x + cfg.off[0] * k, cfg.off[1] * k, z + cfg.off[2] * k),
+      pos: new THREE.Vector3(x + cfg.off[0] * k, cfg.off[1] * (1 + (k - 1) * 0.35), z + cfg.off[2] * k),
       look: new THREE.Vector3(x + cfg.look[0], cfg.look[1], z + cfg.look[2]),
     };
   }
@@ -207,7 +217,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     flight = {
       fromP: camera.position.clone(), toP: pos,
       fromT: controls.target.clone(), toT: look,
-      t: 0, dur: Math.min(3.2, 1.4 + dist / 60), arc: Math.min(25, dist * arcScale),
+      t: 0, dur: Math.min(4.2, 1.6 + dist / 70), arc: Math.min(32, dist * arcScale), // өртөө хооронд дээгүүр нисэнэ
     };
     controls.enabled = false;
     sfx.playWhoosh();
@@ -322,7 +332,11 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   // ---------- Үндсэн давталт ----------
   const clock = new THREE.Clock();
   const slowMs = location.search.includes('debug') ? +new URLSearchParams(location.search).get('slowms') || 0 : 0;
+  // Амьсгалын мэт зөөлөн хөдөлгөөн (өртөөн дээр, хөдөлгөөн багасгах тохиргоонд унтарна)
+  const sway = new THREE.Vector3();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function loop() {
+    camera.position.sub(sway); sway.set(0, 0, 0);
     const rawDt = clock.getDelta();
     const dt = Math.min(rawDt, 0.05);
     const t = clock.elapsedTime;
@@ -343,10 +357,15 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       if (flight.t >= 1) { flight = null; controls.enabled = true; }
     } else if (intro) {
       const a = t * 0.04;
-      camera.position.set(Math.sin(a) * 120, 34, Math.cos(a) * 120 - 15);
+      camera.position.set(Math.sin(a) * 260, 24, Math.cos(a) * 260 - 15);
       camera.lookAt(controls.target);
     } else {
       controls.update();
+      if (!reducedMotion.matches && !overview) {
+        const tt = clock.elapsedTime;
+        sway.set(Math.sin(tt * 0.31) * 0.035 + Math.sin(tt * 0.73) * 0.012, Math.sin(tt * 0.47) * 0.03, Math.cos(tt * 0.29) * 0.025);
+        camera.position.add(sway);
+      }
     }
     // Нэрийн шошгыг зайнаас хамааруулан томруулж, ойрхон үед нууна
     for (const g of world.stations) {
@@ -364,7 +383,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       const until = performance.now() + slowMs * k;
       while (performance.now() < until) { /* busy */ }
     }
-    if (post) post.render(t); else renderer.render(scene, camera);
+    if (post) post.render(t, overview || intro ? 0 : camera.position.distanceTo(controls.target)); else renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(loop);
   onProgress(100, 'Бэлэн!');
@@ -394,9 +413,9 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     },
     overview() {
       overview = true;
-      controls.maxDistance = 420;
+      controls.maxDistance = 900;
       atmos.setFogBase(0.0006);
-      flyTo(new THREE.Vector3(0, 210, 190), new THREE.Vector3(0, 0, -20), 0);
+      flyTo(new THREE.Vector3(0, 380, 430), new THREE.Vector3(0, 0, -40), 0);
       relayout();
     },
     get isOverview() { return overview; },

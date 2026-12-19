@@ -6,6 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 
 // Өнгөний засвар. LUT файлын оронд параметрт grading (жижиг, улирал/цагаар өөрчилж болно):
 // ханалт, split-toning (сүүдэр сэрүүн, гэрэл дулаан), зөөлөн S-муруй, vignette, film grain.
@@ -100,7 +101,7 @@ export function createPost(renderer, scene, camera, tier) {
       const cache = this._visibilityCache;
       this.scene.traverse((o) => {
         cache.set(o, o.visible);
-        if (o.isPoints || o.isLine || o.isSprite || o.isSky || o.name === 'grass' || o.material?.transparent) o.visible = false;
+        if (o.isPoints || o.isLine || o.isSprite || o.isSky || o.name === 'grass' || o.material?.transparent || o.material?.alphaTest > 0) o.visible = false;
       });
     };
     composer.addPass(gtao);
@@ -109,6 +110,12 @@ export function createPost(renderer, scene, camera, tier) {
   if (tier.bloom) {
     bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.16, 0.55, 1.6);
     composer.addPass(bloom);
+  }
+  // Гүний бүдгэрэл (зөвхөн Өндөр): өртөөн дээр төвлөрч, алс тэнгэрийн хаяа зөөлөн бүдгэрнэ
+  let dof = null;
+  if (tier.dof) {
+    dof = new BokehPass(scene, camera, { focus: 12, aperture: 0.00012, maxblur: 0.004 });
+    composer.addPass(dof);
   }
   const grade = new ShaderPass(GradeShader);
   grade.uniforms.uExposure.value = renderer.toneMappingExposure; // atmos.js шөнө өсгөдөг
@@ -121,8 +128,9 @@ export function createPost(renderer, scene, camera, tier) {
       composer.setSize(w, h);
       grade.uniforms.uRes.value.set(w * pr, h * pr);
     },
-    render(t) {
+    render(t, focus) {
       grade.uniforms.uTime.value = t;
+      if (dof && focus) dof.uniforms.focus.value = focus;
       composer.render();
     },
     dispose() {

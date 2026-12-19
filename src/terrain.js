@@ -25,6 +25,13 @@ export const SEASON_LAND = {
 
 const SPLAT_GLSL = /* glsl */`
 uniform sampler2D uDetail;
+#ifdef USE_GTEX
+uniform sampler2D tGrassA, tDryA, tDirtA, tGravelA, tSnowA;
+uniform vec3 aGrass, aDry, aDirt, aGravel, aSnow;
+#ifdef USE_GTEX_N
+uniform sampler2D tGrassN, tDirtN, tSnowN;
+#endif
+#endif
 uniform vec3 uLush, uDry, uStraw, uRock, uDirt;
 uniform float uSnow, uFrost;
 varying vec4 vSplat;
@@ -131,20 +138,54 @@ export function createLand(stationPos, tier) {
         float d1 = texture2D(uDetail, mat2(0.8, -0.6, 0.6, 0.8) * vWPos.xz * 0.13).r;
         float d2 = texture2D(uDetail, vWPos.xz * 0.037 + 0.5).r;
         float d3 = texture2D(uDetail, vWPos.xz * 0.006).r;
-        vec3 col = mix(uLush, uDry, clamp(vSplat.x + (d3 - 0.5) * 0.6, 0.0, 1.0));
-        col = mix(col, uStraw, clamp(vSplat.y + (d2 - 0.55) * 0.5, 0.0, 1.0));
-        col = mix(col, uRock, clamp(vSplat.z * (0.6 + d1 * 0.8), 0.0, 1.0));
+        float wDry = clamp(vSplat.x + (d3 - 0.5) * 0.6, 0.0, 1.0);
+        float wStraw = clamp(vSplat.y + (d2 - 0.55) * 0.5, 0.0, 1.0);
+        float wRock = clamp(vSplat.z * (0.6 + d1 * 0.8), 0.0, 1.0);
         float dirt = smoothstep(0.25, 0.75, vSplat.w + (d1 - 0.5) * 0.55 + (d2 - 0.5) * 0.3);
-        col = mix(col, uDirt * (0.85 + d2 * 0.3), dirt);
-        col *= 0.82 + d1 * 0.26 + (d2 - 0.5) * 0.16;
-        // Цас: noise-ийн босгоор — бага үед хайлж буй толбо, их үед бүтэн бүрхүүл (зам дээр нимгэн)
         float snowK = 0.0;
         if (uSnow > 0.001) {
           float m = d3 * 0.5 + d2 * 0.35 + d1 * 0.15;
           snowK = smoothstep(m - 0.05, m + 0.05, uSnow * 1.12 - 0.06) * (1.0 - dirt * 0.45);
-          col = mix(col, vec3(0.72, 0.75, 0.81) * (0.9 + d1 * 0.14 + (d2 - 0.5) * 0.1), snowK);
         }
+        #ifdef USE_GTEX
+          // Бодит фото-скан (CC0): улирлын өнгө × текстурын ширхэг (албедо / дундаж). Хоёр масштаб, эргүүлсэн —
+          // эзлэх хувийг том noise-оор солих тул давталт харагдахгүй.
+          vec2 uv1 = vWPos.xz / 2.6, uv2 = mat2(0.8, -0.6, 0.6, 0.8) * vWPos.xz / 8.3;
+          float tB = smoothstep(0.32, 0.68, d3 * 0.7 + d1 * 0.3);
+          vec3 dG = mix(texture2D(tGrassA, uv1).rgb, texture2D(tGrassA, uv2).rgb, tB) / aGrass;
+          dG = mix(vec3(dot(dG, vec3(0.33))), dG, 0.55);
+          vec3 col = mix(uLush, uDry, wDry) * dG;
+          if (wStraw > 0.01) { vec3 d = texture2D(tDryA, uv1 * 0.9 + 0.3).rgb / aDry; col = mix(col, uStraw * mix(vec3(dot(d, vec3(0.33))), d, 0.4), wStraw); }
+          if (wRock > 0.01) { vec3 d = texture2D(tGravelA, uv1 * 0.8).rgb / aGravel; col = mix(col, uRock * vec3(dot(d, vec3(0.33))), wRock); }
+          if (dirt > 0.01) { vec3 d = texture2D(tDirtA, uv1 * 0.7).rgb / aDirt; col = mix(col, uDirt * mix(vec3(dot(d, vec3(0.33))), d, 0.5), dirt); }
+          col *= 0.9 + d2 * 0.2;
+          if (snowK > 0.001) { vec3 d = texture2D(tSnowA, uv1 * 0.6).rgb / aSnow; col = mix(col, vec3(0.72, 0.75, 0.81) * clamp(d, 0.6, 1.4), snowK); }
+          #ifdef USE_GTEX_N
+            vec4 gNR = mix(texture2D(tGrassN, uv1), texture2D(tGrassN, uv2), tB);
+            if (dirt > 0.01) gNR = mix(gNR, texture2D(tDirtN, uv1 * 0.7), dirt);
+            if (snowK > 0.01) gNR = mix(gNR, texture2D(tSnowN, uv1 * 0.6), snowK);
+          #endif
+        #else
+          vec3 col = mix(uLush, uDry, wDry);
+          col = mix(col, uStraw, wStraw);
+          col = mix(col, uRock, wRock);
+          col = mix(col, uDirt * (0.85 + d2 * 0.3), dirt);
+          col *= 0.82 + d1 * 0.26 + (d2 - 0.5) * 0.16;
+          col = mix(col, vec3(0.72, 0.75, 0.81) * (0.9 + d1 * 0.14 + (d2 - 0.5) * 0.1), snowK);
+        #endif
         diffuseColor.rgb *= col;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        #ifdef USE_GTEX_N
+          roughnessFactor = mix(roughnessFactor, gNR.b, 0.7);
+        #endif`)
+      .replace('#include <normal_fragment_maps>', `
+        #ifdef USE_GTEX_N
+          vec3 mapN = vec3((gNR.rg * 2.0 - 1.0) * 0.85, 0.0);
+          mapN.z = sqrt(max(0.0, 1.0 - dot(mapN.xy, mapN.xy)));
+          normal = normalize(tbn * mapN);
+        #else
+          #include <normal_fragment_maps>
+        #endif`)
       .replace('#include <emissivemap_fragment>', /* glsl */`#include <emissivemap_fragment>
         if (uFrost > 0.001) {
           vec2 gc = floor(vWPos.xz * 22.0);
@@ -155,6 +196,18 @@ export function createLand(stationPos, tier) {
   const ground = new THREE.Mesh(geo, mat);
   ground.receiveShadow = true;
   ground.name = 'ground';
+  /** Бодит текстур (textures.js). Ачаалагдаагүй бол procedural хувилбар үлдэнэ. */
+  ground.userData.setTextures = (G) => {
+    const cap = (k) => k[0].toUpperCase() + k.slice(1);
+    for (const k of ['grass', 'dry', 'dirt', 'gravel', 'snow']) {
+      uniforms['t' + cap(k) + 'A'] = { value: G[k].albedo };
+      uniforms['a' + cap(k)] = { value: new THREE.Vector3(...G[k].avg) };
+      if (G[k].nr) uniforms['t' + cap(k) + 'N'] = { value: G[k].nr };
+    }
+    mat.defines = { USE_GTEX: '' };
+    if (G.grass.nr) { mat.defines.USE_GTEX_N = ''; mat.normalMap = G.grass.nr; } // normalMap: tbn (tangent frame) бэлдэнэ
+    mat.needsUpdate = true;
+  };
 
   return { ground, heightAt, distToPath, distToStation, splatAt, pathCurve, uniforms, mountains: mountains(), palette: PALETTE };
 }

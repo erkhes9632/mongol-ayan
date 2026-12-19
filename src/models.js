@@ -3,6 +3,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { meanderTexture } from './sprites.js';
 import { vnoise, rng } from './noise.js';
 import { knotPath } from './ornaments.js';
+import { setKit, withKit } from './matkit.js';
+export { withKit };
 
 // Масштаб: 1 нэгж ≈ 1 метр. Загварууд бүгд smooth shading, PBR (roughness/metalness).
 // Ихэнх амьтан/хүн нэг vertex-color geometry болж нийлдэг (draw call цөөн).
@@ -40,6 +42,7 @@ export function VC(roughness = 0.88, metalness = 0) {
 
 export function mesh(geo, mat, x = 0, y = 0, z = 0) {
   const m = new THREE.Mesh(geo, typeof mat === 'string' || typeof mat === 'number' ? M(mat) : mat);
+  if (m.material.color) setKit(geo, m.material.color); // бодит текстур (matkit.js)
   m.position.set(x, y, z);
   m.castShadow = true;
   m.receiveShadow = true;
@@ -112,6 +115,7 @@ export function loft(pts, rad, { seg = 12, col = null, hint = [0, 1, 0], caps = 
   g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
+  setKit(g, C ? C[0] : solid);
   return g;
 }
 
@@ -122,6 +126,7 @@ export function part(geo, color, { pos = [0, 0, 0], rot = [0, 0, 0], scale = [1,
   const c = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  setKit(g, c);
   g.applyMatrix4(new THREE.Matrix4().compose(new V3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new V3(...scale)));
   return g;
 }
@@ -180,7 +185,10 @@ const SPECIES = {
     ears: [0.42, 0.78], tail: 'curl' },
 };
 
-export function animal(type) {
+/** Амьтан: бүх хэсэг нь ноос/үсний текстуртай */
+// Хонь, ямаа — ноос (буржгар), бусад нь богино үс (арьсны нарийн ширхэг)
+export const animal = (type) => withKit(type === 'sheep' || type === 'goat' ? 'fur' : 'leather', () => animalImpl(type));
+function animalImpl(type) {
   const S = SPECIES[type];
   const g = new THREE.Group();
   const body = [], head = [];
@@ -394,7 +402,8 @@ export function ger(scale = 1, { rolled = false } = {}) {
   // Ханын бүрээс: бага зэрэг товойсон
   const wallPts = [];
   for (let k = 0; k <= 6; k++) { const u = k / 6; wallPts.push(new THREE.Vector2(R * (1 + 0.012 * Math.sin(u * Math.PI)), y0 + (WALL - y0) * u)); }
-  P.push(part(G.lathe(wallPts, 56), felt));
+  // Эсгий төгс дугуй биш: бага зэрэг долгион, унжилт (roughen — нам давтамжтай)
+  P.push(roughen(part(G.lathe(wallPts, 56), felt), 0.018, 1.3, 7));
   // Хаяавч (доод бараан эсгий) эсвэл шуударсан хаяа
   if (rolled) {
     P.push(roughen(part(G.torus(R * 1.01, 0.07, 8, 56), '#d3cab6', { pos: [0, y0 + 0.02, 0], rot: [Math.PI / 2, 0, 0] }), 0.01, 6, 3));
@@ -403,7 +412,7 @@ export function ger(scale = 1, { rolled = false } = {}) {
     P.push(part(G.cyl(R * 1.012, R * 1.02, 0.24, 56, 1, true), '#c6bba5', { pos: [0, 0.12, 0] }));
   }
   // Гурван бүслүүр олс
-  for (const f of [0.2, 0.52, 0.84]) P.push(part(G.torus(R * 1.016, 0.016, 5, 64), rope, { pos: [0, y0 + (WALL - y0) * f, 0], rot: [Math.PI / 2, 0, 0] }));
+  for (const f of [0.2, 0.52, 0.84]) P.push(withKit('rope', () => part(G.torus(R * 1.016 + (f - 0.5) * 0.01, 0.016, 5, 64), rope, { pos: [0, y0 + (WALL - y0) * f, 0], rot: [Math.PI / 2 + (f - 0.5) * 0.012, 0, 0] })));
   // Дээвэр: бөмбөгөр, унины 64 хавирга эсгий дундуур үл ялиг товойно
   {
     // Бага нарийвчлалд унины товгор алга (96 цэгээр 64 хавиргыг зурж чадахгүй)
@@ -427,25 +436,26 @@ export function ger(scale = 1, { rolled = false } = {}) {
     rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     rg.setIndex(idx);
     rg.computeVertexNormals();
-    P.push(part(rg, felt));
+    P.push(roughen(part(rg, felt), 0.022, 1.1, 11)); // дээврийн эсгий униудын хооронд үл ялиг унжина
     // Дээврийн ирмэгийн доорх сүүдэр (хаяа)
     P.push(part(G.cyl(R + 0.1, R + 0.02, 0.06, 56, 1, true), '#bdb39f', { pos: [0, WALL - 0.09, 0] }));
   }
   // Тооно: модон цагираг + огтлолцсон нум (тооны хэл)
-  P.push(part(G.torus(TR, 0.055, 8, 36), wood, { pos: [0, TOP, 0], rot: [Math.PI / 2, 0, 0] }));
+  P.push(withKit('wood', () => part(G.torus(TR, 0.055, 8, 36), wood, { pos: [0, TOP, 0], rot: [Math.PI / 2, 0, 0] })));
   for (let k = 0; k < 4; k++) {
     const a = (k / 4) * Math.PI;
     const arc = [];
     for (let s = 0; s <= 8; s++) { const u = s / 8 * 2 - 1; arc.push([Math.cos(a) * u * TR, TOP + 0.16 * (1 - u * u), Math.sin(a) * u * TR]); }
-    P.push(loft(arc, 0.025, { seg: 6, col: wood, caps: false }));
+    P.push(withKit('wood', () => loft(arc, 0.025, { seg: 6, col: wood, caps: false })));
   }
   // Өрх: тооны бүрээсийг хойд тал руу (−z) хуйлж тавьсан
   P.push(roughen(part(G.cyl(0.09, 0.09, 1.1, 12), '#d6cdb9', { pos: [0, TOP - 0.06, -TR - 0.22], rot: [0, 0, Math.PI / 2] }), 0.01, 8, 2));
   // Хаалга: хүрээ + будсан хос хаалт, дээр нь хуйлсан эсгий хөшиг
-  P.push(part(new THREE.BoxGeometry(1.02, 1.36, 0.14), '#6e3c22', { pos: [0, 0.68, R - 0.02] }));
+  P.push(withKit('paint', () => part(new THREE.BoxGeometry(1.02, 1.36, 0.14), '#6e3c22', { pos: [0, 0.68, R - 0.02] })));
   P.push(roughen(part(G.cyl(0.085, 0.085, 1.1, 12), '#cfc5b0', { pos: [0, 1.42, R + 0.06], rot: [0, 0, Math.PI / 2] }), 0.01, 8, 4));
   g.add(merged(P, VC(0.95)));
-  const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 1.2), door());
+  // Будаг нь хуучирч хальцарсан (paint текстур)
+  const leaf = new THREE.Mesh(withKit('paint', () => setKit(new THREE.PlaneGeometry(0.86, 1.2), null)), door());
   leaf.position.set(0, 0.66, R + 0.055);
   leaf.castShadow = leaf.receiveShadow = true;
   g.add(leaf);

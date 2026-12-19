@@ -19,7 +19,7 @@ export const ORDER = ['low', 'medium', 'high'];
 export const TIERS = {
   low: { pixelRatio: 1, shadows: false, shadowMap: 0, shadowSoft: false, post: false, ao: false, bloom: false, samples: 0, grass: 2400, terrainSeg: 0.7, detail: 0.7, cloudOct: 3 },
   medium: { pixelRatio: 1.5, shadows: true, shadowMap: 1024, shadowSoft: false, post: false, ao: false, bloom: false, samples: 0, grass: 9000, terrainSeg: 1.2, detail: 1, cloudOct: 4 },
-  high: { pixelRatio: 2, shadows: true, shadowMap: 2048, shadowSoft: true, post: true, ao: true, bloom: true, samples: 4, grass: 30000, terrainSeg: 2, detail: 1, cloudOct: 5 },
+  high: { pixelRatio: 2, shadows: true, shadowMap: 2048, shadowSoft: true, post: true, ao: true, bloom: true, dof: true, samples: 4, grass: 30000, terrainSeg: 2, detail: 1, cloudOct: 5 },
 };
 
 export function loadQualityPref() {
