@@ -2,7 +2,7 @@
 // Наадмын далбаа, өвсний овоо, нүүдлийн галуу), цаг/улирал бүрийн нууц ✦.
 // Бүгд хөнгөн: цөөн mesh, нэг материал, хөдөлгөөн нь зөвхөн харагдаж байх үед.
 import * as THREE from 'three';
-import { M, VC, cyl, info, animal, part, roughen, withDetail } from './models.js';
+import { M, VC, cyl, box, info, animal, part, roughen, withDetail, person, buuz } from './models.js';
 import { smokeSprite, starSprite } from './sprites.js';
 import { flagTexture } from './soyombo.js';
 import { mergeRigid } from './merge.js';
@@ -45,6 +45,74 @@ function haystack(s = 1) {
   m.scale.setScalar(s);
   m.castShadow = m.receiveShadow = true;
   return m;
+}
+
+/**
+ * Цагаан сар (өвөл, 6-р өртөө). Хэрэглэгчийн өгсөн баримтаар:
+ * ул боов сондгой давхар (5; ахмадынх 7/9), дээр нь цагаан идээ, ааруул; тавган дээр чанасан ууц; таваг бууз;
+ * золгох — залуу нь ахмадынхаа гарыг доороос нь тосож барина, цэнхэр хадагтай.
+ */
+function tsagaanSar() {
+  const g = new THREE.Group();
+  const P = [];
+  // Намхан ширээ (+x тал руу золгож буй хүмүүс)
+  P.push(part(new THREE.BoxGeometry(1.5, 0.06, 0.9), '#7a3d2a', { pos: [0, 0.55, 0] }));
+  P.push(part(new THREE.BoxGeometry(1.4, 0.1, 0.8), '#5a2c1f', { pos: [0, 0.48, 0] }));
+  for (const [x, z] of [[-0.66, -0.36], [0.66, -0.36], [-0.66, 0.36], [0.66, 0.36]]) P.push(part(new THREE.BoxGeometry(0.08, 0.46, 0.08), '#4e2a1d', { pos: [x, 0.23, z] }));
+  // Ул боов: 5 давхар, давхар бүр 3 урт боов, тавган дээр
+  const ux = -0.3, uz = 0.02, top0 = 0.6;
+  P.push(part(new THREE.CylinderGeometry(0.34, 0.3, 0.025, 28), '#e9e4da', { pos: [ux, top0, uz], scale: [1.25, 1, 1] }));
+  const LAYERS = 5, H = 0.055;
+  for (let l = 0; l < LAYERS; l++) {
+    for (let k = -1; k <= 1; k++) {
+      const geo = new THREE.CapsuleGeometry(0.045, 0.34, 3, 10);
+      geo.rotateZ(Math.PI / 2);
+      P.push(part(geo, l % 2 ? '#c89a5e' : '#d2a76a', { pos: [ux, top0 + 0.04 + l * H, uz + k * 0.095], scale: [1, 0.62, 1] }));
+    }
+  }
+  const crown = top0 + 0.04 + LAYERS * H;
+  // Дээр нь: ааруул (хатаасан аарц), цагаан идээ (өрөм)
+  for (let k = 0; k < 7; k++) P.push(part(new THREE.BoxGeometry(0.05, 0.035, 0.05), '#efe7d2', { pos: [ux - 0.1 + (k % 4) * 0.065, crown + Math.floor(k / 4) * 0.035, uz - 0.05 + (k % 2) * 0.08], rot: [0, k * 0.7, 0] }));
+  P.push(part(new THREE.CylinderGeometry(0.07, 0.08, 0.03, 16), '#f6f1e4', { pos: [ux + 0.05, crown + 0.06, uz] }));
+  // Ууц: зууван таваг дээр чанасан нуруу, сүүл (цайвар өөх)
+  const ox = 0.38, oz = -0.12;
+  P.push(part(new THREE.CylinderGeometry(0.3, 0.27, 0.025, 28), '#e9e4da', { pos: [ox, top0, oz], scale: [1.35, 1, 0.95] }));
+  P.push(roughen(part(new THREE.SphereGeometry(0.2, 18, 12), '#b98f6c', { pos: [ox - 0.06, top0 + 0.08, oz], scale: [1.35, 0.55, 0.95] }), 0.008, 12, 4));
+  P.push(roughen(part(new THREE.SphereGeometry(0.15, 16, 10), '#efe3cc', { pos: [ox + 0.18, top0 + 0.08, oz], scale: [1, 0.62, 1.1] }), 0.006, 10, 6));
+  // Таваг бууз
+  const bx = 0.4, bz = 0.25;
+  P.push(part(new THREE.CylinderGeometry(0.2, 0.17, 0.035, 24), '#e9e4da', { pos: [bx, top0, bz] }));
+  const tbl = new THREE.Mesh(mergeGeometries(P), VC(0.8));
+  tbl.castShadow = tbl.receiveShadow = true;
+  g.add(tbl);
+  for (let k = 0; k < 5; k++) {
+    const b = buuz();
+    const a = (k / 4) * Math.PI * 2;
+    b.scale.setScalar(0.32);
+    b.position.set(bx + (k ? Math.cos(a) * 0.1 : 0), top0 + 0.02, bz + (k ? Math.sin(a) * 0.1 : 0));
+    g.add(b);
+  }
+  // Золгох: ахмад (+x тийш харна) гараа дээрээс, залуу (−x тийш) доороос тосож барина
+  const elder = person({ deel: '#5b3a52', belt: '#c49a3f', hat: 'loovuuz', pose: 'reachHigh' });
+  elder.position.set(-0.45, 0, -0.95);
+  const young = person({ deel: '#2f4f6e', belt: '#b8873a', hat: 'yuuden', pose: 'reachLow' });
+  young.position.set(0.43, 0, -0.95);
+  young.rotation.y = Math.PI;
+  young.scale.setScalar(0.97);
+  // Цэнхэр хадаг: залуугийн гар дээгүүр, хоёр үзүүр нь унжсан
+  const khMat = new THREE.MeshStandardMaterial({ color: '#3d78c4', roughness: 0.55, side: THREE.DoubleSide });
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.4, 1, 1), khMat);
+  strip.rotation.x = -Math.PI / 2;
+  strip.position.set(0.43, 1.1, 0);
+  young.add(strip);
+  for (const sgn of [1, -1]) {
+    const end = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.42), khMat);
+    end.position.set(0.43, 0.89, sgn * 0.205);
+    end.rotation.x = sgn * 0.12;
+    young.add(end);
+  }
+  g.add(elder, young);
+  return g;
 }
 
 /** Хөхүүр: айраг исгэдэг арьсан сав, бүлүүртэй */
@@ -344,10 +412,10 @@ export function buildSeasonal(scene, { land, stations, stationPos, tier, updater
 
   // ---------- Нууц ✦: улирал, цаг бүрт нэг (дахин ирэх шалтгаан) ----------
   const secrets = [];
-  const addSecret = (stationIdx, when, obj, pos, title, text) => {
+  const addSecret = (stationIdx, when, obj, pos, title, text, key = when) => {
     obj.position.set(...pos);
     info(obj, title, text);
-    obj.userData.itemKey = 'env:' + when;
+    obj.userData.itemKey = 'env:' + key;
     obj.userData.when = when;
     const st = stations[stationIdx];
     st.add(obj);
@@ -385,6 +453,8 @@ export function buildSeasonal(scene, { land, stations, stationPos, tier, updater
   }
   addSecret(4, 'winter', pen(1.4), [-3.6, 0.2, 0.5], 'Өвөл — есөн ес',
     'Өвлийн туйл буюу 12-р сарын 22-ноос эхлэн 81 хоногийг «есөн ес» гэж есөн есөөр тоолдог уламжлалтай. Малчид салхинаас хамгаалсан өвөлжөөндөө өвөлждөг.');
+  addSecret(5, 'winter', tsagaanSar(), [-4.3, 0.2, -3.4], 'Цагаан сар',
+    'Цагаан сараар залуу хүн ахмаддаа золгохдоо ахмадынхаа гарыг доороос нь тосож барьдаг, хадаг барина. Ширээнд ул боов, ууц, цагаан идээ, бууз засна. Ул боовыг сондгой давхраар өрнө: ихэвчлэн 5, ахмад настай айлд 7 эсвэл 9.', 'tsagaansar');
   addSecret(1, 'night', campfire(updaters, models), [2, 0.2, 3.5], 'Шөнийн тэнгэр',
     'Монголчууд Сүүн замыг «Тэнгэрийн заадас», Их баавгайн ордын долоон тод одыг «Долоон бурхан» гэдэг.');
 

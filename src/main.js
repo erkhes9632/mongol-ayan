@@ -5,6 +5,7 @@ import { webglSupport, REASON_TEXT } from './webgl.js';
 import { UI } from './icons.js';
 import { introLayers } from './landscape.js';
 import { soyomboMarkup } from './soyombo-draw.js';
+import { resolveEnv } from './env.js';
 import '@fontsource/noto-sans-mongolian/mongolian-400.css';
 import '@fontsource/yeseva-one/cyrillic-400.css';
 import '@fontsource/yeseva-one/cyrillic-ext-400.css';
@@ -17,6 +18,13 @@ const $ = (id) => document.getElementById(id);
 const startBtn = $('start');
 const startLabel = (txt) => { startBtn.innerHTML = UI.play; startBtn.append(txt); };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Нүүр хуудас ч одоогийн улирал, цагийг дагана (өвөл цастай, шөнө одтой) — 2D тайзтай ижил CSS хувьсагч
+{
+  const env = resolveEnv();
+  Object.assign(document.documentElement.dataset, { season: env.season, phase: env.phase, weather: env.weather });
+  document.documentElement.style.setProperty('--sun-el', env.sun.elevation.toFixed(1));
+}
 
 // ---------- Эхлэл: кино шиг нээлт ----------
 (function setupIntro() {

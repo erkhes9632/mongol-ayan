@@ -71,6 +71,13 @@ export function autoWeather(season, doy, year) {
 
 // Хэрэглэгчийн сонголт (зөвхөн энэ удаад: дахин ирэхэд бодит цаг руу буцна)
 export const envPref = { time: 'real', season: 'auto', weather: 'auto' };
+// Хаягаар урьдчилан сонгох: ?season=winter&hour=13.5&weather=snow (зургийн горим, шалгалтад)
+try {
+  const q = new URLSearchParams(location.search);
+  if (SEASONS.includes(q.get('season'))) envPref.season = q.get('season');
+  if (q.get('hour') && isFinite(+q.get('hour'))) envPref.time = ((+q.get('hour') % 24) + 24) % 24;
+  if (WEATHERS.includes(q.get('weather'))) envPref.weather = q.get('weather');
+} catch { /* server/test */ }
 
 /** Одоогийн нөхцөл: { season, hour, doy, sun, phase, weather, real } */
 export function resolveEnv(pref = envPref, now = ubNow()) {

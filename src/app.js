@@ -199,6 +199,10 @@ export function attachApp(view) {
       const kind = kinds[ki++ % kinds.length];
       parts.push(factHTML(a, kind, MOTIFS[mi++ % MOTIFS.length]));
     }
+    // Улирлын тэмдэглэл: өвөл Хоолны өртөөнд Цагаан сар (3D-д тайз нь харагдана)
+    if (s.id === 'food' && env.season === 'winter') {
+      parts.push(`<div class="fact panel season-note"><div><h3>Цагаан сар</h3><p>Цагаан сараар залуу хүн ахмаддаа золгохдоо ахмадынхаа гарыг доороос нь тосож барьдаг, цэнхэр хадаг барина. Ширээнд ул боов, ууц, цагаан идээ, ааруул, бууз засна. Ул боовыг сондгой давхраар өрнө: ихэвчлэн 5, ахмад настай айлд 7 эсвэл 9.</p></div></div>`);
+    }
     if (s.dyk) parts.push(`<div class="dyk"><span class="dyk-orn">${ULZII}</span><h3>Мэдэх үү?</h3><p>${withNums(s.dyk)}</p></div>`);
 
     const body = $('c-body');

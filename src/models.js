@@ -292,16 +292,22 @@ function animalImpl(type) {
 
 // ---------- Дээлтэй хүн (~1.7 м) ----------
 // Урагшаа +x. Энгэр нь өмсөгчийн баруун тийш (+z) задгайрна.
-export function person({ deel = '#3b4a63', belt = '#b8873a', hat = 'loovuuz', skin = '#b98a68', metal = null } = {}) {
+// pose: null (гар доош) | 'reachHigh' (гараа урагш сунгасан, дээрээс) | 'reachLow' (урагш, доороос тосож) — золгох
+const ARM_POSES = {
+  reachHigh: { pts: [[0, 1.37, 0.17], [0.1, 1.2, 0.21], [0.27, 1.13, 0.2], [0.44, 1.13, 0.17]], hand: [0.49, 1.13, 0.16] },
+  reachLow: { pts: [[0, 1.37, 0.17], [0.08, 1.15, 0.21], [0.24, 1.03, 0.2], [0.41, 1.05, 0.18]], hand: [0.46, 1.07, 0.17] },
+};
+export function person({ deel = '#3b4a63', belt = '#b8873a', hat = 'loovuuz', skin = '#b98a68', metal = null, pose = null } = {}) {
   const g = new THREE.Group();
   const trimC = new THREE.Color(deel).offsetHSL(0, -0.05, -0.12);
   // Дээл: хормой (өргөн) → бүсэлхий → цээж → мөр
   const robe = loft([[0, 0.16, 0], [0.01, 0.4, 0], [0.01, 0.72, 0], [0, 0.98, 0], [0, 1.18, 0], [0, 1.36, 0], [0, 1.43, 0], [0, 1.47, 0]],
     [[0.24, 0.3], [0.2, 0.25], [0.155, 0.2], [0.12, 0.16], [0.135, 0.19], [0.12, 0.2], [0.08, 0.13], [0.05, 0.05]], { seg: 18, hint: [1, 0, 0] });
   const sleeves = [];
+  const arm = ARM_POSES[pose];
   for (const s of [1, -1]) {
-    sleeves.push(loft([[0, 1.37, s * 0.17], [0.03, 1.12, s * 0.24], [0.1, 0.9, s * 0.25], [0.15, 0.8, s * 0.24]],
-      [0.075, 0.07, 0.065, 0.075], { seg: 10, hint: [1, 0, 0] }));
+    const pts = arm ? arm.pts.map(([x, y, z]) => [x, y, s * z]) : [[0, 1.37, s * 0.17], [0.03, 1.12, s * 0.24], [0.1, 0.9, s * 0.25], [0.15, 0.8, s * 0.24]];
+    sleeves.push(loft(pts, [0.075, 0.07, 0.065, 0.075], { seg: 10, hint: arm ? [0, 1, 0] : [1, 0, 0] }));
   }
   const deelMesh = new THREE.Mesh(mergeGeometries([robe, ...sleeves].map((g2) => { g2.deleteAttribute('color'); return g2; })), metal || M(deel, { roughness: 0.78 }));
   deelMesh.name = 'deel';
@@ -315,7 +321,7 @@ export function person({ deel = '#3b4a63', belt = '#b8873a', hat = 'loovuuz', sk
   // Бүс
   P.push(part(G.cyl(0.128, 0.13, 0.1, 18), belt, { pos: [0, 1.0, 0], scale: [1, 1, 1.32] }));
   // Гар, толгой, үс
-  for (const s of [1, -1]) P.push(part(G.sphere(0.045, 10, 8), skin, { pos: [0.17, 0.76, s * 0.24] }));
+  for (const s of [1, -1]) P.push(part(G.sphere(0.045, 10, 8), skin, { pos: arm ? [arm.hand[0], arm.hand[1], s * arm.hand[2]] : [0.17, 0.76, s * 0.24] }));
   P.push(part(G.cyl(0.045, 0.05, 0.08, 10), skin, { pos: [0, 1.52, 0] }));
   P.push(part(G.sphere(0.105, 16, 12), skin, { pos: [0.01, 1.63, 0], scale: [1, 1.12, 0.92] }));
   // Ээтэн хоншоортой гутал

@@ -89,11 +89,12 @@ export function introLayers() {
   const far = P(5.9, 380, 300);
   const dusk = gerDefs('gi', '#d9c9ad', '#7d7468', '#e6d8bf', '#8f8576');
   const ger = (x, y, s) => gerSVG(x, y, s, { id: 'gi', ink: '#22180f', door: '#e0a050' });
+  // Өнгө нь CSS хувьсагчаар (улирал, өдрийн цаг) — 2D тайзтай нэг палитр
   return [
-    { depth: 0.15, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><defs><clipPath id="far"><path d="${far}"/></clipPath></defs><path d="${far}" fill="#8a9cbb"/><path d="${P(8.2, 150, 60)}" fill="#e9edf3" opacity=".85" clip-path="url(#far)"/></svg>` },
-    { depth: 0.3, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><path d="${P(2.7, 420, 190)}" fill="#6a7fa0"/></svg>` },
-    { depth: 0.5, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><defs>${dusk}</defs><path d="${P(4.1, 490, 120)}" fill="#4f6680"/>${ger(1640, 452, 1.05)}${ger(1716, 457, 0.72)}${riderSVG(1520, 470, 1.25)}</svg>` },
-    { depth: 0.75, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><path d="${P(1.3, 540, 70)}" fill="#7b8150"/></svg>` },
-    { depth: 1, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><path d="${P(0.4, 585, 36)}" fill="#4d5a2c"/></svg>` },
+    { depth: 0.15, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><defs><clipPath id="far"><path d="${far}"/></clipPath></defs><path d="${far}" class="s2-far"/><path d="${P(8.2, 150, 60)}" class="s2-cap" clip-path="url(#far)"/></svg>` },
+    { depth: 0.3, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><path d="${P(2.7, 420, 190)}" class="s2-mid1"/></svg>` },
+    { depth: 0.5, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><defs>${dusk}</defs><path d="${P(4.1, 490, 120)}" class="s2-mid2"/>${ger(1640, 452, 1.05)}${ger(1716, 457, 0.72)}${riderSVG(1520, 470, 1.25)}</svg>` },
+    { depth: 0.75, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><path d="${P(1.3, 540, 70)}" class="s2-hill"/></svg>` },
+    { depth: 1, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><path d="${P(0.4, 585, 36)}" class="i-near"/></svg>` },
   ];
 }

@@ -86,10 +86,18 @@ button { font-family: inherit; }
    Эхлэл — кино шиг нээлт, асимметр editorial layout
    ========================================================================= */
 .intro { position: fixed; inset: 0; z-index: var(--z-overlay); overflow: hidden; color: var(--text-on-ink); }
+.intro { --s2-a-i: color-mix(in oklab, var(--s2-a), #06182f 35%); }
+/* Тэнгэр: улирал ба өдрийн цагаар (2D тайзтай нэг хувьсагч), дээд хэсэг бага зэрэг бараан — гарчиг уншигдана */
 .intro-sky { position: absolute; inset: 0;
-  background: linear-gradient(180deg, var(--c-sky-950) 0%, #113764 36%, #3f6f9f 58%, #c9a77a 78%, #e8c690 100%); }
-.intro-sun { position: absolute; width: 18vmin; height: 18vmin; left: 58%; top: 52%; border-radius: 50%; transform: translate(-50%, -50%);
+  background: linear-gradient(180deg, var(--s2-a-i) 0%, var(--s2-a) 22%, var(--s2-b) 44%, var(--s2-c) 60%, var(--s2-d) 76%, var(--s2-e) 100%);
+  transition: --s2-a 2.5s ease, --s2-b 2.5s ease, --s2-c 2.5s ease, --s2-d 2.5s ease, --s2-e 2.5s ease; }
+.intro-sun { position: absolute; width: 18vmin; height: 18vmin; left: 58%; top: clamp(16%, calc(50% - var(--sun-el, 6) * 0.7%), 50%); border-radius: 50%; transform: translate(-50%, -50%);
+  opacity: var(--s2-sun); transition: opacity 2.5s ease;
   background: radial-gradient(circle, #fff4dc 0 11%, rgba(255, 222, 170, .7) 13%, rgba(255, 200, 140, .22) 26%, rgba(255, 190, 130, .07) 48%, transparent 70%); }
+.intro-sky::before { content: ''; position: absolute; inset: 0 0 40% 0; pointer-events: none; opacity: var(--s2-stars); background-image: var(--stars); background-size: var(--stars-size); }
+.i-near { fill: var(--s2-near-a); }
+.intro-dark { position: absolute; inset: 0; pointer-events: none; background: rgba(10, 20, 38, var(--s2-dark-o)); }
+.intro-land svg path { transition: fill 2.5s ease, opacity 2.5s ease; }
 /* Нар жаргах хаяаны зөөлөн туяа */
 .intro-sky::after { content: ''; position: absolute; left: 0; right: 0; top: 40%; height: 30%;
   background: radial-gradient(60% 100% at 58% 70%, rgba(240, 190, 130, .28), transparent 70%); }
@@ -438,11 +446,12 @@ button { font-family: inherit; }
   background: linear-gradient(180deg, var(--s2-a) 0%, var(--s2-b) 30%, var(--s2-c) 52%, var(--s2-d) 68%, var(--s2-e) 100%);
   transition: --s2-a 2.5s ease, --s2-b 2.5s ease, --s2-c 2.5s ease, --s2-d 2.5s ease, --s2-e 2.5s ease; }
 /* Од (шөнө): хэд хэдэн давхар цэгэн хээ */
-#stage2d::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 60%; pointer-events: none; opacity: var(--s2-stars); transition: opacity 2.5s ease;
-  background-image: radial-gradient(1.2px 1.2px at 20% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 70% 12%, #fff 50%, transparent 51%),
+:root { --stars: radial-gradient(1.2px 1.2px at 20% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 70% 12%, #fff 50%, transparent 51%),
     radial-gradient(1.4px 1.4px at 45% 55%, #ffeedd 50%, transparent 51%), radial-gradient(1px 1px at 85% 40%, #dde6ff 50%, transparent 51%),
     radial-gradient(1px 1px at 10% 70%, #fff 50%, transparent 51%), radial-gradient(1.6px 1.6px at 60% 80%, #fff 50%, transparent 51%);
-  background-size: 173px 151px, 211px 197px, 263px 229px, 149px 167px, 307px 281px, 389px 331px; }
+  --stars-size: 173px 151px, 211px 197px, 263px 229px, 149px 167px, 307px 281px, 389px 331px; }
+#stage2d::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 60%; pointer-events: none; opacity: var(--s2-stars); transition: opacity 2.5s ease;
+  background-image: var(--stars); background-size: var(--stars-size); }
 /* Цаг агаар (2D): бороо, цас — CSS давхарга */
 .s2-wx { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 2.5s ease; }
 :root[data-weather="rain"] .s2-wx { opacity: .55; background-image: repeating-linear-gradient(100deg, transparent 0 22px, rgba(210, 220, 232, .35) 22px 23px); background-size: 120px 120px; animation: s2rain .5s linear infinite; }
@@ -453,8 +462,8 @@ button { font-family: inherit; }
 @keyframes s2snow { to { background-position: 40px 90px, -30px 130px, 20px 170px; } }
 @media (prefers-reduced-motion: reduce) { .s2-wx { animation: none !important; } }
 /* Нам нар: жижиг диск + зөөлөн туяа (нүүр хуудастай ижил) */
-#stage2d::before { content: ''; position: absolute; width: 22vmin; height: 22vmin; left: 30%; top: clamp(14%, calc(52% - var(--sun-el, 6) * 0.7%), 52%); border-radius: 50%; transform: translate(-50%, -50%);
-  opacity: var(--s2-sun); transition: opacity 2.5s ease, top 2.5s ease;
+.s2-sun { position: absolute; width: 22vmin; height: 22vmin; left: var(--sx, 30%); top: var(--sy, 40%); border-radius: 50%; transform: translate(-50%, -50%);
+  opacity: var(--s2-sun); transition: opacity 2.5s ease, top var(--dur-4) var(--ease), left var(--dur-4) var(--ease);
   background: radial-gradient(circle, #fff4dc 0 9%, rgba(255, 222, 170, .65) 11%, rgba(255, 200, 140, .2) 24%, rgba(255, 190, 130, .06) 46%, transparent 70%); }
 .s2-hills { position: absolute; inset: 0; }
 .s2-hills svg { width: 100%; height: 100%; display: block; }
@@ -523,7 +532,7 @@ button { font-family: inherit; }
   #toast { top: calc(var(--hud-h) + var(--sp-2)); }
 
   .intro-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto auto; }
-  .intro-grid::before { width: 100%; height: 62%; background: linear-gradient(0deg, rgba(8, 29, 54, .82) 0%, rgba(8, 29, 54, .5) 40%, transparent 100%); }
+  .intro-grid::before { width: 100%; height: 62%; background: linear-gradient(0deg, rgba(8, 29, 54, .84) 0%, rgba(8, 29, 54, .55) 38%, rgba(8, 29, 54, .12) 72%, transparent 100%); }
   .intro-land { height: 52%; }
   .intro-copy { grid-column: 1; grid-row: 3; }
   .intro-title { font-size: clamp(3.5rem, 18vw, 5rem); margin-bottom: var(--sp-4); }
@@ -536,7 +545,7 @@ button { font-family: inherit; }
   .intro-script .mongol-v { font-size: 40px; }
   .intro-stats { grid-column: 1; grid-row: 4; justify-self: stretch; justify-content: space-between; gap: var(--sp-4); margin-top: var(--sp-4); }
   .intro-stats dt { font-size: var(--fs-24); }
-  .intro-sun { left: 22%; top: 40%; width: 26vmin; height: 26vmin; }
+  .intro-sun { left: 62%; top: clamp(12%, calc(34% - var(--sun-el, 6) * 0.5%), 34%); width: 26vmin; height: 26vmin; }
   #start-2d { font-size: var(--fs-12); }
 
   .finale-grid { grid-template-columns: 1fr; gap: var(--sp-6); align-items: start; }

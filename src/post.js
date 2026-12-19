@@ -18,7 +18,7 @@ const GradeShader = {
     uContrast: { value: 0.2 },
     uShadowTint: { value: new THREE.Vector3(-0.012, 0.002, 0.02) },
     uHighTint: { value: new THREE.Vector3(0.02, 0.008, -0.018) },
-    uVignette: { value: 0.32 },
+    uVignette: { value: 0.24 },
     uGrain: { value: 0.022 },
     uTime: { value: 0 },
     uRes: { value: new THREE.Vector2(1, 1) },
@@ -108,13 +108,15 @@ export function createPost(renderer, scene, camera, tier) {
   }
   let bloom = null;
   if (tier.bloom) {
-    bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.09, 0.5, 1.7);
+    // Сул bloom: зөвхөн нар, гал зэрэг тод цэгт (цас, тэнгэр дээр сүүн «манан» үүсгэхгүй)
+    bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.035, 0.35, 2.6);
     composer.addPass(bloom);
   }
   // Гүний бүдгэрэл (зөвхөн Өндөр): өртөөн дээр төвлөрч, алс тэнгэрийн хаяа зөөлөн бүдгэрнэ
   let dof = null;
   if (tier.dof) {
-    dof = new BokehPass(scene, camera, { focus: 12, aperture: 0.00012, maxblur: 0.004 });
+    // Хэрэглэгчийн санал: «Өндөр» дээр алсын уулс бүдэг, манантай харагдаж байсан тул бүдгэрлийг маш бага болгов
+    dof = new BokehPass(scene, camera, { focus: 12, aperture: 0.00004, maxblur: 0.0012 });
     composer.addPass(dof);
   }
   const grade = new ShaderPass(GradeShader);
@@ -130,6 +132,7 @@ export function createPost(renderer, scene, camera, tier) {
     },
     render(t, focus) {
       grade.uniforms.uTime.value = t;
+      grade.uniforms.uExposure.value = renderer.toneMappingExposure;
       if (dof && focus) dof.uniforms.focus.value = focus;
       composer.render();
     },
