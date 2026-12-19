@@ -9,21 +9,8 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...doneSet]
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; };
 
-// Морин хуурын энгийн синтез (эр утас — бүдүүн, нам; эм утас — нарийн, өндөр)
-let ac = null;
-function bow(freq, dur = 0.55) {
-  if (sfx.isMuted()) return;
-  try {
-    ac ??= new (window.AudioContext || window.webkitAudioContext)();
-    const t = ac.currentTime, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), v = ac.createOscillator(), vg = ac.createGain();
-    o.type = 'sawtooth'; o.frequency.value = freq;
-    v.frequency.value = 5.2; vg.gain.value = freq * 0.006; v.connect(vg).connect(o.frequency);
-    f.type = 'lowpass'; f.frequency.value = 1400; f.Q.value = 2;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.08); g.gain.setValueAtTime(0.16, t + dur - 0.12); g.gain.linearRampToValueAtTime(0, t + dur);
-    o.connect(f).connect(g).connect(ac.destination);
-    o.start(t); v.start(t); o.stop(t + dur + 0.05); v.stop(t + dur + 0.05);
-  } catch { /* дуугүй */ }
-}
+// Морин хуурын ая: PLACEHOLDER synth (чөлөөт бичлэг олдсонгүй — audio.js, CREDITS.md)
+const bow = (freq, dur = 0.55) => sfx.bowNote(freq, dur);
 
 // Кирилл → монгол бичиг (ойролцоо, үсэг үсгээр). Эгшгийн зохицол, далд эгшгийг тооцохгүй.
 const MONG = { а: 'ᠠ', э: 'ᠡ', и: 'ᠢ', о: 'ᠣ', у: 'ᠤ', ө: 'ᠥ', ү: 'ᠦ', е: 'ᠶᠡ', ё: 'ᠶᠣ', ю: 'ᠶᠦ', я: 'ᠶᠠ', ы: 'ᠢ', й: 'ᠢ',
@@ -38,12 +25,15 @@ const ACTIONS = {
       stage.innerHTML = `<div class="a-pole"><div class="a-flag"></div></div><button class="btn btn-primary a-hold">Дараад барих</button>`;
       const flag = stage.querySelector('.a-flag'), b = stage.querySelector('.a-hold');
       let p = 0, holding = false, last = 0;
+      const flap = sfx.loopAt('flag', { x: 0, y: 0, z: 0 }, { vol: 0, ref: 50 }); // байрлалгүй мэт (ойр)
       const tick = (now) => {
         const dt = last ? (now - last) / 1000 : 0; last = now;
         p = Math.max(0, Math.min(1, p + (holding ? dt / 3.5 : -dt / 6)));
         flag.style.bottom = `${p * 78}%`;
-        if (p >= 1) { done('Далбаа мандлаа!'); return; }
-        stage.isConnected && requestAnimationFrame(tick);
+        flap.setVol(0.25 + p * 0.6);
+        if (p >= 1) { done('Далбаа мандлаа!'); setTimeout(() => flap.stop(), 2500); return; }
+        if (!stage.isConnected) { flap.stop(); return; }
+        requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
       const on = (v) => (e) => { e.preventDefault(); holding = v; };
@@ -155,7 +145,8 @@ const ACTIONS = {
         if (arrows <= 0) return;
         arrows--;
         const hit = Math.abs(x - 0.5) < 0.2 && Math.abs(y - 0.62) < 0.12;
-        if (hit) { hits++; sfx.playCorrect(); msg.textContent = '«Уухай!» — онолоо!'; } else { sfx.playWrong(); msg.textContent = 'Алдлаа.'; }
+        sfx.playBow();
+        if (hit) { hits++; setTimeout(sfx.playCorrect, 450); msg.textContent = '«Уухай!» — онолоо!'; } else { sfx.playWrong(); msg.textContent = 'Алдлаа.'; }
         if (arrows === 0) setTimeout(() => (hits > 0 ? done(`${hits} сум онов. Онох бүрд шүүгчид «уухай» гэж дуудна.`) : (msg.textContent = 'Нэг ч онсонгүй — дахин оролдъё.', arrows = 3)), 700);
       });
     },
@@ -182,7 +173,7 @@ const ACTIONS = {
       let throws = 3, horses = 0;
       stage.querySelector('.a-go').addEventListener('click', () => {
         if (throws <= 0) return;
-        throws--; sfx.playShagai?.(); hooks.fx?.('Шагай шидэх');
+        throws--; sfx.playShagaiRoll(); hooks.fx?.('Шагай шидэх');
         const res = cells.map(() => { let r = Math.random(); for (const [n, p] of SIDE) { if ((r -= p) < 0) return n; } return 'Ямаа'; });
         cells.forEach((c, i) => { c.textContent = res[i]; c.className = res[i] === 'Морь' ? 'horse' : ''; });
         horses += res.filter((r) => r === 'Морь').length;

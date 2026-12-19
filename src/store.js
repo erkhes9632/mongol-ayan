@@ -25,9 +25,9 @@ export function loadName() {
 }
 export const saveName = (v) => write(NAME_KEY, v);
 
-// Дуу: анхдагчаар УНТРААЛТТАЙ, хэрэглэгч асаавал санана
+// Дуу: анхдагчаар асаалттай, гэхдээ анхны даралт хүртэл чимээгүй (audio.js — unlock). Унтраавал санана.
 const SOUND_KEY = 'mongol-ayan-sound';
 export function loadSoundOn() {
-  try { return localStorage.getItem(SOUND_KEY) === '1'; } catch { return false; }
+  try { return localStorage.getItem(SOUND_KEY) !== '0'; } catch { return true; }
 }
 export const saveSoundOn = (on) => write(SOUND_KEY, on ? '1' : '0');

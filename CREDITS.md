@@ -31,6 +31,50 @@
 | wooden_bucket_01 (сүүний хувин) | [Poly Haven](https://polyhaven.com/a/wooden_bucket_01) | CC0 |
 | shrub_03, weed_plant_02, dandelion_01 (хээрийн ургамал) | [Poly Haven](https://polyhaven.com/a/shrub_03), [weed_plant_02](https://polyhaven.com/a/weed_plant_02), [dandelion_01](https://polyhaven.com/a/dandelion_01) | CC0 |
 
+## Дуу — CC0 бичлэг (Freesound)
+Бүх дуу бодит бичлэг (synth биш, доорх 2 placeholder-оос бусад). Лиценз бүрийг татахдаа хуудаснаас нь шалгадаг.
+Татах: `node tools/fetch-sounds.mjs` (HQ preview), бэлдэх: `node tools/build-sounds.mjs` (ffmpeg: тайрах, давталт, тэгшлэх, Opus + MP3) → `public/sfx/`. Жагсаалт: `tools/sounds.mjs`.
+
+| Файл | Юу | Эх сурвалж — зохиогч | Лиценз |
+|---|---|---|---|
+| `amb-day` | Тал хээрийн салхи, шувуу (Юньнань, өндөрлөг тал) | [644915](https://freesound.org/s/644915/) — ocean.in.a.drop | CC0 |
+| `amb-lark` | Болжмор жиргэх | [387426](https://freesound.org/s/387426/) — Kinoton | CC0 |
+| `amb-dry` | Задгай талбайн салхи, хуурай өвс | [620099](https://freesound.org/s/620099/) — szelestamas | CC0 |
+| `amb-night` | Шөнийн царцаа | [522299](https://freesound.org/s/522299/) — Defelozedd94 | CC0 |
+| `amb-winter` | Өвлийн салхи, жижиг гэр (юрт)-ийн эсгий намирах | [460506](https://freesound.org/s/460506/) — be_a_hero_not_a_patriot | CC0 |
+| `amb-storm` | Өвлийн хүчтэй салхи | [117513](https://freesound.org/s/117513/) — klangfabrik | CC0 |
+| `amb-rain` | Монгол гэр дээр бороо (алсын аянга) | [736847](https://freesound.org/s/736847/) — bruno.auzet | CC0 |
+| `amb-dust` | Шороон шуурга | [438877](https://freesound.org/s/438877/) — craigsmith | CC0 |
+| `fire` | Зуухны гал | [532191](https://freesound.org/s/532191/) — mcmikai | CC0 |
+| `flag` | Салхинд намирах туг (Атлас уул) | [154794](https://freesound.org/s/154794/) — felix.blume | CC0 |
+| `horse` | Адуу янцгаах | [437110](https://freesound.org/s/437110/) — craigsmith | CC0 |
+| `horse-snort` | Адуу пургих | [538697](https://freesound.org/s/538697/) — bruno.auzet | CC0 |
+| `hooves` | Давхих туурай | [564628](https://freesound.org/s/564628/) — D4XX | CC0 |
+| `sheep` | Хонь майлах | [362283](https://freesound.org/s/362283/) — zachrau | CC0 |
+| `goat` | Ямаа майлах | [581240](https://freesound.org/s/581240/) — Kinoton | CC0 |
+| `camel` | Тэмээ буйлах | [385912](https://freesound.org/s/385912/) — Pól | CC0 |
+| `yak` | Сарлагийн дуу (Киргиз, Алай уул) | [834331](https://freesound.org/s/834331/) — ali.g | CC0 |
+| `dog` | Алсад нохой хуцах | [54545](https://freesound.org/s/54545/) — Heigh-hoo | CC0 |
+| `reindeer` | Цаа буга | [758377](https://freesound.org/s/758377/) — thabigm | CC0 |
+| `wolf` | Ганц чоно улих (алс) | [500646](https://freesound.org/s/500646/) — betchkal | CC0 |
+| `geese` | Нүүдлийн галуу | [425488](https://freesound.org/s/425488/) — EpicWizard | CC0 |
+| `door` | Модон хаалганы хяхнаа | [219499](https://freesound.org/s/219499/) — JarredGibb | CC0 |
+| `shagai` | Модон ширээнд шоо тусах «тог» (шагай цуглуулах) | [147531](https://freesound.org/s/147531/) — Zaxtor99 | CC0 |
+| `shagai-roll` | Шоо модон ширээн дээр өнхрөх | [485950](https://freesound.org/s/485950/) — aunrea | CC0 |
+| `bow` | Нум тавих | [384917](https://freesound.org/s/384917/) — Ali_6868 | CC0 |
+| `arrow-hit` | Сум модонд тусах | [534956](https://freesound.org/s/534956/) — JoeDinesSound | CC0 |
+| `step-grass` | Өвсөн дээрх алхам | [521587](https://freesound.org/s/521587/) — Fission9 | CC0 |
+| `step-snow` | Цасан дээрх алхам | [543385](https://freesound.org/s/543385/) — alexo400 | CC0 |
+| `drum` | Нэг талт арьсан хэнгэрэг (frame drum) | [345636](https://freesound.org/s/345636/) — cabled_mess | CC0 |
+| `whoosh` | Салхины сэвэлзээ (камер нисэх) | [620099](https://freesound.org/s/620099/) — szelestamas | CC0 |
+| `khoomii` | Хөөмий (бичлэг) | [240916](https://freesound.org/s/240916/) — nemaavla | CC0 |
+| `ui-tap` | Хоёр модон хэсэг мөргөлдөх | [676457](https://freesound.org/s/676457/) — NearTheAtmoshphere | CC0 |
+| `ui-knock` | Модон хаалга тогших (буруу хариулт, зөөлөн) | [629987](https://freesound.org/s/629987/) — Flem0527 | CC0 |
+
+### Placeholder (бичлэг хэрэгтэй)
+- **`yatga`** — Ятгын чөлөөт лицензтэй бичлэг олдсонгүй (зөвхөн дээрх sound check). Synth-ээр түр орлуулсан.
+- **`morin-khuur`** — Чөлөөт лицензтэй цэвэр морин хуурын бичлэг олдсонгүй (Freesound CC0-д зөвхөн хөл хөдөлгөөнтэй ресторанд хийсэн sound check бий: #856210). Web Audio synth-ээр түр орлуулсан.
+
 ## Програм
 - [three.js](https://threejs.org) — MIT. Basis Universal transcoder (`public/basis/`) — Apache-2.0.
 - Фонт: Onest, Yeseva One, Noto Sans Mongolian — SIL Open Font License (`@fontsource`).

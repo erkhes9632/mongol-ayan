@@ -448,6 +448,7 @@ export function attachApp(view) {
     Object.assign(html.dataset, { season: env.season, phase: env.phase, weather: env.weather });
     html.style.setProperty('--sun-el', env.sun.elevation.toFixed(1));
     view.setEnv?.(env, instant);
+    sfx.ambience.set(env);
     if (!$('menu').classList.contains('hidden')) renderEnv();
   }
   let envTimer = 0;
@@ -516,6 +517,7 @@ export function attachApp(view) {
     }
     renderSettings();
     renderEnv();
+    renderMixer();
     openOverlay('menu');
     l.querySelector('li')?.focus({ preventScroll: true });
   }
@@ -580,10 +582,30 @@ export function attachApp(view) {
     $('btn-sound').dataset.tip = off ? 'Дуу асаах' : 'Дуу хаах';
     $('btn-sound').setAttribute('aria-pressed', String(!off));
   };
-  $('btn-sound').onclick = () => { sfx.setMuted(!sfx.isMuted()); saveSoundOn(!sfx.isMuted()); syncSound(); sfx.playTap(); };
+  $('btn-sound').onclick = () => { sfx.unlock(); sfx.setMuted(!sfx.isMuted()); saveSoundOn(!sfx.isMuted()); syncSound(); sfx.playTap(); };
   syncSound();
-  // Товч бүрт зөөлөн дуу (асаасан үед)
-  document.addEventListener('pointerdown', (e) => { if (e.target.closest('.btn, .icon-btn, .slot, #menu-list li')) sfx.playTap(); });
+  // Анхны даралт/товчлуураар дуу эхэлнэ (хөтчийн autoplay дүрэм). Товч бүрт зөөлөн модон «тог».
+  const firstGesture = () => { sfx.unlock(); sfx.ambience.set(env); };
+  addEventListener('pointerdown', firstGesture, { once: true, capture: true });
+  addEventListener('keydown', firstGesture, { once: true, capture: true });
+  document.addEventListener('pointerdown', (e) => { if (e.target.closest('.btn, .icon-btn, .slot, #menu-list li, .seg button')) sfx.playTap(); });
+  // Миксер (Тохиргоо → Дуу)
+  const MIX = [['master', 'Ерөнхий'], ['amb', 'Орчин'], ['sfx', 'Эффект'], ['ui', 'Товч']];
+  function renderMixer() {
+    const box = $('mixer');
+    if (!box || box.childElementCount) return;
+    const m = sfx.getMix();
+    for (const [k, label] of MIX) {
+      const id = 'mix-' + k;
+      const row = document.createElement('div');
+      row.className = 'mix-row';
+      row.innerHTML = `<label for="${id}">${label}</label><input type="range" id="${id}" min="0" max="1" step="0.05" value="${m[k]}"><output for="${id}">${Math.round(m[k] * 100)}</output>`;
+      const inp = row.querySelector('input'), out = row.querySelector('output');
+      inp.oninput = () => { sfx.setMix(k, +inp.value); out.textContent = Math.round(+inp.value * 100); };
+      inp.onchange = () => { if (k === 'ui') sfx.playTap(); else if (k === 'sfx') sfx.playShagai(); };
+      box.appendChild(row);
+    }
+  }
   $('cert-name').oninput = (e) => { saveName(e.target.value); redrawCert(); };
   $('cert-close').onclick = () => closeOverlay('cert');
   // Шинээр эхлэх: confirm() биш, хоёр дахь даралтаар баталгаажуулна

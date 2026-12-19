@@ -349,7 +349,7 @@ function stMusic(g) {
   d.scale.setScalar(0.55);
   d.rotation.y = 0.6;
   info(d, 'Хэнгэрэг', 'Арьсан нүүртэй цохиурт хөгжим. Бум! Бум!', () => {
-    sfx.playDrum();
+    sfx.playDrum(d.getWorldPosition(new THREE.Vector3()));
     d.userData.hit = 0.4;
   });
   updaters.push((dt) => {
@@ -368,7 +368,7 @@ function stMusic(g) {
   const p = person({ deel: '#5a2a2c', hat: 'loovuuz' });
   p.position.set(1.4, 0.24, -1.1);
   p.rotation.y = -Math.PI / 2 + 0.35;
-  info(p, 'Хөөмий ба уртын дуу', 'Хөөмий — нэг хүн зэрэг олон өнгөөр дуулах урлаг. Уртын дуу — уудам тал нутгийн аялгуу.');
+  info(p, 'Хөөмий ба уртын дуу', 'Хөөмий — нэг хүн зэрэг олон өнгөөр дуулах урлаг. Уртын дуу — уудам тал нутгийн аялгуу.', () => sfx.play('khoomii', { at: p.getWorldPosition(new THREE.Vector3()), ref: 6 }));
   g.add(p);
   const dancer = person({ deel: '#2f5a50', hat: 'yuuden' });
   dancer.position.set(-1.5, 0.24, -1.0);
@@ -382,7 +382,7 @@ function stHome(g) {
   const gg = ger(1, { rolled: true });
   gg.position.set(-2.4, 0.2, -2.2);
   gg.rotation.y = 0.15;
-  info(gg, 'Монгол гэр', 'Нүүдлийн амьдралд зохицсон, дугуй хэлбэртэй, 1–2 цагт буулгаж, бариж болдог орон сууц.');
+  info(gg, 'Монгол гэр', 'Нүүдлийн амьдралд зохицсон, дугуй хэлбэртэй, 1–2 цагт буулгаж, бариж болдог орон сууц.', () => sfx.playDoor(gg.getWorldPosition(new THREE.Vector3())));
   g.add(gg);
   const u = urts();
   u.position.set(4.5, 0.2, -3);
@@ -396,18 +396,18 @@ function stHome(g) {
   const ox = animal('cow');
   ox.position.set(5.6, 0.2, 3.3);
   ox.rotation.y = -0.2;
-  info(ox, 'Тэрэгний үхэр', 'Хүчтэй, тэсвэртэй — ачаа чирэхэд тохиромжтой.');
+  info(ox, 'Тэрэгний үхэр', 'Хүчтэй, тэсвэртэй — ачаа чирэхэд тохиромжтой.', () => sfx.playAnimal('cow', ox.getWorldPosition(new THREE.Vector3())));
   g.add(ox);
   const cam = animal('camel');
   cam.position.set(-5.5, 0.2, 4);
   cam.rotation.y = 0.8;
   cam.add(box(0.7, 0.12, 0.9, M('#6e3a2e', { roughness: 0.95 }), -0.05, 1.72, 0));
-  info(cam, 'Тэмээн жин', 'Тэмээгээр ачаа тээвэрлэх уламжлалт аян жин.');
+  info(cam, 'Тэмээн жин', 'Тэмээгээр ачаа тээвэрлэх уламжлалт аян жин.', () => sfx.playAnimal('camel', cam.getWorldPosition(new THREE.Vector3())));
   g.add(cam);
   const dog = animal('dog');
   dog.position.set(0.3, 0.2, 2.2);
   dog.rotation.y = 1.2;
-  info(dog, 'Монгол банхар', 'Гэр, малаа манадаг үнэнч хоточ нохой.');
+  info(dog, 'Монгол банхар', 'Гэр, малаа манадаг үнэнч хоточ нохой.', () => sfx.playAnimal('dog', dog.getWorldPosition(new THREE.Vector3())));
   g.add(dog);
 }
 
@@ -466,7 +466,7 @@ function stAnimals(g) {
     const a = animal(type);
     a.position.set(x, 0.2, z);
     a.rotation.y = ry;
-    info(a, name, text, () => { a.userData.jump = 0.5; sfx.playClick(); });
+    info(a, name, text, () => { a.userData.jump = 0.5; sfx.playAnimal(type, a.getWorldPosition(new THREE.Vector3())); });
     updaters.push((dt, t) => {
       if (a.userData.jump > 0) { a.userData.jump -= dt; a.position.y = 0.2 + Math.sin((0.5 - a.userData.jump) * Math.PI * 2) * 0.8; }
       else a.position.y = 0.2;
@@ -540,7 +540,7 @@ function stNaadam(g) {
     kid.scale.setScalar(0.55);
     kid.position.set(0.05, 0.92, 0);
     h.add(kid);
-    info(h, 'Хурдан морины уралдаан', 'Хүүхэд унаачид хэдэн арван км уралддаг. Түрүүлсэн морийг «айргийн тэргүүн» гэдэг.');
+    info(h, 'Хурдан морины уралдаан', 'Хүүхэд унаачид хэдэн арван км уралддаг. Түрүүлсэн морийг «айргийн тэргүүн» гэдэг.', () => sfx.play('hooves', { at: h.getWorldPosition(new THREE.Vector3()), ref: 6 }));
     riders.push(h);
     g.add(h);
   }
@@ -570,7 +570,7 @@ function stNaadam(g) {
     if (!alive.length) { targets.forEach((t) => (t.visible = true)); return; }
     const tg = alive[Math.floor(Math.random() * alive.length)];
     flying = { tg, t: 0 };
-    sfx.playWhoosh();
+    sfx.play('bow', { vol: 0.9 });
   });
   updaters.push((dt) => {
     if (!flying) return;
@@ -582,7 +582,7 @@ function stNaadam(g) {
     arrow.position.lerpVectors(s, wp, flying.t);
     arrow.position.y += Math.sin(flying.t * Math.PI) * 1.5;
     arrow.rotation.y = Math.PI / 2;
-    if (flying.t >= 1) { flying.tg.visible = false; arrow.position.y = -10; flying = null; sfx.playDrum(); }
+    if (flying.t >= 1) { flying.tg.visible = false; arrow.position.y = -10; flying = null; sfx.play('arrow-hit', { at: wall.getWorldPosition(new THREE.Vector3()) }); }
   });
   wall.add(box(3.2, 0.05, 1.2, M('#9c8a6c', { roughness: 1 }), 0, 0, 0));
   g.add(wall);
@@ -682,7 +682,7 @@ function stGames(g, ui) {
       const r = Math.random();
       return r < 0.12 ? 0 : r < 0.25 ? 1 : r < 0.62 ? 2 : 3; // морь ховор!
     });
-    sfx.playClick();
+    sfx.playShagaiRoll();
   });
   grp.userData.info.dynamic = true;
   updaters.push((dt) => {

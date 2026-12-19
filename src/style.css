@@ -636,3 +636,9 @@ button { font-family: inherit; }
 .a-name-in input { min-height: 48px; font: 400 var(--fs-18, 1.125rem) var(--font-body); padding: 0 var(--sp-3); border-radius: 12px; border: 1px solid var(--line, rgba(34,24,15,.2)); background: #fff; color: var(--text); width: min(280px, 80vw); }
 .a-script { min-height: 150px; display: grid; place-items: center; }
 .a-script .mongol-v { font-size: 44px; line-height: 1.1; color: var(--brand, #0f2a4a); }
+
+/* Миксер */
+.mixer { display: grid; gap: var(--sp-2); }
+.mix-row { display: grid; grid-template-columns: 6.5em 1fr 2.5em; align-items: center; gap: var(--sp-3); font-size: var(--fs-14); }
+.mix-row output { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.mix-row input[type=range] { width: 100%; accent-color: var(--accent); min-height: 32px; }

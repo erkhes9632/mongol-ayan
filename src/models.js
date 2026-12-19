@@ -187,7 +187,7 @@ const SPECIES = {
 
 /** Амьтан: бүх хэсэг нь ноос/үсний текстуртай */
 // Хонь, ямаа — ноос (буржгар), бусад нь богино үс (арьсны нарийн ширхэг)
-export const animal = (type) => withKit(type === 'sheep' || type === 'goat' ? 'fur' : 'leather', () => animalImpl(type));
+export const animal = (type) => { const a = withKit(type === 'sheep' || type === 'goat' ? 'fur' : 'leather', () => animalImpl(type)); a.userData.animalType = type; return a; };
 function animalImpl(type) {
   const S = SPECIES[type];
   const g = new THREE.Group();
