@@ -11,6 +11,9 @@ import { buildSeasonal } from './seasonal.js';
 import { createWeather } from './weather.js';
 import { resolveEnv } from './env.js';
 import { loadTextures } from './textures.js';
+import { loadModels } from './assets.js';
+import { buildProps } from './props.js';
+import { buildLife } from './life.js';
 import { setKitTextures } from './matkit.js';
 import { createPost, installCheapGrade } from './post.js';
 import { TIERS, ORDER, TIER_NAMES, loadQualityPref, saveQualityPref, resolveTier, loadAuto, saveAuto, maxAutoTier } from './quality.js';
@@ -63,14 +66,18 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   const grassMax = isTouch ? TIERS.medium.grass : TIERS.high.grass;
   // Бодит текстурууд (KTX2) ертөнц бүтээхтэй зэрэг ачаалагдана
   const texP = loadTextures(renderer, tierName);
+  const modelsP = loadModels(renderer);
   const world = await buildWorld(scene, ui, { tier, grassMax });
   // Тэнгэр (Preetham) + үүл + IBL. Үдээс хойшхи алтлаг гэрэл: нар баруун урд, 24° өндөрт.
   const sky = createSky(renderer, scene);
   // Улирал, шөнийн нэмэлтүүд, цаг агаар, уур амьсгалын удирдлага (2-р үе шат B)
-  const seasonal = buildSeasonal(scene, { land: world.land, stations: world.stations, stationPos: STATION_POS, tier, updaters });
+  const models = await modelsP;
+  const props = buildProps(scene, { land: world.land, stationPos: STATION_POS, tierName, models });
+  buildLife(scene, { land: world.land, stationPos: STATION_POS, updaters, tierName });
+  const seasonal = buildSeasonal(scene, { land: world.land, stations: world.stations, stationPos: STATION_POS, tier, updaters, models });
   const weather = createWeather(scene, tierName);
   let post = null;
-  const atmos = createAtmos({ renderer, scene, sky, world, seasonal, weather, getPost: () => post, getTier: () => tierName });
+  const atmos = createAtmos({ renderer, scene, sky, world, seasonal, weather, props, getPost: () => post, getTier: () => tierName });
   atmos.setEnv(resolveEnv(), true);
   onProgress(82, 'Эсгий, мод, өвсийг бэлдэж байна…');
   const tex = await texP;

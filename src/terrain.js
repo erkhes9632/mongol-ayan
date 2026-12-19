@@ -33,7 +33,12 @@ uniform sampler2D tGrassN, tDirtN, tSnowN;
 #endif
 #endif
 uniform vec3 uLush, uDry, uStraw, uRock, uDirt;
-uniform float uSnow, uFrost;
+uniform float uSnow, uFrost, uTime, uCloudSh;
+float cloudShadow(vec2 wp) {
+  if (uCloudSh < 0.001) return 1.0;
+  float n = texture2D(uDetail, (wp + vec2(uTime * 4.0, uTime * 1.6)) * 0.0021).r * 0.7 + texture2D(uDetail, (wp + vec2(uTime * 4.0, uTime * 1.6)) * 0.0047 + 0.3).r * 0.3;
+  return 1.0 - smoothstep(0.52, 0.7, n) * uCloudSh;
+}
 varying vec4 vSplat;
 varying vec3 vWPos;
 `;
@@ -123,6 +128,8 @@ export function createLand(stationPos, tier) {
     uRock: { value: new THREE.Color(PALETTE.rock) },
     uDirt: { value: new THREE.Color(PALETTE.dirt) },
     uSnow: { value: 0 },
+    uTime: { value: 0 },
+    uCloudSh: { value: 0 }, // үүлний сүүдэр газар гулсана (atmos.js: өдөр, цэлмэг үед)
     uFrost: { value: 0 }, // цан: цасан дээрх гялтганасан мөсөн талст (зөвхөн Өндөр)
   };
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.97, metalness: 0, normalMap: tex.normal, normalScale: new THREE.Vector2(0.5, 0.5) });
@@ -173,7 +180,7 @@ export function createLand(stationPos, tier) {
           col *= 0.82 + d1 * 0.26 + (d2 - 0.5) * 0.16;
           col = mix(col, vec3(0.72, 0.75, 0.81) * (0.9 + d1 * 0.14 + (d2 - 0.5) * 0.1), snowK);
         #endif
-        diffuseColor.rgb *= col;`)
+        diffuseColor.rgb *= col * cloudShadow(vWPos.xz);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         #ifdef USE_GTEX_N
           roughnessFactor = mix(roughnessFactor, gNR.b, 0.7);
@@ -281,7 +288,7 @@ function clumpGeometry() {
   for (let b = 0; b < BLADES; b++) {
     const a = R() * Math.PI * 2, rad = R() * 0.22;
     const bx = Math.cos(a) * rad, bz = Math.sin(a) * rad;
-    const h = 0.22 + R() * 0.38, w = 0.022 + R() * 0.018;
+    const h = 0.11 + R() * 0.24, w = 0.016 + R() * 0.014; // тал нутгийн өвс намхан (10–35 см)
     const yaw = R() * Math.PI, lean = (R() - 0.5) * 0.5 + 0.15;
     const dx = Math.cos(yaw), dz = Math.sin(yaw);       // ишний өргөн
     const lx = Math.cos(yaw + 1.57) * lean, lz = Math.sin(yaw + 1.57) * lean; // налалт
@@ -320,21 +327,23 @@ export function createGrass(land, stationPos, maxCount) {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = uTime;
     sh.uniforms.uWind = uWind;
-    Object.assign(sh.uniforms, { uH, uTint, uSnowG });
+    Object.assign(sh.uniforms, { uH, uTint, uSnowG, uDetail: pal.uDetail, uCloudSh: pal.uCloudSh });
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aT;\nuniform float uTime, uWind, uH;\nvarying float vT;')
+      .replace('#include <common>', '#include <common>\nattribute float aT;\nuniform float uTime, uWind, uH;\nvarying float vT, vGust;\nvarying vec2 vIP;')
       .replace('#include <begin_vertex>', /* glsl */`#include <begin_vertex>
         vT = aT;
         transformed.y *= uH;
+        vIP = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz;
         vec3 ip = vec3(instanceMatrix[3][0], 0.0, instanceMatrix[3][2]);
         float gust = sin(uTime * 0.9 + ip.x * 0.045 + ip.z * 0.03) * 0.5 + 0.5;
         float sway = sin(uTime * 2.3 + ip.x * 0.7 + ip.z * 0.4) * (0.35 + gust * 0.65) + sin(uTime * 4.7 + ip.z * 1.3) * 0.15;
         float k = aT * aT * uWind;
+        vGust = gust * aT;
         transformed.x += sway * 0.12 * k;
         transformed.z += sway * 0.07 * k;`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uTint;\nuniform float uSnowG;\nvarying float vT;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(0.42, 1.12, vT) * uTint;\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.75, 0.81), uSnowG * (1.0 - vT));');
+      .replace('#include <common>', '#include <common>\nuniform vec3 uTint;\nuniform float uSnowG, uTime, uCloudSh;\nuniform sampler2D uDetail;\nvarying float vT, vGust;\nvarying vec2 vIP;\nfloat cloudShadow(vec2 wp) {\n  if (uCloudSh < 0.001) return 1.0;\n  float n = texture2D(uDetail, (wp + vec2(uTime * 4.0, uTime * 1.6)) * 0.0021).r * 0.7 + texture2D(uDetail, (wp + vec2(uTime * 4.0, uTime * 1.6)) * 0.0047 + 0.3).r * 0.3;\n  return 1.0 - smoothstep(0.52, 0.7, n) * uCloudSh;\n}')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n// салхины давалгаа: бөхийсөн өвсний цайвар тал гялалзана (тал нутгаар гүйх долгио)\ndiffuseColor.rgb *= mix(0.42, 1.12, vT) * uTint * (0.9 + 0.28 * vGust) * cloudShadow(vIP);\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.75, 0.81), uSnowG * (1.0 - vT));');
   };
 
   const tmpC = new THREE.Color(), cL = pal.uLush.value, cD = pal.uDry.value, cS = pal.uStraw.value, cR = pal.uRock.value;
@@ -354,7 +363,7 @@ export function createGrass(land, stationPos, maxCount) {
     let x, z, target;
     if (R() < 0.7) {
       const g = groups[Math.floor(R() * groups.length)];
-      const a = R() * Math.PI * 2, r = 5 + Math.sqrt(R()) * 34;
+      const a = R() * Math.PI * 2, r = 4 + Math.pow(R(), 0.8) * 32;
       x = g.cx + Math.cos(a) * r; z = g.cz + Math.sin(a) * r * 0.9 + 6;
       target = g.list;
     } else {

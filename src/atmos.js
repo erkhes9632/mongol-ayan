@@ -51,10 +51,12 @@ function target(env, tierName) {
     wind: { clear: 1, rain: 1.4, snow: 1.2, storm: 2.4, dust: 2 }[w],
     weather: w === 'clear' && s === 'autumn' ? 'leaves' : w, season: s, // намрын цэлмэг өдөр салхинд хийсэх навч, өвс
     winter: s === 'winter' ? 1 : 0,
+    // Үүлний сүүдэр: өдөр, нар гарсан, цэлмэг/хагас үүлтэй үед (бүрхэг үед бүх газар сүүдэрт)
+    cloudSh: (1 - night) * sstep(el, 2, 12) * { clear: 0.42, rain: 0.1, snow: 0.1, storm: 0, dust: 0.15 }[w],
   };
 }
 
-export function createAtmos({ renderer, scene, sky, world, seasonal, weather, getPost, getTier }) {
+export function createAtmos({ renderer, scene, sky, world, seasonal, weather, props, getPost, getTier }) {
   patchMaterials(scene);
   let cur = null, from = null, to = null, t = 1, fogBase = scene.fog.density;
   let lastEnv = null;
@@ -89,6 +91,7 @@ export function createAtmos({ renderer, scene, sky, world, seasonal, weather, ge
     lu.uLush.value.copy(p.lush); lu.uDry.value.copy(p.dry); lu.uStraw.value.copy(p.straw); lu.uRock.value.copy(p.rock); lu.uDirt.value.copy(p.dirt);
     lu.uSnow.value = p.snow;
     lu.uFrost.value = p.frost;
+    lu.uCloudSh.value = p.cloudSh;
     const g = world.grass;
     g.uH.value = p.grassH; g.uTint.value.copy(p.grassTint); g.uSnowG.value = p.grassSnow; g.uWind.value = p.wind;
     const mu = world.land.mountains.userData.uniforms;
@@ -101,6 +104,7 @@ export function createAtmos({ renderer, scene, sky, world, seasonal, weather, ge
     // Улирлын тайз ба нууц: шилжилтийн дунд солигдоно
     for (const k of ['spring', 'summer', 'autumn', 'winter']) seasonal.groups[k].visible = p.season === k;
     seasonal.groups.night.visible = p.night > 0.5;
+    props?.setSeason(p.season);
     for (const o of seasonal.secrets) o.visible = o.userData.when === 'night' ? p.night > 0.5 : o.userData.when === p.season;
   }
 

@@ -60,7 +60,7 @@ export async function buildWorld(scene, ui, { tier, grassMax }) {
   const grass = createGrass(land, STATION_POS, grassMax);
   grass.setDensity(Math.min(1, tier.grass / grassMax));
   scene.add(grass.group);
-  updaters.push((dt, t) => { grass.uTime.value = t; });
+  updaters.push((dt, t) => { grass.uTime.value = t; land.uniforms.uTime.value = t; });
   await yieldTask();
 
   // Алсын гэрүүд: хаалга нь урагшаа (+z), хажууд нь бага зэрэг сүрэг.

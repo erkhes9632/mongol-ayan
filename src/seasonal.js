@@ -48,8 +48,12 @@ function haystack(s = 1) {
 }
 
 /** Хөхүүр: айраг исгэдэг арьсан сав, бүлүүртэй */
-function khokhuur() {
+function khokhuur(models) {
   const g = new THREE.Group();
+  const bucket = models?.wooden_bucket_01?.parts;
+  if (bucket) { // Сүүний модон хувин (Poly Haven, CC0)
+    for (const p of bucket) { const m = new THREE.Mesh(p.geometry, p.material); m.position.set(0.75, 0, 0.25); m.rotation.y = 0.6; m.castShadow = true; g.add(m); }
+  }
   const pts = [];
   for (let k = 0; k <= 10; k++) { const u = k / 10; pts.push(new THREE.Vector2(0.06 + 0.36 * Math.sin(Math.min(1, u * 1.15) * Math.PI) ** 0.8, u * 1.05)); }
   const bag = new THREE.Mesh(roughen(part(new THREE.LatheGeometry(pts, 16), '#4a3122'), 0.02, 7, 5), VC(0.7));
@@ -85,10 +89,14 @@ function pen(r = 3.2) {
 }
 
 /** Түүдэг гал: чулуун цагираг, түлээ, анивчих дөл */
-function campfire(updaters, nightRef) {
+function campfire(updaters, models) {
   const g = new THREE.Group();
+  const pit = models?.stone_fire_pit?.parts;
+  if (pit) { // Бодит фото-скан чулуун гал голомт (Poly Haven, CC0)
+    for (const p of pit) { const m = new THREE.Mesh(p.geometry, p.material); m.scale.setScalar(0.95); m.castShadow = m.receiveShadow = true; g.add(m); }
+  }
   const stone = M('#6a645c', { roughness: 0.95 });
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < (pit ? 0 : 9); i++) {
     const a = (i / 9) * Math.PI * 2;
     const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 1), stone);
     s.position.set(Math.cos(a) * 0.62, 0.08, Math.sin(a) * 0.62);
@@ -243,7 +251,7 @@ function flowers(land, stationPos, count) {
  * Бүгдийг бүтээнэ. Буцаана: { groups: {spring, summer, autumn, winter, night}, secrets, setNight(k), smoke }
  * secrets — өртөөний групп дотор нэмэгдсэн нууц объектууд (userData.info, itemKey, star, when).
  */
-export function buildSeasonal(scene, { land, stations, stationPos, tier, updaters }) {
+export function buildSeasonal(scene, { land, stations, stationPos, tier, updaters, models }) {
   const groups = {};
   for (const k of ['spring', 'summer', 'autumn', 'winter', 'night']) {
     groups[k] = new THREE.Group();
@@ -366,7 +374,7 @@ export function buildSeasonal(scene, { land, stations, stationPos, tier, updater
     addSecret(4, 'spring', mergeRigid(lamb), [3, 0.2, 3], 'Хавар — төл бойжуулах улирал',
       'Хавар малчид хурга, ишиг, тугал, унага, ботгоо хүлээн авч бойжуулдаг. Энэ бол малчны жилийн хамгийн ажилтай, баяртай үе.');
   }
-  addSecret(5, 'summer', khokhuur(), [-3, 0.2, -4.5], 'Зун — айраг исгэх цаг',
+  addSecret(5, 'summer', khokhuur(models), [-3, 0.2, -4.5], 'Зун — айраг исгэх цаг',
     'Зун гүү сааж, хөхүүрт айраг исгэдэг. Айргийг бүлүүрээр олон дахин бүлж исгэнэ.');
   {
     const hs = new THREE.Group();
@@ -377,7 +385,7 @@ export function buildSeasonal(scene, { land, stations, stationPos, tier, updater
   }
   addSecret(4, 'winter', pen(1.4), [-3.6, 0.2, 0.5], 'Өвөл — есөн ес',
     'Өвлийн туйл буюу 12-р сарын 22-ноос эхлэн 81 хоногийг «есөн ес» гэж есөн есөөр тоолдог уламжлалтай. Малчид салхинаас хамгаалсан өвөлжөөндөө өвөлждөг.');
-  addSecret(1, 'night', campfire(updaters), [2, 0.2, 3.5], 'Шөнийн тэнгэр',
+  addSecret(1, 'night', campfire(updaters, models), [2, 0.2, 3.5], 'Шөнийн тэнгэр',
     'Монголчууд Сүүн замыг «Тэнгэрийн заадас», Их баавгайн ордын долоон тод одыг «Долоон бурхан» гэдэг.');
 
   return {
