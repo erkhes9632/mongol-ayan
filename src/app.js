@@ -121,7 +121,7 @@ export function attachApp(view) {
 
   // ---------- Тоолуур ----------
   function renderCounters(shagaiShown = done.size) {
-    $('shagai-count').innerHTML = `${SHAGAI}<span class="cnt"><b>${shagaiShown}</b>/${stations.length}</span>`;
+    $('shagai-count').innerHTML = `${SHAGAI}<span class="cnt"><b>${shagaiShown}</b><span class="of">/${stations.length}</span></span>`;
     $('shagai-count').setAttribute('aria-label', fmt('Шагай: {a} / {b}', { a: shagaiShown, b: stations.length }));
     if (hasItems) $('found-total').innerHTML = `${UI.star}<span class="cnt"><b>${found.size}</b>/${view.totalItems}</span>`;
   }

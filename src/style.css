@@ -790,3 +790,4 @@ body.in-ger .s2-center { opacity: 0; pointer-events: none; }
   #hud .logo { font-size: 17px; }
   #hud .counter { padding: 0 6px 0 10px; }
 }
+@media (max-width: 400px) { #hud .counter .of { display: none; } #hud .counter { padding: 0 4px 0 10px; } }
