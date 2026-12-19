@@ -55,6 +55,33 @@ const GradeShader = {
     }`,
 };
 
+/**
+ * Бага/Дунд түвшний grading: post pass-гүйгээр, материал бүрийн tone mapping-ийн дотор
+ * (THREE.CustomToneMapping). GradeShader-тэй ижил ACES → ханалт → split-toning → S-муруй.
+ * Нэмэлт render target, бүтэн дэлгэцийн pass байхгүй тул утсанд бараг үнэгүй.
+ * Vignette, grain нь дэлгэцийн хэмжээ шаарддаг тул зөвхөн Өндөр түвшинд.
+ */
+let cheapGradeInstalled = false;
+export function installCheapGrade() {
+  if (cheapGradeInstalled) return;
+  cheapGradeInstalled = true;
+  const U = GradeShader.uniforms;
+  const v3 = (v) => `vec3(${v.x.toFixed(4)}, ${v.y.toFixed(4)}, ${v.z.toFixed(4)})`;
+  const f = (x) => x.toFixed(4);
+  THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
+    'vec3 CustomToneMapping( vec3 color ) { return color; }', /* glsl */`
+vec3 CustomToneMapping( vec3 color ) {
+  vec3 c = ACESFilmicToneMapping( color );
+  float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+  c = mix( vec3( l ), c, ${f(U.uSat.value)} );
+  c += ${v3(U.uShadowTint.value)} * ( 1.0 - smoothstep( 0.0, 0.45, l ) ) + ${v3(U.uHighTint.value)} * smoothstep( 0.35, 1.0, l );
+  c = max( c, 0.0 );
+  vec3 s = clamp( mix( c * 12.92, pow( c, vec3( 0.41666 ) ) * 1.055 - 0.055, step( vec3( 0.0031308 ), c ) ), 0.0, 1.0 );
+  s = mix( s, s * s * ( 3.0 - 2.0 * s ), ${f(U.uContrast.value)} );
+  return mix( s / 12.92, pow( ( s + 0.055 ) / 1.055, vec3( 2.4 ) ), step( vec3( 0.04045 ), s ) );
+}`);
+}
+
 export function createPost(renderer, scene, camera, tier) {
   if (!tier.post) return null;
   const size = renderer.getSize(new THREE.Vector2());

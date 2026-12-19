@@ -1,16 +1,25 @@
 // Графикийн чанарын түвшин: Бага / Дунд / Өндөр.
-// «Авто» үед төхөөрөмжөөр сонгож, ажиллаж байхад FPS унавал нэг шат бууруулна.
+// «Авто» үед эхлээд төхөөрөмжөөр тааварлаж, дараа нь бодит FPS-ээр тохируулна (scene3d.js — calibrate).
+// Тохируулсан үр дүнг төхөөрөмж (GPU + дэлгэц) бүрээр хадгалж, дараагийн удаа шууд зөв түвшнээс эхэлнэ.
 // three.js-гүй тул UI (app.js) ч ашиглаж болно.
 
 const KEY = 'mongol-ayan-quality';
+const AUTO_KEY = 'mongol-ayan-auto';
 export const TIER_NAMES = { low: 'Бага', medium: 'Дунд', high: 'Өндөр' };
 export const ORDER = ['low', 'medium', 'high'];
 
-// Түвшин бүрийн тохиргоо. grass — өвсний бөөгнөрлийн тоо.
+// Түвшин бүрийн тохиргоо (2026-12-19 профайлаар тааруулсан, ROADMAP «Тэмдэглэл»-ийг үз).
+//   pixelRatio  — дээд pixel ratio (утсанд хамгийн их нөлөөтэй: 2× = 1×-ээс ~2.6 дахин удаан)
+//   shadowSoft  — PCFSoft (зөвхөн Өндөр); бусад нь энгийн PCF
+//   post        — EffectComposer (HDR RT + bloom + AO + grading). Бага/Дунд-д байхгүй:
+//                 grading-ийг CustomToneMapping-аар материал дотор нь хийнэ (нэмэлт pass, RT байхгүй)
+//   grass       — өвсний бөөгнөрлийн тоо (бөөгнөрөл = 27 гурвалжин)
+//   terrainSeg, detail — ачаалах үеийн geometry-ийн нягт (ажиллаж байхад солигдохгүй)
+//   cloudOct    — тэнгэрийн үүлний fbm октав
 export const TIERS = {
-  low: { pixelRatio: 1, shadows: false, shadowMap: 0, post: false, ao: false, bloom: false, samples: 0, grass: 7000, terrainSeg: 1 },
-  medium: { pixelRatio: 1.5, shadows: true, shadowMap: 1024, post: true, ao: false, bloom: true, samples: 4, grass: 16000, terrainSeg: 1.5 },
-  high: { pixelRatio: 2, shadows: true, shadowMap: 2048, post: true, ao: true, bloom: true, samples: 4, grass: 30000, terrainSeg: 2 },
+  low: { pixelRatio: 1, shadows: false, shadowMap: 0, shadowSoft: false, post: false, ao: false, bloom: false, samples: 0, grass: 2400, terrainSeg: 0.7, detail: 0.7, cloudOct: 3 },
+  medium: { pixelRatio: 1.5, shadows: true, shadowMap: 1024, shadowSoft: false, post: false, ao: false, bloom: false, samples: 0, grass: 9000, terrainSeg: 1.2, detail: 1, cloudOct: 4 },
+  high: { pixelRatio: 2, shadows: true, shadowMap: 2048, shadowSoft: true, post: true, ao: true, bloom: true, samples: 4, grass: 30000, terrainSeg: 2, detail: 1, cloudOct: 5 },
 };
 
 export function loadQualityPref() {
@@ -23,30 +32,51 @@ export function saveQualityPref(v) {
   try { localStorage.setItem(KEY, v); } catch { /* хадгалах боломжгүй */ }
 }
 
-/** Төхөөрөмжийн чадлыг тааварлана (GPU нэр, санах ой, цөм, дэлгэц). */
-export function detectTier() {
-  const coarse = matchMedia('(pointer: coarse)').matches;
-  const mem = navigator.deviceMemory || 8;
-  const cores = navigator.hardwareConcurrency || 4;
-  let gpu = '';
+let gpuName = null;
+export function gpu() {
+  if (gpuName !== null) return gpuName;
+  gpuName = '';
   try {
     const gl = document.createElement('canvas').getContext('webgl2');
     const ext = gl?.getExtension('WEBGL_debug_renderer_info');
-    gpu = (ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl?.getParameter(gl.RENDERER)) || '';
+    gpuName = ((ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl?.getParameter(gl.RENDERER)) || '').toLowerCase();
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
   } catch { /* мэдэгдэхгүй */ }
-  gpu = gpu.toLowerCase();
-  const software = /swiftshader|llvmpipe|software|basic render/.test(gpu);
-  if (software) return 'low';
-  if (coarse) {
-    // Утас, таблет: шинэ Apple, Adreno 7xx, Mali-G7xx+ бол дунд, бусад нь бага
-    const strong = /apple/.test(gpu) || /adreno \(tm\) (7|8)\d\d/.test(gpu) || /mali-g(7[1-9]|[89]\d|\d{3})/.test(gpu) || /immortalis/.test(gpu);
-    return strong && mem >= 4 && cores >= 6 ? 'medium' : 'low';
-  }
-  if (/intel|uhd|iris|mali|adreno/.test(gpu) || mem <= 4 || cores <= 4) return 'medium';
+  return gpuName;
+}
+export const isTouchDevice = () => matchMedia('(pointer: coarse)').matches;
+
+/** Дээд түвшин: утас, таблетад Өндөр (GTAO + 2× pixel ratio) хэзээ ч автоматаар сонгогдохгүй. */
+export const maxAutoTier = () => (isTouchDevice() ? 'medium' : 'high');
+
+/** Эхний таамаг (FPS хэмжихээс өмнө). Утсан дээр үргэлж Бага-аас эхэлж, хэмжээд дээшлүүлнэ. */
+export function detectTier() {
+  const g = gpu();
+  if (/swiftshader|llvmpipe|software|basic render/.test(g)) return 'low';
+  if (isTouchDevice()) return 'low';
+  const mem = navigator.deviceMemory || 8;
+  const cores = navigator.hardwareConcurrency || 4;
+  if (/intel|uhd|iris|mali|adreno|powervr/.test(g) || mem <= 4 || cores <= 4) return 'medium';
   return 'high';
 }
 
+// Тохируулсан үр дүн: { id, tier, scale, noUp } (noUp — дээш туршаад унасан, дахин оролдохгүй). id — GPU + дэлгэц (өөр төхөөрөмж бол хүчингүй).
+const deviceId = () => `${gpu()}|${screen.width}x${screen.height}@${devicePixelRatio}`;
+export function loadAuto() {
+  try {
+    const v = JSON.parse(localStorage.getItem(AUTO_KEY) || 'null');
+    if (v && v.id === deviceId() && ORDER.includes(v.tier)) return v;
+  } catch { /* эвдэрсэн */ }
+  return null;
+}
+export function saveAuto(tier, scale, noUp) {
+  try { localStorage.setItem(AUTO_KEY, JSON.stringify({ id: deviceId(), tier, scale, noUp: !!noUp })); } catch { /* хадгалах боломжгүй */ }
+}
+export function clearAuto() {
+  try { localStorage.removeItem(AUTO_KEY); } catch { /* */ }
+}
+
 export function resolveTier(pref) {
-  return pref === 'auto' ? detectTier() : pref;
+  if (pref !== 'auto') return pref;
+  return loadAuto()?.tier || detectTier();
 }

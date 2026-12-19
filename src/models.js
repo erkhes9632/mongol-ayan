@@ -7,6 +7,20 @@ import { knotPath } from './ornaments.js';
 // Масштаб: 1 нэгж ≈ 1 метр. Загварууд бүгд smooth shading, PBR (roughness/metalness).
 // Ихэнх амьтан/хүн нэг vertex-color geometry болж нийлдэг (draw call цөөн).
 
+// ---------- Нарийвчлал (LOD) ----------
+// Geometry-ийн сегментийн тоог үржүүлнэ. Алсын чимэглэл (гэр, мал) ба «Бага» түвшинд бага утгатай
+// бүтээнэ: гурвалжны тоо ~2 дахин цөөрч, хол зайнаас ялгаа харагдахгүй. withDetail(k, fn) — fn-ийн дотор л.
+let DETAIL = 1;
+export function withDetail(k, fn) { const keep = DETAIL; DETAIL = k; try { return fn(); } finally { DETAIL = keep; } }
+const sd = (n, min) => Math.max(min, Math.round(n * DETAIL));
+const G = {
+  sphere: (r, w = 32, h = 16, ...a) => new THREE.SphereGeometry(r, sd(w, 6), sd(h, 4), ...a),
+  cyl: (rt, rb, h, rs = 32, hs = 1, ...a) => new THREE.CylinderGeometry(rt, rb, h, sd(rs, 6), hs, ...a),
+  cone: (r, h, rs = 32, hs = 1, ...a) => new THREE.ConeGeometry(r, h, sd(rs, 6), hs, ...a),
+  torus: (r, t, rs = 12, ts = 48, ...a) => new THREE.TorusGeometry(r, t, sd(rs, 3), sd(ts, 8), ...a),
+  lathe: (pts, s = 12, ...a) => new THREE.LatheGeometry(pts, sd(s, 8), ...a),
+};
+
 // ---------- Туслах функцууд ----------
 const matCache = new Map();
 export function M(color, opts = {}) {
@@ -32,9 +46,9 @@ export function mesh(geo, mat, x = 0, y = 0, z = 0) {
   return m;
 }
 export const box = (w, h, d, c, x, y, z) => mesh(new THREE.BoxGeometry(w, h, d), c, x, y, z);
-export const cyl = (rt, rb, h, c, x, y, z, seg = 16) => mesh(new THREE.CylinderGeometry(rt, rb, h, Math.max(seg, 12)), c, x, y, z);
-export const sph = (r, c, x, y, z, seg = 14) => mesh(new THREE.SphereGeometry(r, Math.max(seg, 12), Math.max(8, seg * 0.7 | 0)), c, x, y, z);
-export const cone = (r, h, c, x, y, z, seg = 16) => mesh(new THREE.ConeGeometry(r, h, Math.max(seg, 10)), c, x, y, z);
+export const cyl = (rt, rb, h, c, x, y, z, seg = 16) => mesh(G.cyl(rt, rb, h, Math.max(seg, 12)), c, x, y, z);
+export const sph = (r, c, x, y, z, seg = 14) => mesh(G.sphere(r, Math.max(seg, 12), Math.max(8, seg * 0.7 | 0)), c, x, y, z);
+export const cone = (r, h, c, x, y, z, seg = 16) => mesh(G.cone(r, h, Math.max(seg, 10)), c, x, y, z);
 
 // Объектод дарахад гарах мэдээлэл
 export function info(obj, title, text, onClick) {
@@ -50,6 +64,7 @@ const WHITE = new THREE.Color(1, 1, 1);
  * pts: [[x,y,z]…], rad: [r | [rN, rB]…] (rN — «hint» чиглэлийн дагуу), col: нэг өнгө эсвэл цэг бүрийн өнгө.
  */
 export function loft(pts, rad, { seg = 12, col = null, hint = [0, 1, 0], caps = true } = {}) {
+  seg = sd(seg, 4);
   const P = pts.map((p) => new V3(...p));
   const n = P.length;
   const R = (Array.isArray(rad) ? rad : P.map(() => rad)).map((r) => (Array.isArray(r) ? r : [r, r]));
@@ -216,7 +231,7 @@ export function animal(type) {
     [0.05, 0.08, 0.1, 0.09, 0.03], { seg: 9, col: S.dark, hint: [0, 0, 1] }));
   else if (S.tail === 'bushy') body.push(loft([[rx + 0.04, hy + 0.15, 0], [rx - 0.06, hy - 0.05, 0], [rx - 0.08, hy * 0.45, 0], [rx - 0.06, hy * 0.25, 0]], [0.04, 0.05, 0.11, 0.04], { seg: 9, col: S.dark, hint: [0, 0, 1] }));
   else if (S.tail === 'thin') body.push(loft([[rx + 0.04, hy + 0.15, 0], [rx - 0.05, hy - 0.05, 0], [rx - 0.06, hy - 0.4, 0]], [0.04, 0.03, 0.05], { seg: 7, col: S.dark, hint: [0, 0, 1] }));
-  else if (S.tail === 'fat') body.push(roughen(part(new THREE.SphereGeometry(0.14, 12, 9), S.coat, { pos: [rx - 0.02, hy - 0.04, 0], scale: [0.8, 1.1, 1.05] }), 0.02, 12, 6));
+  else if (S.tail === 'fat') body.push(roughen(part(G.sphere(0.14, 12, 9), S.coat, { pos: [rx - 0.02, hy - 0.04, 0], scale: [0.8, 1.1, 1.05] }), 0.02, 12, 6));
   else if (S.tail === 'short') body.push(loft([[rx + 0.03, hy + 0.15, 0], [rx - 0.04, hy + 0.12, 0], [rx - 0.06, hy + 0.04, 0]], [0.03, 0.035, 0.015], { seg: 7, col: S.coat, hint: [0, 0, 1] }));
   else if (S.tail === 'curl') body.push(loft([[rx + 0.03, hy + 0.1, 0], [rx - 0.06, hy + 0.2, 0], [rx - 0.05, hy + 0.33, 0], [rx + 0.06, hy + 0.36, 0], [rx + 0.12, hy + 0.3, 0]],
     [0.05, 0.065, 0.07, 0.06, 0.03], { seg: 9, col: S.coat, hint: [0, 0, 1] }));
@@ -288,30 +303,30 @@ export function person({ deel = '#3b4a63', belt = '#b8873a', hat = 'loovuuz', sk
   const P = [];
   // Энгэр ба зах (өнгө нь дээлээс бараан)
   P.push(loft([[0.07, 1.44, 0.0], [0.115, 1.34, 0.06], [0.11, 1.22, 0.15], [0.05, 1.18, 0.2]], 0.012, { seg: 6, col: trimC }));
-  P.push(part(new THREE.CylinderGeometry(0.06, 0.065, 0.06, 14, 1, true), trimC, { pos: [0, 1.48, 0] }));
+  P.push(part(G.cyl(0.06, 0.065, 0.06, 14, 1, true), trimC, { pos: [0, 1.48, 0] }));
   // Бүс
-  P.push(part(new THREE.CylinderGeometry(0.128, 0.13, 0.1, 18), belt, { pos: [0, 1.0, 0], scale: [1, 1, 1.32] }));
+  P.push(part(G.cyl(0.128, 0.13, 0.1, 18), belt, { pos: [0, 1.0, 0], scale: [1, 1, 1.32] }));
   // Гар, толгой, үс
-  for (const s of [1, -1]) P.push(part(new THREE.SphereGeometry(0.045, 10, 8), skin, { pos: [0.17, 0.76, s * 0.24] }));
-  P.push(part(new THREE.CylinderGeometry(0.045, 0.05, 0.08, 10), skin, { pos: [0, 1.52, 0] }));
-  P.push(part(new THREE.SphereGeometry(0.105, 16, 12), skin, { pos: [0.01, 1.63, 0], scale: [1, 1.12, 0.92] }));
+  for (const s of [1, -1]) P.push(part(G.sphere(0.045, 10, 8), skin, { pos: [0.17, 0.76, s * 0.24] }));
+  P.push(part(G.cyl(0.045, 0.05, 0.08, 10), skin, { pos: [0, 1.52, 0] }));
+  P.push(part(G.sphere(0.105, 16, 12), skin, { pos: [0.01, 1.63, 0], scale: [1, 1.12, 0.92] }));
   // Ээтэн хоншоортой гутал
   for (const s of [1, -1]) {
     P.push(loft([[-0.05, 0.03, s * 0.09], [0.06, 0.03, s * 0.09], [0.13, 0.04, s * 0.09], [0.17, 0.09, s * 0.09]], [[0.05, 0.05], [0.055, 0.05], [0.04, 0.035], [0.012, 0.012]], { seg: 9, col: '#2e231b' }));
-    P.push(part(new THREE.CylinderGeometry(0.055, 0.05, 0.2, 10), '#2e231b', { pos: [0, 0.13, s * 0.09] }));
+    P.push(part(G.cyl(0.055, 0.05, 0.2, 10), '#2e231b', { pos: [0, 0.13, s * 0.09] }));
   }
   // Малгай
   if (hat === 'loovuuz') {
-    P.push(roughen(part(new THREE.TorusGeometry(0.105, 0.045, 8, 18), '#5b4433', { pos: [0.01, 1.7, 0], rot: [Math.PI / 2, 0, 0] }), 0.008, 30, 2));
-    P.push(part(new THREE.ConeGeometry(0.11, 0.2, 16), '#2f3a4f', { pos: [0.01, 1.82, 0] }));
+    P.push(roughen(part(G.torus(0.105, 0.045, 8, 18), '#5b4433', { pos: [0.01, 1.7, 0], rot: [Math.PI / 2, 0, 0] }), 0.008, 30, 2));
+    P.push(part(G.cone(0.11, 0.2, 16), '#2f3a4f', { pos: [0.01, 1.82, 0] }));
   } else if (hat === 'janjin') {
-    P.push(part(new THREE.CylinderGeometry(0.095, 0.11, 0.11, 16), '#24211f', { pos: [0.01, 1.76, 0] }));
-    P.push(part(new THREE.CylinderGeometry(0.16, 0.15, 0.025, 20), '#24211f', { pos: [0.01, 1.71, 0], rot: [0, 0, -0.12] }));
+    P.push(part(G.cyl(0.095, 0.11, 0.11, 16), '#24211f', { pos: [0.01, 1.76, 0] }));
+    P.push(part(G.cyl(0.16, 0.15, 0.025, 20), '#24211f', { pos: [0.01, 1.71, 0], rot: [0, 0, -0.12] }));
   } else {
-    P.push(part(new THREE.ConeGeometry(0.115, 0.26, 16), '#3c4a5e', { pos: [0.01, 1.83, 0] }));
-    P.push(part(new THREE.CylinderGeometry(0.118, 0.118, 0.04, 16), '#6b5640', { pos: [0.01, 1.71, 0] }));
+    P.push(part(G.cone(0.115, 0.26, 16), '#3c4a5e', { pos: [0.01, 1.83, 0] }));
+    P.push(part(G.cyl(0.118, 0.118, 0.04, 16), '#6b5640', { pos: [0.01, 1.71, 0] }));
   }
-  P.push(part(new THREE.SphereGeometry(0.022, 8, 6), '#7a2e26', { pos: [0.01, hat === 'janjin' ? 1.83 : 1.96, 0] }));
+  P.push(part(G.sphere(0.022, 8, 6), '#7a2e26', { pos: [0.01, hat === 'janjin' ? 1.83 : 1.96, 0] }));
   const rest = merged(P, metal || VC(0.75));
   g.add(rest);
   return g;
@@ -378,19 +393,20 @@ export function ger(scale = 1, { rolled = false } = {}) {
   // Ханын бүрээс: бага зэрэг товойсон
   const wallPts = [];
   for (let k = 0; k <= 6; k++) { const u = k / 6; wallPts.push(new THREE.Vector2(R * (1 + 0.012 * Math.sin(u * Math.PI)), y0 + (WALL - y0) * u)); }
-  P.push(part(new THREE.LatheGeometry(wallPts, 56), felt));
+  P.push(part(G.lathe(wallPts, 56), felt));
   // Хаяавч (доод бараан эсгий) эсвэл шуударсан хаяа
   if (rolled) {
-    P.push(roughen(part(new THREE.TorusGeometry(R * 1.01, 0.07, 8, 56), '#d3cab6', { pos: [0, y0 + 0.02, 0], rot: [Math.PI / 2, 0, 0] }), 0.01, 6, 3));
-    P.push(part(new THREE.CylinderGeometry(R * 0.93, R * 0.93, y0 + 0.02, 40, 1, true), '#211b16', { pos: [0, y0 / 2, 0] }));
+    P.push(roughen(part(G.torus(R * 1.01, 0.07, 8, 56), '#d3cab6', { pos: [0, y0 + 0.02, 0], rot: [Math.PI / 2, 0, 0] }), 0.01, 6, 3));
+    P.push(part(G.cyl(R * 0.93, R * 0.93, y0 + 0.02, 40, 1, true), '#211b16', { pos: [0, y0 / 2, 0] }));
   } else {
-    P.push(part(new THREE.CylinderGeometry(R * 1.012, R * 1.02, 0.24, 56, 1, true), '#c6bba5', { pos: [0, 0.12, 0] }));
+    P.push(part(G.cyl(R * 1.012, R * 1.02, 0.24, 56, 1, true), '#c6bba5', { pos: [0, 0.12, 0] }));
   }
   // Гурван бүслүүр олс
-  for (const f of [0.2, 0.52, 0.84]) P.push(part(new THREE.TorusGeometry(R * 1.016, 0.016, 5, 64), rope, { pos: [0, y0 + (WALL - y0) * f, 0], rot: [Math.PI / 2, 0, 0] }));
+  for (const f of [0.2, 0.52, 0.84]) P.push(part(G.torus(R * 1.016, 0.016, 5, 64), rope, { pos: [0, y0 + (WALL - y0) * f, 0], rot: [Math.PI / 2, 0, 0] }));
   // Дээвэр: бөмбөгөр, унины 64 хавирга эсгий дундуур үл ялиг товойно
   {
-    const SEG = 192, RING = 10, UNI = 64;
+    // Бага нарийвчлалд унины товгор алга (96 цэгээр 64 хавиргыг зурж чадахгүй)
+    const SEG = DETAIL < 0.9 ? 96 : 192, RING = sd(10, 6), UNI = 64, RIB = DETAIL < 0.9 ? 0 : 0.018;
     const pos = [], idx = [];
     for (let j = 0; j <= RING; j++) {
       const t = j / RING;
@@ -398,7 +414,7 @@ export function ger(scale = 1, { rolled = false } = {}) {
       const y = WALL - 0.06 + (TOP - WALL + 0.06) * (0.62 * t + 0.38 * Math.sin((t * Math.PI) / 2));
       for (let i = 0; i < SEG; i++) {
         const a = (i / SEG) * Math.PI * 2;
-        const rib = Math.pow(Math.max(0, Math.cos(a * UNI)), 10) * 0.018 * Math.sin(t * Math.PI);
+        const rib = Math.pow(Math.max(0, Math.cos(a * UNI)), 10) * RIB * Math.sin(t * Math.PI);
         pos.push(Math.cos(a) * (r + rib), y + rib * 0.6, Math.sin(a) * (r + rib));
       }
     }
@@ -412,10 +428,10 @@ export function ger(scale = 1, { rolled = false } = {}) {
     rg.computeVertexNormals();
     P.push(part(rg, felt));
     // Дээврийн ирмэгийн доорх сүүдэр (хаяа)
-    P.push(part(new THREE.CylinderGeometry(R + 0.1, R + 0.02, 0.06, 56, 1, true), '#bdb39f', { pos: [0, WALL - 0.09, 0] }));
+    P.push(part(G.cyl(R + 0.1, R + 0.02, 0.06, 56, 1, true), '#bdb39f', { pos: [0, WALL - 0.09, 0] }));
   }
   // Тооно: модон цагираг + огтлолцсон нум (тооны хэл)
-  P.push(part(new THREE.TorusGeometry(TR, 0.055, 8, 36), wood, { pos: [0, TOP, 0], rot: [Math.PI / 2, 0, 0] }));
+  P.push(part(G.torus(TR, 0.055, 8, 36), wood, { pos: [0, TOP, 0], rot: [Math.PI / 2, 0, 0] }));
   for (let k = 0; k < 4; k++) {
     const a = (k / 4) * Math.PI;
     const arc = [];
@@ -423,22 +439,22 @@ export function ger(scale = 1, { rolled = false } = {}) {
     P.push(loft(arc, 0.025, { seg: 6, col: wood, caps: false }));
   }
   // Өрх: тооны бүрээсийг хойд тал руу (−z) хуйлж тавьсан
-  P.push(roughen(part(new THREE.CylinderGeometry(0.09, 0.09, 1.1, 12), '#d6cdb9', { pos: [0, TOP - 0.06, -TR - 0.22], rot: [0, 0, Math.PI / 2] }), 0.01, 8, 2));
+  P.push(roughen(part(G.cyl(0.09, 0.09, 1.1, 12), '#d6cdb9', { pos: [0, TOP - 0.06, -TR - 0.22], rot: [0, 0, Math.PI / 2] }), 0.01, 8, 2));
   // Хаалга: хүрээ + будсан хос хаалт, дээр нь хуйлсан эсгий хөшиг
   P.push(part(new THREE.BoxGeometry(1.02, 1.36, 0.14), '#6e3c22', { pos: [0, 0.68, R - 0.02] }));
-  P.push(roughen(part(new THREE.CylinderGeometry(0.085, 0.085, 1.1, 12), '#cfc5b0', { pos: [0, 1.42, R + 0.06], rot: [0, 0, Math.PI / 2] }), 0.01, 8, 4));
+  P.push(roughen(part(G.cyl(0.085, 0.085, 1.1, 12), '#cfc5b0', { pos: [0, 1.42, R + 0.06], rot: [0, 0, Math.PI / 2] }), 0.01, 8, 4));
   g.add(merged(P, VC(0.95)));
   const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 1.2), door());
   leaf.position.set(0, 0.66, R + 0.055);
   leaf.castShadow = leaf.receiveShadow = true;
   g.add(leaf);
   // Ханын дээд хээтэй тууз
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.014, R * 1.014, 0.2, 56, 1, true), gerBand());
+  const band = new THREE.Mesh(G.cyl(R * 1.014, R * 1.014, 0.2, 56, 1, true), gerBand());
   band.position.y = WALL - 0.17;
   band.receiveShadow = true;
   g.add(band);
   if (rolled) {
-    const lat = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.985, R * 0.985, y0 + 0.02, 56, 1, true), lattice());
+    const lat = new THREE.Mesh(G.cyl(R * 0.985, R * 0.985, y0 + 0.02, 56, 1, true), lattice());
     lat.position.y = y0 / 2;
     lat.castShadow = true;
     g.add(lat);
@@ -457,7 +473,7 @@ export function urts() {
   const P = [];
   const prof = [];
   for (let k = 0; k <= 6; k++) { const u = k / 6; prof.push(new THREE.Vector2(1.6 * (1 - u) + 0.08 * u, 3.3 * u)); }
-  P.push(roughen(part(new THREE.LatheGeometry(prof, 14), '#6f5d4a'), 0.03, 4, 8));
+  P.push(roughen(part(G.lathe(prof, 14), '#6f5d4a'), 0.03, 4, 8));
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2;
     P.push(loft([[Math.cos(a) * 1.62, 0, Math.sin(a) * 1.62], [Math.cos(a) * 0.03, 3.35, Math.sin(a) * 0.03], [-Math.cos(a) * 0.3, 4.3, -Math.sin(a) * 0.3]], 0.035, { seg: 5, col: '#4b3a2a' }));
@@ -475,12 +491,12 @@ export function cart() {
   P.push(part(new THREE.BoxGeometry(2.2, 0.12, 1.25), W, { pos: [0, 1.0, 0] }));
   for (const s of [1, -1]) P.push(part(new THREE.BoxGeometry(2.2, 0.35, 0.06), Wd, { pos: [0, 1.22, s * 0.6] }));
   for (const s of [1, -1]) {
-    P.push(part(new THREE.TorusGeometry(0.72, 0.06, 8, 28), Wd, { pos: [0, 0.78, s * 0.8] }));
-    P.push(part(new THREE.CylinderGeometry(0.12, 0.12, 0.2, 12), Wd, { pos: [0, 0.78, s * 0.8], rot: [Math.PI / 2, 0, 0] }));
-    for (let k = 0; k < 6; k++) P.push(part(new THREE.CylinderGeometry(0.025, 0.03, 1.4, 6), Wd, { pos: [0, 0.78, s * 0.8], rot: [0, 0, (k / 6) * Math.PI] }));
+    P.push(part(G.torus(0.72, 0.06, 8, 28), Wd, { pos: [0, 0.78, s * 0.8] }));
+    P.push(part(G.cyl(0.12, 0.12, 0.2, 12), Wd, { pos: [0, 0.78, s * 0.8], rot: [Math.PI / 2, 0, 0] }));
+    for (let k = 0; k < 6; k++) P.push(part(G.cyl(0.025, 0.03, 1.4, 6), Wd, { pos: [0, 0.78, s * 0.8], rot: [0, 0, (k / 6) * Math.PI] }));
   }
-  P.push(part(new THREE.CylinderGeometry(0.04, 0.04, 1.8, 8), Wd, { pos: [0, 0.78, 0], rot: [Math.PI / 2, 0, 0] }));
-  for (const s of [1, -1]) P.push(part(new THREE.CylinderGeometry(0.04, 0.05, 2.8, 8), W, { pos: [2.2, 0.95, s * 0.35], rot: [0, 0, Math.PI / 2 - 0.08] }));
+  P.push(part(G.cyl(0.04, 0.04, 1.8, 8), Wd, { pos: [0, 0.78, 0], rot: [Math.PI / 2, 0, 0] }));
+  for (const s of [1, -1]) P.push(part(G.cyl(0.04, 0.05, 2.8, 8), W, { pos: [2.2, 0.95, s * 0.35], rot: [0, 0, Math.PI / 2 - 0.08] }));
   // Ачаа: эсгийд боосон
   P.push(roughen(part(new THREE.BoxGeometry(1.2, 0.55, 0.95, 4, 3, 3), '#b9ab8c', { pos: [-0.3, 1.34, 0] }), 0.03, 5, 2));
   g.add(merged(P));
@@ -541,8 +557,8 @@ export function bowl(color = '#e9e3d6', fill = null) {
     pts.push(new THREE.Vector2(Math.sin(a) * 0.35 + 0.001, -Math.cos(a) * 0.25 + 0.25));
   }
   const g = new THREE.Group();
-  g.add(mesh(new THREE.LatheGeometry(pts, 24), new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, roughness: 0.25 })));
-  const rim = mesh(new THREE.TorusGeometry(0.35, 0.018, 8, 40), M('#3e5578', { roughness: 0.3 }), 0, 0.245, 0);
+  g.add(mesh(G.lathe(pts, 24), new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, roughness: 0.25 })));
+  const rim = mesh(G.torus(0.35, 0.018, 8, 40), M('#3e5578', { roughness: 0.3 }), 0, 0.245, 0);
   rim.rotation.x = Math.PI / 2;
   g.add(rim);
   if (fill) g.add(cyl(0.32, 0.32, 0.02, M(fill, { roughness: 0.15 }), 0, 0.2, 0, 24));
@@ -551,7 +567,7 @@ export function bowl(color = '#e9e3d6', fill = null) {
 
 export function buuz() {
   const pts = [new THREE.Vector2(0.001, 0), new THREE.Vector2(0.22, 0.02), new THREE.Vector2(0.24, 0.1), new THREE.Vector2(0.16, 0.22), new THREE.Vector2(0.05, 0.3), new THREE.Vector2(0.001, 0.32)];
-  return mesh(new THREE.LatheGeometry(pts, 16), M('#e8dcc4', { roughness: 0.7 }));
+  return mesh(G.lathe(pts, 16), M('#e8dcc4', { roughness: 0.7 }));
 }
 
 // ---------- Шагай ----------

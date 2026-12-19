@@ -6,8 +6,8 @@ import { stations } from './content.js';
 import { buildWorld, STATION_POS, CAMERA, updaters } from './world.js';
 import * as sfx from './audio.js';
 import { createSky } from './sky.js';
-import { createPost } from './post.js';
-import { TIERS, ORDER, TIER_NAMES, loadQualityPref, saveQualityPref, resolveTier } from './quality.js';
+import { createPost, installCheapGrade } from './post.js';
+import { TIERS, ORDER, TIER_NAMES, loadQualityPref, saveQualityPref, resolveTier, loadAuto, saveAuto, maxAutoTier } from './quality.js';
 
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer: coarse)').matches;
@@ -23,17 +23,23 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   let pref = loadQualityPref();
   let tierName = resolveTier(pref);
   let tier = TIERS[tierName];
+  // Нягтралын үржүүлэгч (0.7–1): Бага түвшинд ч гацвал pixel ratio-г цааш бууруулна
+  let scale = pref === 'auto' ? loadAuto()?.scale || 1 : 1;
 
+  installCheapGrade();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.5;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const applyPixelRatio = () => renderer.setPixelRatio(Math.min(devicePixelRatio, tier.pixelRatio) * scale);
   const applyRendererTier = () => {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, tier.pixelRatio));
     renderer.shadowMap.enabled = tier.shadows;
+    renderer.shadowMap.type = tier.shadowSoft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+    renderer.shadowMap.needsUpdate = true;
+    // Post-гүй түвшинд grading нь tone mapping дотор (post.js — installCheapGrade)
+    renderer.toneMapping = tier.post ? THREE.ACESFilmicToneMapping : THREE.CustomToneMapping;
   };
   applyRendererTier();
+  applyPixelRatio();
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, 1, 0.5, 6000);
@@ -54,6 +60,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   const sky = createSky(renderer, scene);
   sky.setSun(24, 236);
   const applyShadowTier = () => {
+    sky.setCloudDetail(tier.cloudOct);
     sky.sun.castShadow = tier.shadows;
     if (tier.shadows && sky.sun.shadow.mapSize.x !== tier.shadowMap) {
       sky.sun.shadow.mapSize.set(tier.shadowMap, tier.shadowMap);
@@ -84,34 +91,93 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     if (name === tierName) return;
     tierName = name;
     tier = TIERS[name];
-    applyRendererTier();
+    applyRendererTier(); // pixel ratio-г shader бэлэн болсны дараа (canvas-ын хэмжээ солигдвол цэвэрлэгдэнэ)
     applyShadowTier();
     scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => (m.needsUpdate = true)); });
     world.grass.setDensity(Math.min(1, tier.grass / grassMax));
     post?.dispose();
     post = createPost(renderer, scene, camera, tier);
+    // Shader-уудыг ар талд нь бэлдэнэ (KHR_parallel_shader_compile). Бэлэн болтол хуучин кадр үлдэнэ —
+    // утсан дээр 0.5–2 секунд гацахаас дээр.
+    const p = renderer.compileAsync(scene, camera).catch(() => {}).then(() => {
+      if (compiling !== p) return;
+      compiling = null;
+      applyPixelRatio();
+      resize();
+    });
+    compiling = p;
+  }
+  let compiling = null;
+
+  /** Нягтралыг солино (Бага түвшний доорх сүүлчийн алхам) */
+  function setScale(v) {
+    scale = v;
+    applyPixelRatio();
     resize();
   }
 
-  // FPS хэмжигч: «Авто» үед 30-аас доош удаан унавал нэг шат бууруулна
-  const fps = { samples: [], value: 0, low: 0, cooldown: 4 };
-  function watchFps(dt) {
-    fps.samples.push(dt);
-    if (fps.samples.length < 60) return;
-    const sorted = fps.samples.sort((a, b) => a - b);
-    fps.value = Math.round(1 / sorted[30]);
+  // ---------- «Авто»: бодит FPS-ээр тохируулах ----------
+  // 1) Тохируулга (эхлэл дэлгэцийн ард, ~1.5 с тутам хэмжинэ): < 45 fps бол нэг шат бууруулна,
+  //    Бага дээр < 27 бол нягтралыг 15%-иар (0.7 хүртэл) бууруулна, ≥ 55 бол нэг шат дээшлүүлж туршина
+  //    (утсанд Дунд хүртэл). Дээшлээд унавал буцааж, дахин оролдохгүй. Үр дүнг төхөөрөмжөөр хадгална.
+  // 2) Дараа нь: 30 кадрын цонх 3 удаа дараалан < 27 fps бол нэг алхам бууруулж, мэдэгдэнэ.
+  //    (27 — iPhone-ы Low Power горимын 30 fps-ийн хязгаарыг «гацаа» гэж андуурахгүйн тулд.)
+  const fps = { samples: [], value: 0, low: 0, skip: 60 };
+  let cal = null;
+  function startCalibration() {
+    const saved = loadAuto();
+    cal = { noUp: !!saved?.noUp, cameUp: false };
     fps.samples.length = 0;
-    if (pref !== 'auto' || intro || flight || document.hidden) return;
-    if ((fps.cooldown -= 1) > 0) return;
-    fps.low = fps.value < 30 ? fps.low + 1 : 0;
+    fps.skip = 60;
+  }
+  function settle() { fps.samples.length = 0; fps.skip = 45; }
+  function stepDown() {
     const k = ORDER.indexOf(tierName);
-    if (fps.low >= 3 && k > 0) {
+    if (k > 0) { setTier(ORDER[k - 1]); return true; }
+    if (scale > 0.71) { setScale(Math.max(0.7, +(scale - 0.15).toFixed(2))); return true; }
+    return false;
+  }
+  function calibrate(f) {
+    const k = ORDER.indexOf(tierName), max = ORDER.indexOf(maxAutoTier());
+    if (f < 45 && k > 0) {
+      if (cal.cameUp) cal.noUp = true;
       setTier(ORDER[k - 1]);
+    } else if (k === 0 && f < 27 && scale > 0.71) {
+      setScale(Math.max(0.7, +(scale - 0.15).toFixed(2)));
+    } else if (f >= 55 && k < max && scale >= 1 && !cal.noUp) {
+      cal.cameUp = true;
+      setTier(ORDER[k + 1]);
+    } else {
+      saveAuto(tierName, scale, cal.noUp);
+      cal = null;
+      onQuality?.();
+      return;
+    }
+    settle();
+  }
+  function watchFps(rawDt) {
+    if (document.hidden || pref !== 'auto') return;
+    if (fps.skip > 0) { fps.skip--; return; }
+    fps.samples.push(rawDt);
+    const need = cal ? 90 : 30;
+    if (fps.samples.length < need) return;
+    const sorted = fps.samples.sort((a, b) => a - b);
+    fps.value = Math.round(1 / sorted[need >> 1]);
+    fps.samples.length = 0;
+    if (cal) { calibrate(fps.value); return; }
+    fps.low = fps.value < 27 ? fps.low + 1 : 0;
+    if (fps.low >= 3) {
       fps.low = 0;
-      fps.cooldown = 5;
-      ui.toast('График', `Жигд ажиллуулахын тулд чанарыг «${TIER_NAMES[tierName]}» болгов.`);
+      if (stepDown()) {
+        settle();
+        saveAuto(tierName, scale, true);
+        onQuality?.();
+        ui.toast('График', `Жигд ажиллуулахын тулд чанарыг «${TIER_NAMES[tierName]}»${scale < 1 ? ` (${Math.round(scale * 100)}% нягтрал)` : ''} болгов.`);
+      }
     }
   }
+  let onQuality = null;
+  if (pref === 'auto') startCalibration();
 
   // ---------- Камерын нислэг ----------
   function camFor(i) {
@@ -234,19 +300,22 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     const el = now - meter.t0;
     if (el < 500) return;
     const fpsNow = Math.round((meter.n * 1000) / el);
-    meter.el.textContent = `${fpsNow} fps  (хамгийн удаан ${Math.round(meter.worst)} мс)\n${TIER_NAMES[tierName]} · ${renderer.getPixelRatio().toFixed(2)}x · ${innerWidth}×${innerHeight}`;
+    const st = pref !== 'auto' ? 'гараар' : cal ? 'Авто · тохируулж байна' : 'Авто';
+    meter.el.textContent = `${fpsNow} fps  (хамгийн удаан ${Math.round(meter.worst)} мс)\n${TIER_NAMES[tierName]} · ${renderer.getPixelRatio().toFixed(2)}x · ${innerWidth}×${innerHeight}\n${st}`;
     meter.el.style.color = fpsNow >= 50 ? '#bfe3a8' : fpsNow >= 30 ? '#f0d48a' : '#f2a08a';
     meter.n = 0; meter.worst = 0; meter.t0 = now;
   }
 
   // ---------- Үндсэн давталт ----------
   const clock = new THREE.Clock();
+  const slowMs = location.search.includes('debug') ? +new URLSearchParams(location.search).get('slowms') || 0 : 0;
   function loop() {
-    const dt = Math.min(clock.getDelta(), 0.05);
+    const rawDt = clock.getDelta();
+    const dt = Math.min(rawDt, 0.05);
     const t = clock.elapsedTime;
     for (const u of updaters) u(dt, t);
     sky.update(t);
-    watchFps(dt);
+    watchFps(rawDt);
     tickMeter();
 
     if (flight) {
@@ -274,13 +343,19 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       l.material.opacity = THREE.MathUtils.smoothstep(d, 24, 40) * 0.92;
       l.visible = l.material.opacity > 0.02;
     }
+    if (compiling) { fps.skip = Math.max(fps.skip, 20); return; }
+    if (slowMs) { // ?debug&slowms=N — сул утсыг дуурайна (кадрын хугацаа түвшин, пикселийн тоотой пропорциональ)
+      const k = { low: 0.45, medium: 1, high: 2.2 }[tierName] * (renderer.getPixelRatio() / 1.5) ** 2;
+      const until = performance.now() + slowMs * k;
+      while (performance.now() < until) { /* busy */ }
+    }
     if (post) post.render(t); else renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(loop);
   onProgress(100, 'Бэлэн!');
 
   if (import.meta.env.DEV || location.search.includes('debug')) {
-    window.__ayan = { renderer, scene, camera, buildMs, fps, sky, get tier() { return tierName; }, setTier, get post() { return post; } };
+    window.__ayan = { renderer, scene, camera, buildMs, fps, sky, get cal() { return cal; }, get compiling() { return compiling; }, get scale() { return scale; }, setScale, get tier() { return tierName; }, setTier, get post() { return post; } };
   }
 
   // ---------- view интерфейс (app.js ашиглана) ----------
@@ -313,7 +388,24 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     quality: {
       get pref() { return pref; },
       get tier() { return tierName; },
-      set(v) { pref = v; saveQualityPref(v); setTier(resolveTier(v)); },
+      get scale() { return scale; },
+      get calibrating() { return !!cal; },
+      set onchange(fn) { onQuality = fn; },
+      set(v) {
+        pref = v;
+        saveQualityPref(v);
+        if (v === 'auto') {
+          scale = loadAuto()?.scale || 1;
+          setTier(resolveTier(v));
+          applyPixelRatio(); resize();
+          startCalibration();
+        } else {
+          cal = null;
+          scale = 1;
+          setTier(v);
+          applyPixelRatio(); resize();
+        }
+      },
     },
   };
 }

@@ -17,7 +17,7 @@ float vn(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
 }
-float cfbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + 11.7; a *= 0.5; } return s; }
+float cfbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < CLOUD_OCT; i++) { s += a * vn(p); p = p * 2.03 + 11.7; a *= 0.5; } return s * 0.96875 / (1.0 - exp2(-float(CLOUD_OCT))); } // октав цөөн ч бүрхэц ижил
 `;
 
 export function createSky(renderer, scene) {
@@ -25,6 +25,7 @@ export function createSky(renderer, scene) {
   sky.scale.setScalar(4000);
   sky.frustumCulled = false;
   const mat = sky.material;
+  mat.defines = { ...mat.defines, CLOUD_OCT: 5 }; // үүлний октав (чанарын түвшнээр 3–5)
   const u = mat.uniforms;
   u.turbidity.value = 3.2;
   u.rayleigh.value = 1.9;
@@ -144,5 +145,12 @@ export function createSky(renderer, scene) {
     sun.position.copy(target).addScaledVector(sunDir, 120);
   }
 
-  return { sky, sun, hemi, setSun, aim, sunDir, update: (t) => { u.uTime.value = t; } };
+  /** Үүлний нарийвчлал (fbm октав). Бага түвшинд 3: бүтэн дэлгэцийн shader хямдарна. */
+  function setCloudDetail(n) {
+    if (mat.defines.CLOUD_OCT === n) return;
+    mat.defines.CLOUD_OCT = n;
+    mat.needsUpdate = true;
+  }
+
+  return { sky, sun, hemi, setSun, aim, sunDir, setCloudDetail, update: (t) => { u.uTime.value = t; } };
 }

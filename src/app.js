@@ -412,9 +412,13 @@ export function attachApp(view) {
       b.onclick = () => { q.set(k); renderSettings(); };
       seg.appendChild(b);
     }
+    q.onchange = () => { if (!$('settings').closest('.hidden')) renderSettings(); };
+    const res = q.scale < 1 ? ` (${Math.round(q.scale * 100)}% нягтрал)` : '';
     $('quality-note').textContent = q.pref === 'auto'
-      ? `Таны төхөөрөмжид «${Q_LABELS[q.tier]}» сонгогдсон. Гацвал автоматаар бууруулна.`
-      : 'Бага: сүүдэр, эффектгүй, хурдан. Өндөр: сүүдэр, AO, bloom, нягт өвс.';
+      ? (q.calibrating
+        ? `Таны төхөөрөмжийн хурдыг хэмжиж байна… Одоогоор «${Q_LABELS[q.tier]}»${res}.`
+        : `Таны төхөөрөмжид «${Q_LABELS[q.tier]}»${res} сонгогдсон. Гацвал автоматаар бууруулна.`)
+      : 'Бага: сүүдэргүй, хамгийн хурдан. Дунд: сүүдэртэй. Өндөр: сүүдэр, AO, bloom, нягт өвс.';
   }
 
   function openMenu() {

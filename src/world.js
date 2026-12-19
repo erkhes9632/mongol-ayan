@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { M, VC, mesh, box, cyl, sph, cone, info, loft, animal, person, ger, urts, cart, morinKhuur, drum, yatga, bowl, buuz, shagai, mongoliaMap, geoToLocal } from './models.js';
+import { M, VC, mesh, box, cyl, sph, cone, info, loft, animal, person, ger, urts, cart, morinKhuur, drum, yatga, bowl, buuz, shagai, mongoliaMap, geoToLocal, withDetail } from './models.js';
 import { soyomboTexture, flagTexture } from './soyombo.js';
 import * as sfx from './audio.js';
 import { labelSprite, starSprite, textSprite, smokeSprite } from './sprites.js';
@@ -59,8 +59,10 @@ export async function buildWorld(scene, ui, { tier, grassMax }) {
   updaters.push((dt, t) => { grass.uTime.value = t; });
   await yieldTask();
 
-  // Алсын гэрүүд: хаалга нь урагшаа (+z), хажууд нь бага зэрэг сүрэг
+  // Алсын гэрүүд: хаалга нь урагшаа (+z), хажууд нь бага зэрэг сүрэг.
+  // Камераас 60 м-ээс хол байдаг тул хагас нарийвчлалтай (гурвалжин ~2 дахин цөөн).
   const R = rng(3);
+  withDetail(0.5, () => {
   for (const [x, z] of [[-160, -64], [-34, -76], [82, -80], [206, 16], [-214, 34], [124, 34], [-120, 60], [40, 70]]) {
     const gg = ger(1, { rolled: R() < 0.5 });
     gg.position.set(x, land.heightAt(x, z) - 0.05, z);
@@ -77,6 +79,7 @@ export async function buildWorld(scene, ui, { tier, grassMax }) {
       scene.add(mergeRigid(a));
     }
   }
+  });
 
   // Тэнгэрт эргэлдэх бүргэдүүд
   for (let i = 0; i < 5; i++) {
@@ -103,7 +106,7 @@ export async function buildWorld(scene, ui, { tier, grassMax }) {
     const [x, z] = STATION_POS[i];
     // Тавцангүй: объектууд газар дээр шууд зогсоно (газар нь энд гишгэгдсэн шороо)
     g.position.set(x, -0.2, z);
-    fn(g, ui);
+    withDetail(tier.detail, () => fn(g, ui));
 
     // Дээгүүр хөвөх нэрийн шошго (дарвал тэр өртөө рүү нисна)
     const label = labelSprite(i + 1, CONTENT[i].title);
