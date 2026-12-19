@@ -45,7 +45,7 @@ export const EN = {
       { h: 'Ox cart and camel caravan', t: 'Traditional means of transport used when moving camp.' },
     ],
     dyk: 'By tradition the door of a Mongolian ger faces south, toward the sun.',
-    tip: 'Tap the ger, the urts and the cart.',
+    tip: 'Tap the ger to step inside. Try the urts and the cart too.',
     quiz: [
       { q: 'Who mainly builds and lives in the urts?', a: ['The Tsaatan people', 'The Kazakhs', 'The Dariganga', 'The Buryats'], e: 'The urts is the conical dwelling of the Tsaatan people of the Khövsgöl taiga.' },
       { q: 'What shape is a Mongolian ger?', a: ['Round', 'Square', 'Hexagonal', 'Triangular'], e: 'The Mongolian ger is round and easy to take down and move.' },

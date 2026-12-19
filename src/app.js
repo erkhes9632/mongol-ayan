@@ -6,7 +6,7 @@ import * as sfx from './audio.js';
 import { STATION_ICONS, UI, SHAGAI } from './icons.js';
 import { MOTIFS, ULZII } from './ornaments.js';
 import { createSheet } from './sheet.js';
-import { drawCert, ensureCertFonts } from './cert.js';
+import { drawCert, ensureCertFonts, drawPostcard } from './cert.js';
 import { createActions } from './actions.js';
 import { tr, fmt, isEN, LANG, setLang } from './i18n.js';
 import { envPref, resolveEnv, fmtHour, SEASONS, SEASON_NAMES, SEASON_WEATHER, WEATHER_NAMES, PHASE_NAMES } from './env.js';
@@ -153,6 +153,8 @@ export function attachApp(view) {
     const d = dir ?? Math.sign(next - current || 1);
     const swap = () => {
       current = next;
+      $('inside').classList.add('hidden');
+      document.body.classList.remove('in-ger');
       card.classList.remove('hidden');
       view.goTo(current);
       renderCard();
@@ -215,10 +217,12 @@ export function attachApp(view) {
     if (s.id === 'food' && env.season === 'winter') {
       parts.push(`<div class="fact panel season-note"><div><h3>${tr('Цагаан сар')}</h3><p>${tr('Цагаан сараар залуу хүн ахмаддаа золгохдоо ахмадынхаа гарыг доороос нь тосож барьдаг, цэнхэр хадаг барина. Ширээнд ул боов, ууц, цагаан идээ, ааруул, бууз засна. Ул боовыг сондгой давхраар өрнө: ихэвчлэн 5, ахмад настай айлд 7 эсвэл 9.')}</p></div></div>`);
     }
+    if (s.id === 'home') parts.splice(1, 0, `<button class="btn btn-primary enter-ger">${UI.enter}${tr('Гэрт орох')}</button>`);
     if (s.dyk) parts.push(`<div class="dyk"><span class="dyk-orn">${ULZII}</span><h3>${tr('Мэдэх үү?')}</h3><p>${withNums(s.dyk)}</p></div>`);
 
     const body = $('c-body');
     body.innerHTML = parts.join('');
+    body.querySelector('.enter-ger')?.addEventListener('click', enterGer);
     [...body.children].forEach((el, k) => { el.classList.add('fx'); el.style.setProperty('--i', k); });
     body.scrollTop = 0;
     const sb = body.querySelector('.script-box');
@@ -553,6 +557,51 @@ export function attachApp(view) {
     l.querySelector('li')?.focus({ preventScroll: true });
   }
 
+  // ---------- Гэрийн дотор (E): 3D-д тусдаа тайз, 2D-д дээрээс харсан план ----------
+  const PLAN = () => {
+    const L = (k) => esc(tr(k));
+    // Хойд зүг дээш: хоймор дээр, хаалга доор (урагшаа), баруун тал зүүн гар талд
+    return `<svg viewBox="-130 -130 260 270" role="img" aria-label="${L('Гэрийн дотор')}">
+      <circle r="110" fill="#efe6d2" stroke="#8a5530" stroke-width="4"/>
+      <circle r="110" fill="none" stroke="#c9b48a" stroke-width="10" stroke-dasharray="3 5" opacity=".6"/>
+      <rect x="-58" y="-104" width="52" height="24" rx="3" fill="#a8322a"/><rect x="6" y="-104" width="52" height="24" rx="3" fill="#a8322a"/>
+      <text y="-66" text-anchor="middle" class="pl-t">${L('Хоймор')}</text>
+      <circle cx="-12" cy="-20" r="5" fill="#c4602c"/><circle cx="12" cy="-20" r="5" fill="#c4602c"/>
+      <text y="-30" text-anchor="middle" class="pl-s">${L('Багана')}</text>
+      <rect x="-14" y="-6" width="28" height="30" rx="3" fill="#2b2825"/><text y="40" text-anchor="middle" class="pl-s">${L('Зуух')}</text>
+      <rect x="-104" y="-50" width="26" height="70" rx="3" fill="#b5432e" transform="rotate(8 -91 -15)"/><rect x="78" y="-50" width="26" height="70" rx="3" fill="#b5432e" transform="rotate(-8 91 -15)"/>
+      <text x="-62" y="44" text-anchor="middle" class="pl-t">${L('Баруун тал')}</text><text x="-62" y="60" text-anchor="middle" class="pl-s">${L('эрэгтэй тал')}</text>
+      <text x="62" y="44" text-anchor="middle" class="pl-t">${L('Зүүн тал')}</text><text x="62" y="60" text-anchor="middle" class="pl-s">${L('эмэгтэй тал')}</text>
+      <rect x="-22" y="104" width="44" height="10" fill="#c0622d"/><text y="134" text-anchor="middle" class="pl-t">${L('Хаалга (урд)')}</text>
+      <path d="M-40 86A100 100 0 0 1 -96 20" fill="none" stroke="#2f5d8a" stroke-width="2.4" marker-end="url(#arr)"/>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f5d8a"/></marker></defs>
+      <text x="-92" y="90" class="pl-s" fill="#2f5d8a">${L('нар зөв')}</text>
+      <text x="0" y="-116" text-anchor="middle" class="pl-s">${L('хойд')} ↑</text>
+    </svg>`;
+  };
+  function enterGer() {
+    const show = () => {
+      $('inside').classList.remove('hidden');
+      document.body.classList.add('in-ger');
+      card.classList.add('hidden');
+      $('inside-plan').hidden = view.mode === '3d';
+      $('inside-tip').hidden = view.mode !== '3d';
+      if (view.mode !== '3d') $('inside-plan').innerHTML = PLAN();
+      $('inside-exit').focus({ preventScroll: true });
+      sfx.playTap();
+    };
+    if (view.enterGer) { view.onInside = (on) => { if (on) show(); else { $('inside').classList.add('hidden'); document.body.classList.remove('in-ger'); card.classList.remove('hidden'); renderCard(); } }; view.enterGer(); }
+    else { sfx.playDoor(); show(); }
+  }
+  function exitGer() {
+    if (view.exitGer && view.inside) { view.exitGer(); return; }
+    $('inside').classList.add('hidden');
+    document.body.classList.remove('in-ger');
+    card.classList.remove('hidden');
+    renderCard();
+  }
+  $('inside-exit').onclick = exitGer;
+
   // ---------- Тохиргоо (хэл, цаг/улирал, чанар, дуу, хөдөлгөөн) ----------
   function renderPrefs() {
     segment($('lang-seg'), [['mn', 'Монгол'], ['en', 'English']], LANG, (k) => { if (k !== LANG) setLang(k); });
@@ -571,6 +620,47 @@ export function attachApp(view) {
     $('prefs').querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
   }
   const hooks = {};
+
+  // ---------- Зургийн горим (E): UI нууж, цаг/улирал сонгоод PNG ил захидал ----------
+  function renderPhotoBar() {
+    const r = $('pb-time');
+    if (document.activeElement !== r) r.value = String(Math.round(env.hour * 4) / 4 % 24);
+    $('pb-time-out').textContent = fmtHour(env.hour);
+    segment($('pb-season'), SEASONS.map((k) => [k, SEASON_NAMES[k]]), env.season, (k) => { envPref.season = k; envPref.weather = 'auto'; pushEnv(); renderPhotoBar(); });
+  }
+  hooks.photo = (on) => {
+    document.body.classList.toggle('photo-mode', on);
+    $('photo-bar').classList.toggle('hidden', !on);
+    if (on) { closeOverlay('menu'); renderPhotoBar(); $('pb-save').focus({ preventScroll: true }); if (!isMobile()) ui.toast('Зургийн горим', 'Чирж өнцгөө сонгоод «Ил захидал» дарна уу. Esc — гарах.'); }
+    view.relayout();
+  };
+  $('btn-photo').onclick = () => hooks.photo(true);
+  $('pb-exit').onclick = () => hooks.photo(false);
+  $('pb-time').addEventListener('input', (e) => { envPref.time = +e.target.value; env = resolveEnv(); $('pb-time-out').textContent = fmtHour(env.hour); pushSoon(); });
+  $('pb-save').onclick = async () => {
+    const b = $('pb-save');
+    b.disabled = true;
+    try {
+      $('toast').classList.add('hidden');
+      const shot = view.snapshot ? await view.snapshot() : null;
+      if (!shot) return;
+      const where = view.inside ? tr('Гэрийн дотор') : stations[current].title;
+      const when = `${SEASON_NAMES[env.season]}, ${fmtHour(env.hour)}`;
+      const c = await drawPostcard(shot, { place: where, when, date: certDate() });
+      const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+      const file = new File([blob], 'mongol-ayan-postcard.png', { type: 'image/png' });
+      if (isMobile() && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: tr('Монгол Аян') }); return; } catch (err) { if (err?.name === 'AbortError') return; } }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      ui.toast('Ил захидал', 'PNG хадгалагдлаа.', UI.check);
+    } catch (err) {
+      console.warn(err);
+      ui.toast('Хадгалж чадсангүй', 'Дахин оролдоно уу.', UI.warn);
+    } finally { b.disabled = false; }
+  };
 
   // ---------- Төгсгөл ба гэрчилгээ ----------
   const certDate = () => { const d = new Date(); return isEN ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : `${d.getFullYear()} оны ${d.getMonth() + 1}-р сарын ${d.getDate()}`; };
@@ -677,6 +767,7 @@ export function attachApp(view) {
       if (open('cert')) closeOverlay('cert');
       else if (open('prefs')) closeOverlay('prefs');
       else if (open('menu')) closeOverlay('menu');
+      else if (open('inside')) exitGer();
       else if (document.body.classList.contains('photo-mode')) hooks.photo?.(false);
       return;
     }
@@ -704,6 +795,7 @@ export function attachApp(view) {
     // 3D-ээс ирэх үйлдлүүд
     onStation(i) { if (view.isOverview || i !== current) goTo(i, Math.sign(i - current) || 1); },
     onItem(inf, owner, ev) {
+      if (inf.key === 'Монгол гэр' && view.enterGer && !view.inside) { discover(owner, ev); inf.onClick?.(); enterGer(); return; }
       if (inf.text !== '...') ui.toast(inf.title, inf.text);
       inf.onClick?.();
       discover(owner, ev);

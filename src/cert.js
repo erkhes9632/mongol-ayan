@@ -92,3 +92,39 @@ export function drawCert(canvas, { name, shagai, found, total, date }) {
   g.textAlign = 'right';
   g.fillText('mongol-ayan.erkhes-labs.workers.dev', W - 110, H - 110);
 }
+
+/**
+ * Зургийн горимын ил захидал: зураг + эсгий хүрээ + гарчиг. photo — dataURL (3D canvas эсвэл 2D тайз)
+ * caption: { place, when, date }
+ */
+export async function drawPostcard(photo, { place, when, date }) {
+  await ensureCertFonts();
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = photo; });
+  const PW = 1600, PH = 1100, pad = 36, ih = 880;
+  const c = document.createElement('canvas');
+  c.width = PW; c.height = PH;
+  const g = c.getContext('2d');
+  g.fillStyle = FELT; g.fillRect(0, 0, PW, PH);
+  // Зураг: cover-crop
+  const iw = PW - pad * 2, ar = iw / ih, sar = img.width / img.height;
+  let sw = img.width, sh = img.height, sx = 0, sy = 0;
+  if (sar > ar) { sw = img.height * ar; sx = (img.width - sw) / 2; } else { sh = img.width / ar; sy = (img.height - sh) / 2; }
+  g.drawImage(img, sx, sy, sw, sh, pad, pad, iw, ih);
+  g.strokeStyle = 'rgba(34,24,15,.25)'; g.lineWidth = 2; g.strokeRect(pad, pad, iw, ih);
+  // Гарчиг
+  const y0 = pad + ih;
+  drawSoyombo(g, pad + 6, y0 + 34, 120, GOLD);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.fillStyle = BLUE; g.font = `58px ${DISPLAY}`;
+  g.fillText(tr('Монгол Аян'), pad + 92, y0 + 92);
+  g.fillStyle = MUTED; g.font = `400 28px ${BODY}`;
+  g.fillText(`${place} · ${when}`, pad + 94, y0 + 140);
+  g.textAlign = 'right'; g.fillStyle = RED; g.font = `600 22px ${BODY}`;
+  if ('letterSpacing' in g) g.letterSpacing = '6px';
+  g.fillText(tr('ИЛ ЗАХИДАЛ'), PW - pad, y0 + 88);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  g.fillStyle = MUTED; g.font = `400 22px ${BODY}`;
+  g.fillText(date, PW - pad, y0 + 132);
+  g.fillText('mongol-ayan.erkhes-labs.workers.dev', PW - pad, y0 + 164);
+  return c;
+}

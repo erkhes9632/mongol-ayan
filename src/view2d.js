@@ -77,6 +77,42 @@ export function createView2D() {
     overview() {},
     get isOverview() { return false; },
     relayout() { requestAnimationFrame(placeSun); },
+    /** Зургийн горим (2D): тэнгэр, нар, давхар уулс, өртөөний дүрсийг canvas-д зурна → dataURL */
+    async snapshot() {
+      const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+      const c = document.createElement('canvas');
+      c.width = W * dpr; c.height = H * dpr;
+      const g = c.getContext('2d');
+      g.scale(dpr, dpr);
+      const cs = getComputedStyle(stage);
+      const grd = g.createLinearGradient(0, 0, 0, H);
+      [['--s2-a', 0], ['--s2-b', 0.3], ['--s2-c', 0.52], ['--s2-d', 0.68], ['--s2-e', 1]].forEach(([v, o]) => grd.addColorStop(o, cs.getPropertyValue(v).trim() || '#8aa'));
+      g.fillStyle = grd; g.fillRect(0, 0, W, H);
+      const sr = sun.getBoundingClientRect(), so = +getComputedStyle(sun).opacity;
+      if (so > 0.05) {
+        const rg = g.createRadialGradient(sr.x + sr.width / 2, sr.y + sr.height / 2, 0, sr.x + sr.width / 2, sr.y + sr.height / 2, sr.width / 2);
+        rg.addColorStop(0, 'rgba(255,244,220,1)'); rg.addColorStop(0.1, 'rgba(255,222,170,.65)'); rg.addColorStop(0.3, 'rgba(255,200,140,.18)'); rg.addColorStop(1, 'rgba(255,190,130,0)');
+        g.globalAlpha = so; g.fillStyle = rg; g.fillRect(sr.x, sr.y, sr.width, sr.height); g.globalAlpha = 1;
+      }
+      // SVG-ийн CSS өнгийг шинж болгон хуулж (зураг болгоход CSS ажиллахгүй) зурна
+      const draw = (svgEl, x, y, w, h) => new Promise((res) => {
+        const clone = svgEl.cloneNode(true);
+        const src = [...svgEl.querySelectorAll('*')], dst = [...clone.querySelectorAll('*')];
+        src.forEach((el, k) => { const st = getComputedStyle(el); for (const p of ['fill', 'opacity', 'stop-color']) { const v = st.getPropertyValue(p); if (v && !v.startsWith('url(')) dst[k].setAttribute(p, v); } });
+        clone.setAttribute('width', w); clone.setAttribute('height', h);
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        const img = new Image();
+        img.onload = () => { g.drawImage(img, x, y, w, h); res(); };
+        img.onerror = res;
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+      });
+      const hills = stage.querySelector('.s2-hills svg');
+      const hr = hills.getBoundingClientRect();
+      await draw(hills, hr.x, hr.y, hr.width, hr.height);
+      const ic = icon.querySelector('svg');
+      if (ic) { const r = ic.getBoundingClientRect(); await draw(ic, r.x, r.y, r.width, r.height); }
+      return c.toDataURL('image/png');
+    },
     setEnv() { requestAnimationFrame(placeSun); }, // 2D: өнгө нь CSS-ээр (html[data-season|phase|weather])
   };
 }

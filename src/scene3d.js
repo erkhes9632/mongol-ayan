@@ -16,7 +16,8 @@ import { loadTextures } from './textures.js';
 import { loadModels } from './assets.js';
 import { buildProps } from './props.js';
 import { buildLife } from './life.js';
-import { setKitTextures } from './matkit.js';
+import { setKitTextures, uObjSnow } from './matkit.js';
+import { buildInterior } from './interior.js';
 import { createPost, installCheapGrade } from './post.js';
 import { TIERS, ORDER, TIER_NAMES, loadQualityPref, saveQualityPref, resolveTier, loadAuto, saveAuto, maxAutoTier } from './quality.js';
 
@@ -83,9 +84,11 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   atmos.setEnv(resolveEnv(), true);
   onProgress(82, tr('Эсгий, мод, өвсийг бэлдэж байна…'));
   const tex = await texP;
+  let texKit = null;
   if (tex) {
     world.ground.userData.setTextures(tex.ground);
     setKitTextures(scene, tex.kit);
+    texKit = tex.kit;
   }
   const applyShadowTier = () => {
     sky.setCloudDetail(tier.cloudOct);
@@ -236,6 +239,66 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
 
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
+  // ---------- Гэрийн дотор (E) ----------
+  let interior = null, inside = false, saved = null, fireH = null;
+  const fade = (fn) => {
+    const f = document.getElementById('fade') || Object.assign(document.body.appendChild(document.createElement('div')), { id: 'fade' });
+    if (motionReduced()) { fn(); return; }
+    f.classList.add('on');
+    setTimeout(() => { fn(); requestAnimationFrame(() => f.classList.remove('on')); }, 380);
+  };
+  function interiorEnv() {
+    const el = lastEnv?.sun?.elevation ?? 30;
+    const wet = lastEnv && lastEnv.weather !== 'clear';
+    const day = THREE.MathUtils.smoothstep(el, -4, 10) * (wet ? 0.45 : 1);
+    const dir = sky.sun.position.clone().sub(sky.sun.target.position).normalize();
+    interior.setEnv(dir, (scene.fog?.color || new THREE.Color('#9ec0e0')).clone().multiplyScalar(0.4 + 0.9 * day), wet ? 0 : day);
+  }
+  function enterGer() {
+    if (inside || flight) return;
+    if (!interior) { interior = buildInterior(); if (texKit) setKitTextures(interior.scene, texKit); }
+    sfx.playDoor();
+    fade(() => {
+      inside = true;
+      saved = { pos: camera.position.clone(), target: controls.target.clone(), min: controls.minDistance, max: controls.maxDistance, minP: controls.minPolarAngle, maxP: controls.maxPolarAngle };
+      interiorEnv();
+      // Хаалганы дэргэдээс зүүн тал (хоймор, баруун хэсэг) руу харна — зуух дэлгэц дүүргэхгүй
+      camera.position.set(1.75, 1.6, 2.1);
+      controls.target.set(-0.7, 1.0, -1.4);
+      Object.assign(controls, { minDistance: 0.6, maxDistance: 4.2, minPolarAngle: 0.55, maxPolarAngle: 1.85 });
+      controls.update();
+      sfx.ambience.setIndoor(1);
+      fireH = sfx.loopAt('fire', { x: 0, y: 0.5, z: 0.3 }, { vol: 0.7, ref: 1.5 });
+      fireH.kick();
+      sfx.playSteps(false, 1.2);
+      relayout();
+      onInside?.(true);
+    });
+  }
+  function exitGer(instant = false) {
+    if (!inside) return;
+    if (!instant) sfx.playDoor();
+    (instant ? (f) => f() : fade)(() => {
+      inside = false;
+      camera.position.copy(saved.pos);
+      controls.target.copy(saved.target);
+      Object.assign(controls, { minDistance: saved.min, maxDistance: saved.max, minPolarAngle: saved.minP, maxPolarAngle: saved.maxP });
+      controls.update();
+      sfx.ambience.setIndoor(0);
+      fireH?.stop(); fireH = null;
+      relayout();
+      onInside?.(false);
+    });
+  }
+  let onInside = null;
+  // Дотор: тусдаа scene, post-гүй (tone mapping нь renderer-т), цас/шөнийн гэрэлтүүлгийг тусгаарлана
+  function renderInside() {
+    const keepSnow = uObjSnow.value, keepExp = renderer.toneMappingExposure;
+    uObjSnow.value = 0; renderer.toneMappingExposure = 0.62;
+    renderer.render(interior.scene, camera);
+    uObjSnow.value = keepSnow; renderer.toneMappingExposure = keepExp;
+  }
+
   // ---------- Дарж сонгох (raycast) ----------
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -245,7 +308,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     const r = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    const hits = raycaster.intersectObjects(world.stations, true);
+    const hits = raycaster.intersectObjects(inside ? interior.items : world.stations, true);
     for (const h of hits) {
       let o = h.object;
       let shown = true;
@@ -372,14 +435,14 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
         const step = acc; acc = 0;
         sfx.ambience.near(camera.position.x, camera.position.z);
         for (const e of emitters) {
-          const near = !intro && e.on() && camera.position.distanceTo(e.pos) < 70;
+          const near = !intro && !inside && e.on() && camera.position.distanceTo(e.pos) < 70;
           if (near && !e.h) e.h = sfx.loopAt(e.name, e.pos, { vol: e.vol, ref: 4 });
           if (near) e.h.setVol(e.vol);
           else if (e.h) { e.h.stop(); e.h = null; }
         }
         // Мал өөрөө үе үе дуугарна: камерт ойр (35 м), харагдаж буй нэг амьтан
         idleIn -= step;
-        if (idleIn <= 0 && !intro && !flying) {
+        if (idleIn <= 0 && !intro && !flying && !inside) {
           idleIn = 7 + Math.random() * 9;
           const near = animals.filter((a) => { if (!a.visible || !a.parent?.visible) return false; a.getWorldPosition(tmp); return tmp.distanceTo(camera.position) < 35; });
           const a = near[Math.floor(Math.random() * near.length)];
@@ -424,7 +487,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       camera.lookAt(controls.target);
     } else {
       controls.update();
-      if (!reducedMotion.matches && !overview) {
+      if (!reducedMotion.matches && !overview && !inside) {
         const tt = clock.elapsedTime;
         sway.set(Math.sin(tt * 0.31) * 0.035 + Math.sin(tt * 0.73) * 0.012, Math.sin(tt * 0.47) * 0.03, Math.cos(tt * 0.29) * 0.025);
         camera.position.add(sway);
@@ -446,7 +509,13 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       const until = performance.now() + slowMs * k;
       while (performance.now() < until) { /* busy */ }
     }
-    if (post) post.render(t, overview || intro ? 0 : camera.position.distanceTo(controls.target)); else renderer.render(scene, camera);
+    if (inside) {
+      // Камер хананы дотор үлдэнэ (orbit-ийн радиусыг хязгаарлахын оронд)
+      const h = Math.hypot(camera.position.x, camera.position.z), lim = 3.1 - 0.3;
+      if (h > lim) { camera.position.x *= lim / h; camera.position.z *= lim / h; }
+      camera.position.y = THREE.MathUtils.clamp(camera.position.y, 0.6, 2.4);
+      interior.update(dt, t); renderInside();
+    } else if (post) post.render(t, overview || intro ? 0 : camera.position.distanceTo(controls.target)); else renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(loop);
   onProgress(100, tr('Бэлэн!'));
@@ -471,7 +540,22 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       allItems.forEach((o) => (o.userData.star.visible = !found.has(o.userData.itemKey)));
     },
     start() { intro = false; },
+    enterGer, exitGer,
+    get inside() { return inside; },
+    set onInside(f) { onInside = f; },
+    /** Зургийн горим: одоогийн кадрыг PNG dataURL болгоно (UI-гүй) */
+    snapshot() {
+      // Цуглуулах одыг (✦) ил захидалд харуулахгүй
+      const stars = allItems.map((o) => o.userData.star).filter((st) => st?.visible);
+      stars.forEach((st) => (st.visible = false));
+      if (inside) renderInside();
+      else if (post) post.render(clock.elapsedTime, camera.position.distanceTo(controls.target)); else renderer.render(scene, camera);
+      const url = canvas.toDataURL('image/png');
+      stars.forEach((st) => (st.visible = true));
+      return url;
+    },
     goTo(i) {
+      exitGer(true);
       overview = false;
       controls.maxDistance = 45;
       atmos.setFogBase(0.00095);
@@ -480,6 +564,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       sky.aim(look);
     },
     overview() {
+      exitGer(true);
       overview = true;
       controls.maxDistance = 900;
       atmos.setFogBase(0.0006);

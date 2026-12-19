@@ -724,3 +724,54 @@ kbd { display: inline-grid; place-items: center; min-width: 28px; height: 28px; 
 @keyframes ringOut { to { width: 120px; height: 120px; opacity: 0; border-width: 1px; } }
 
 #stage2d { touch-action: pan-y; }
+
+/* Гэрт орох/гарах: хар бүрхэвч */
+#fade { position: fixed; inset: 0; z-index: var(--z-fx); background: #0c0805; opacity: 0; pointer-events: none; transition: opacity 360ms var(--ease); }
+#fade.on { opacity: 1; }
+
+/* ---------- Гэрийн дотор: шилэн самбар ---------- */
+.inside { position: fixed; z-index: var(--z-card); left: var(--sp-4); bottom: max(var(--sp-4), var(--safe-b)); width: min(380px, calc(100vw - var(--sp-8)));
+  max-height: calc(100% - var(--hud-h) - var(--sp-8)); overflow: auto; padding: var(--sp-5); border-radius: var(--r-xs) 24px var(--r-xs) 24px;
+  background: var(--glass-2); backdrop-filter: var(--glass-fx); -webkit-backdrop-filter: var(--glass-fx); border: 1px solid var(--glass-line);
+  color: var(--c-felt-100); box-shadow: var(--glass-sh); animation: itemIn var(--dur-4) var(--ease); }
+.inside-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.inside h2 { font: 400 var(--fs-24)/1.1 var(--font-display); color: var(--c-felt-50); }
+.inside .btn.ghost { --bg: rgba(246, 240, 228, .1); --fg: var(--c-felt-100); }
+.inside-sub { font: 600 var(--fs-12)/1 var(--font-body); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--c-gold-300); margin: var(--sp-4) 0 var(--sp-2); }
+.customs { margin: 0; padding: 0; list-style: none; counter-reset: c; display: grid; gap: var(--sp-2); }
+.customs li { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--sp-2); font-size: var(--fs-16); line-height: 1.45; }
+.customs b { font-weight: 650; color: var(--c-gold-300); }
+.inside-tip { margin: var(--sp-4) 0 0; font-size: var(--fs-16); opacity: .8; }
+.inside-plan { margin-top: var(--sp-3); }
+.inside-plan svg { width: 100%; height: auto; display: block; }
+.inside-plan .pl-t { font: 650 11px var(--font-body); fill: #22180f; }
+.inside-plan .pl-s { font: 500 9.5px var(--font-body); fill: #6b5744; }
+.enter-ger { width: 100%; margin: var(--sp-2) 0 var(--sp-4); }
+@media (max-width: 760px) {
+  .inside { left: var(--sp-3); right: var(--sp-3); width: auto; bottom: max(var(--sp-3), var(--safe-b)); max-height: 36vh; padding: var(--sp-4); }
+  body.mode-2d .inside { max-height: 62vh; }
+  .customs li { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* ---------- Зургийн горим ---------- */
+body.photo-mode #hud, body.photo-mode #card, body.photo-mode #inside, body.photo-mode .float-text { display: none !important; }
+.photo-bar { position: fixed; z-index: var(--z-hud); left: 50%; bottom: max(var(--sp-4), var(--safe-b)); transform: translateX(-50%);
+  display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); border-radius: var(--r-pill);
+  background: var(--glass-2); backdrop-filter: var(--glass-fx); -webkit-backdrop-filter: var(--glass-fx); border: 1px solid var(--glass-line);
+  color: var(--c-felt-100); box-shadow: var(--glass-sh); animation: itemIn var(--dur-4) var(--ease); max-width: calc(100vw - var(--sp-6)); }
+.pb-time { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-14); }
+.pb-time input { width: 140px; accent-color: var(--c-gold-500); }
+.pb-time output { min-width: 3em; font-variant-numeric: tabular-nums; }
+.photo-bar .seg { background: rgba(246, 240, 228, .1); }
+.photo-bar .seg button { color: var(--c-felt-100); padding: 0 var(--sp-2); min-width: 64px; }
+.photo-bar .seg button[aria-checked="true"] { background: var(--c-felt-100); color: var(--c-earth-900); }
+.photo-bar .icon-btn { border-color: transparent; background: transparent; border-radius: var(--r-pill); }
+@media (max-width: 760px) {
+  .photo-bar { flex-wrap: wrap; justify-content: center; border-radius: 20px; padding: var(--sp-3); width: calc(100vw - var(--sp-6)); }
+  .pb-time { flex: 1 1 100%; } .pb-time input { flex: 1; }
+  .photo-bar .seg { flex: 1 1 100%; }
+  .photo-bar .seg button { min-width: 0; }
+}
+
+body.in-ger .s2-center { opacity: 0; pointer-events: none; }
+.photo-bar .btn { white-space: nowrap; }

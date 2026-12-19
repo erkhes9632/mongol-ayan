@@ -64,6 +64,7 @@
       <div id="shagai-count" class="counter" title="Цуглуулсан шагай"></div>
       <div id="found-total" class="counter found-total" title="Нээлт"></div>
       <button id="btn-map" class="icon-btn" data-tip="Тойм зураг" aria-label="Тойм зураг" data-ic="map"></button>
+      <button id="btn-photo" class="icon-btn" data-tip="Зургийн горим" aria-label="Зургийн горим" data-ic="camera"></button>
       <button id="btn-sound" class="icon-btn" data-tip="Дуу" aria-label="Дуу"></button>
       <button id="btn-settings" class="icon-btn" data-tip="Тохиргоо" aria-label="Тохиргоо" data-ic="gear"></button>
       <button id="btn-menu" class="icon-btn" data-tip="Бүх өртөө" aria-label="Бүх өртөө" data-ic="menu"></button>
@@ -92,6 +93,29 @@
       <button id="next" class="btn ghost icon-only" data-tip="Дараах" aria-label="Дараагийн өртөө" data-ic="right"></button>
     </div>
   </section>
+
+  <!-- Гэрийн дотор (E) -->
+  <section id="inside" class="inside hidden" aria-labelledby="inside-h">
+    <div class="inside-head"><h2 id="inside-h">Гэрийн дотор</h2><button id="inside-exit" class="btn ghost"><span data-ic="left"></span>Гарах</button></div>
+    <div id="inside-plan" class="inside-plan" hidden></div>
+    <h3 class="inside-sub">Гэрийн ёс</h3>
+    <ol class="customs">
+      <li><b>Босго</b><span>Босгон дээр гишгэхгүй, зогсохгүй.</span></li>
+      <li><b>Нар зөв</b><span>Гэрт орсныхоо дараа нар зөв (цагийн зүүний дагуу) эргэж явна.</span></li>
+      <li><b>Багана</b><span>Хоёр баганын дундуур гарахгүй, баганыг түшихгүй.</span></li>
+      <li><b>Гал голомт</b><span>Гал руу хог хаяхгүй, галыг хурц иртэй зүйлээр оролдохгүй.</span></li>
+      <li><b>Хоймор</b><span>Хаалганы эсрэг тал — ахмад хүн, хүндэт зочны суудал.</span></li>
+    </ol>
+    <p class="inside-tip" id="inside-tip">Эд зүйлс дээр дарж үзээрэй · Чирж эргэн харна</p>
+  </section>
+
+  <!-- Зургийн горим (E) -->
+  <div id="photo-bar" class="photo-bar hidden" role="toolbar" aria-label="Зургийн горим">
+    <label class="pb-time"><span>Цаг</span><input type="range" id="pb-time" min="0" max="23.75" step="0.25"><output id="pb-time-out"></output></label>
+    <div class="seg seg-4 pb-season" role="radiogroup" aria-label="Улирал" id="pb-season"></div>
+    <button class="btn btn-primary" id="pb-save"><span data-ic="download"></span>Ил захидал</button>
+    <button class="icon-btn" id="pb-exit" aria-label="Зургийн горимоос гарах" data-tip="Гарах" data-ic="cross"></button>
+  </div>
 
   <!-- Мэдээллийн жижиг цонх -->
   <div id="toast" class="hidden" role="status"><b id="t-title"></b><span id="t-text"></span></div>
