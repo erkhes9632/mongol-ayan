@@ -2,6 +2,8 @@
 // DOM дээр ажиллана — 3D болон 2D хоёуланд. 3D үзэгдэлд хариу өгөх бол hooks.fx(stationId, title) (scene3d).
 import * as sfx from './audio.js';
 import { tr, fmt, observeTranslate } from './i18n.js';
+import { flagMarkup } from './soyombo-draw.js';
+import { ANIMAL_ICONS } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'mongol-ayan-actions';
@@ -23,7 +25,7 @@ const ACTIONS = {
   symbols: {
     title: 'Төрийн далбаа мандуулах', hint: 'Товчийг дараад барь — далбаа тугны оройд хүрэх хүртэл.',
     run(stage, done) {
-      stage.innerHTML = `<div class="a-pole"><div class="a-flag"></div></div><button class="btn btn-primary a-hold">Дараад барих</button>`;
+      stage.innerHTML = `<div class="a-pole"><div class="a-flag">${flagMarkup()}</div></div><button class="btn btn-primary a-hold">Дараад барих</button>`;
       const flag = stage.querySelector('.a-flag'), b = stage.querySelector('.a-hold');
       let p = 0, holding = false, last = 0;
       const flap = sfx.loopAt('flag', { x: 0, y: 0, z: 0 }, { vol: 0, ref: 50 }); // байрлалгүй мэт (ойр)
@@ -107,8 +109,8 @@ const ACTIONS = {
   animals: {
     title: 'Таван хошуу мал', hint: 'Нэрийг сонгоод, тохирох дүрсэн дээр дар.',
     run(stage, done) {
-      const A = [['Адуу', '🐎'], ['Үхэр', '🐂'], ['Тэмээ', '🐫'], ['Хонь', '🐑'], ['Ямаа', '🐐']];
-      stage.innerHTML = `<div class="a-match"><div class="a-col">${shuffle([...A]).map(([n]) => `<button class="a-name" data-n="${n}">${n}</button>`).join('')}</div><div class="a-col">${shuffle([...A]).map(([n, e]) => `<button class="a-ico" data-n="${n}" aria-label="Мал">${e}</button>`).join('')}</div></div><p class="a-msg" aria-live="polite"></p>`;
+      const A = ['Адуу', 'Үхэр', 'Тэмээ', 'Хонь', 'Ямаа'].map((n) => [n, ANIMAL_ICONS[n]]);
+      stage.innerHTML = `<div class="a-match"><div class="a-col">${shuffle([...A]).map(([n]) => `<button class="a-name" data-n="${n}">${n}</button>`).join('')}</div><div class="a-col">${shuffle([...A]).map(([n, e], k) => `<button class="a-ico" data-n="${n}" aria-label="${tr('Мал')} ${k + 1}">${e}</button>`).join('')}</div></div><p class="a-msg" aria-live="polite"></p>`;
       let sel = null, left = 5;
       stage.querySelectorAll('.a-name').forEach((b) => b.addEventListener('click', () => { stage.querySelectorAll('.a-name').forEach((x) => x.classList.remove('on')); sel = b; b.classList.add('on'); sfx.playTap(); }));
       stage.querySelectorAll('.a-ico').forEach((b) => b.addEventListener('click', () => {
@@ -195,15 +197,26 @@ const ACTIONS = {
   },
 };
 
+const CHECK = '<svg viewBox="0 0 48 48" width="56" height="56"><circle cx="24" cy="24" r="22" fill="currentColor" opacity=".16"/><circle class="ck-ring" cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5"/><path class="ck-tick" d="M14.5 24.5l6.5 6.5 13-14" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 /** Апп руу холбоно. buttonEl — карт доорх «Оролцох» товч */
 export function createActions({ ui, confetti, hooks = {} }) {
   const box = $('act'), stage = $('act-stage');
   observeTranslate(stage);
   let cleanup = null, lastFocus = null, currentId = null;
-  const close = () => { cleanup?.(); cleanup = null; stage.innerHTML = ''; box.classList.add('hidden'); lastFocus?.focus?.({ preventScroll: true }); };
+  const isOpen = () => !box.classList.contains('hidden');
+  const close = () => {
+    if (!isOpen()) return;
+    cleanup?.(); cleanup = null; stage.innerHTML = ''; box.classList.add('hidden');
+    const f = lastFocus; lastFocus = null;
+    if (f?.isConnected && !f.closest('[hidden]')) f.focus({ preventScroll: true });
+  };
   $('act-close').onclick = close;
-  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  // Esc нь фокус хаана ч байсан хаана (идэвхгүй болсон товч дээр фокус алдагддаг байв)
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { e.preventDefault(); e.stopImmediatePropagation(); close(); } }, true);
+  box.addEventListener('click', (e) => { if (e.target === box) close(); });
   return {
+    close, isOpen,
     has: (id) => !!ACTIONS[id],
     label: (id) => tr(ACTIONS[id]?.title),
     isDone: (id) => doneSet.has(id),
@@ -218,9 +231,13 @@ export function createActions({ ui, confetti, hooks = {} }) {
       stage.innerHTML = '';
       cleanup = a.run(stage, (msg) => {
         doneSet.add(currentId); save();
-        sfx.playReward(); confetti?.(24);
-        stage.insertAdjacentHTML('beforeend', `<p class="a-done" role="status">✦ ${tr(msg)}</p>`);
+        sfx.playSuccess(); confetti?.(36);
         stage.querySelectorAll('button:not(.a-again)').forEach((b) => (b.disabled = true));
+        stage.insertAdjacentHTML('beforeend', `<div class="a-done" role="status"><span class="a-done-ic" aria-hidden="true">${CHECK}</span><p>${tr(msg)}</p><button type="button" class="btn btn-primary a-finish">${tr('Дуусгах')}</button></div>`);
+        const fin = stage.querySelector('.a-finish');
+        fin.onclick = close;
+        fin.focus({ preventScroll: true });
+        fin.closest('.a-done').scrollIntoView({ block: 'nearest', behavior: document.documentElement.classList.contains('reduce-motion') ? 'auto' : 'smooth' });
         hooks.onDone?.(currentId);
       }, hooks) || null;
       $('act-close').focus({ preventScroll: true });

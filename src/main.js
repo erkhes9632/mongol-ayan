@@ -3,10 +3,10 @@
 import { ui, attachApp } from './app.js';
 import { webglSupport, REASON_TEXT } from './webgl.js';
 import { UI } from './icons.js';
-import { introLayers } from './landscape.js';
+import { introLayers, introGlowLayer } from './landscape.js';
 import { soyomboMarkup } from './soyombo-draw.js';
 import { resolveEnv } from './env.js';
-import { tr, translateDOM, takeResume, isEN, setLang } from './i18n.js';
+import { tr, translateDOM, takeResume, takeNoIntro, isEN, setLang } from './i18n.js';
 import '@fontsource/noto-sans-mongolian/mongolian-400.css';
 import '@fontsource/yeseva-one/cyrillic-400.css';
 import '@fontsource/yeseva-one/cyrillic-ext-400.css';
@@ -32,9 +32,10 @@ const reduced = isReduced();
 for (const id of ['intro-lead', 'fin-h']) { const el = $(id); el.innerHTML = tr(el.innerHTML.trim()); }
 translateDOM();
 const resume = takeResume();
+if (takeNoIntro()) document.documentElement.classList.add('no-intro-anim');
 {
   const lt = $('lang-toggle');
-  lt.textContent = isEN ? 'МН' : 'EN';
+  lt.textContent = isEN ? 'МОН' : 'EN';
   lt.lang = isEN ? 'mn' : 'en';
   lt.setAttribute('aria-label', isEN ? 'Монгол хэлээр' : 'Switch to English');
   lt.onclick = () => setLang(isEN ? 'mn' : 'en', false);
@@ -47,6 +48,8 @@ const resume = takeResume();
   // Тал хээрийн давхаргууд (хол → ойр), тус бүр өөр гүнтэй
   const land = $('intro-land');
   land.innerHTML = introLayers().map((l) => `<div class="layer" style="--d:${l.depth}">${l.svg}</div>`).join('');
+  const g = introGlowLayer();
+  $('intro-glow').innerHTML = `<div class="layer" style="--d:${g.depth}">${g.svg}</div>`;
   // Гарчгийг үсэг үсгээр нь гаргана
   let i = 0;
   document.querySelectorAll('#intro-title .w').forEach((w) => {
@@ -55,16 +58,16 @@ const resume = takeResume();
   // Бусад нь гарчгийн дараа дараалан
   [$('intro-lead'), document.querySelector('.intro-actions'), $('intro-hint'), $('start-2d')].forEach((el, k) => {
     el.classList.add('reveal');
-    el.style.setProperty('--delay', `${620 + k * 70}ms`);
+    el.style.setProperty('--delay', `${60 + k * 50}ms`);
   });
   document.querySelector('.intro-stats').classList.add('reveal');
-  document.querySelector('.intro-stats').style.setProperty('--delay', '900ms');
+  document.querySelector('.intro-stats').style.setProperty('--delay', '200ms');
   // Хулганы parallax (зөвхөн хулганатай төхөөрөмж)
   if (!reduced && matchMedia('(hover: hover)').matches) {
     let raf = 0;
     addEventListener('pointermove', (e) => {
       if (raf) return;
-      raf = requestAnimationFrame(() => { raf = 0; land.style.setProperty('--mx', ((e.clientX / innerWidth) * 2 - 1).toFixed(3)); });
+      raf = requestAnimationFrame(() => { raf = 0; const mx = ((e.clientX / innerWidth) * 2 - 1).toFixed(3); land.style.setProperty('--mx', mx); $('intro-glow').style.setProperty('--mx', mx); });
     }, { passive: true });
   }
 })();
@@ -108,6 +111,7 @@ async function start2D(reason) {
   $('scene').classList.add('hidden');
   const { createView2D } = await import('./view2d.js');
   const app = attachApp(createView2D());
+  document.title = tr('Монгол Аян — Монгол соёлоор аялах аялал');
   $('intro-hint').textContent = tr('Мэдээллийг уншиж, сорил өгөөд шагай цуглуулаарай.');
   $('intro-lead').innerHTML = tr('Монгол соёлын 10 өртөөгөөр аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!');
   $('webgl-msg').classList.toggle('hidden', reason === 'forced');

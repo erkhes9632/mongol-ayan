@@ -11,6 +11,9 @@ const BARS = 'M90 270h50v240H90zm170 0h50v240h-50zm-110 0h100l-50 30zm0 40h100v2
 // Арга билгийн хоосон хэсэг (S шугам ба хоёр нүд)
 const YINYANG_CUT = 'M200 334a29.5 29.5 0 0 1 0 59 23.5 23.5 0 0 0 0 47v6a29.5 29.5 0 0 1 0-59 23.5 23.5 0 0 0 0-47z';
 
+/** Албан ёсны өнгө (Wikimedia Commons Flag_of_Mongolia.svg) */
+export const FLAG = { red: '#c4272f', blue: '#015197', gold: '#f9cf02' };
+
 /** Соёмбо SVG (дэвсгэр тунгалаг). viewBox нь зөвхөн Соёмбын хүрээ. */
 export function soyomboMarkup(fill = 'currentColor', cls = 'soyombo') {
   const id = 'sy' + Math.random().toString(36).slice(2, 7);
@@ -46,9 +49,15 @@ export function drawSoyombo(ctx, x, y, h, color = '#f5c518') {
 /** Төрийн далбаа: 1:2, гурван тэнцүү босоо хэсэг, Соёмбо ишний талын улаан хэсэгт. */
 export function drawFlag(ctx, w) {
   const k = w / 1200;
-  ctx.fillStyle = '#da2032'; ctx.fillRect(0, 0, w, w / 2);
-  ctx.fillStyle = '#0066b2'; ctx.fillRect(400 * k, 0, 400 * k, w / 2);
-  drawSoyombo(ctx, 90 * k, 60 * k, 450 * k, '#ffd300');
+  ctx.fillStyle = FLAG.red; ctx.fillRect(0, 0, w, w / 2);
+  ctx.fillStyle = FLAG.blue; ctx.fillRect(400 * k, 0, 400 * k, w / 2);
+  drawSoyombo(ctx, 90 * k, 60 * k, 450 * k, FLAG.gold);
+}
+
+/** Төрийн далбаа SVG (1200×600, Соёмбо ишний талын улаан хэсэгт; дүрс, гар оролцоонд). */
+export function flagMarkup(cls = 'flag-svg') {
+  const sy = soyomboMarkup(FLAG.gold, '').replace(/^<svg[^>]*>/, '<svg x="86" y="56" width="228" height="458" viewBox="86 56 228 458">');
+  return `<svg class="${cls}" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="1200" height="600" fill="${FLAG.red}"/><rect x="400" width="400" height="600" fill="${FLAG.blue}"/>${sy}</svg>`;
 }
 
 export function soyomboSVG(color = '#f5c518') {

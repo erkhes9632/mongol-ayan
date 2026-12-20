@@ -97,6 +97,8 @@ button { font-family: inherit; }
 .intro-sky::before { content: ''; position: absolute; inset: 0 0 40% 0; pointer-events: none; opacity: var(--s2-stars); background-image: var(--stars); background-size: var(--stars-size); }
 .i-near { fill: var(--s2-near-a); }
 .intro-dark { position: absolute; inset: 0; pointer-events: none; background: rgba(10, 20, 38, var(--s2-dark-o)); }
+.intro-glow { pointer-events: none; opacity: var(--s2-glow, 0); transition: opacity 2.5s ease; }
+.intro-land.intro-glow::after { display: none; }
 .intro-land svg path { transition: fill 2.5s ease, opacity 2.5s ease; }
 /* Нар жаргах хаяаны зөөлөн туяа */
 .intro-sky::after { content: ''; position: absolute; left: 0; right: 0; top: 40%; height: 30%;
@@ -128,13 +130,15 @@ button { font-family: inherit; }
 .intro-title .w2 { color: var(--c-gold-300); padding-left: 1.1em; display: flex; align-items: flex-end; }
 .intro-title .w2::after { content: ''; flex: 1; min-width: .8em; height: 14px; margin: 0 0 .16em .3em;
   background: var(--orn-key) repeat-x left center / 28px 14px; opacity: .9; }
-.intro-title .ch { display: inline-block; opacity: 0; transform: translateY(.35em) rotate(3deg); filter: blur(6px);
-  animation: chIn var(--dur-4) var(--ease) forwards; animation-delay: calc(240ms + var(--i) * 55ms); }
+.intro-title .ch { display: inline-block; opacity: .25; transform: translateY(.18em); filter: blur(2px);
+  animation: chIn 340ms var(--ease) both; animation-delay: calc(var(--i) * 18ms); }
 @keyframes chIn { to { opacity: 1; transform: none; filter: none; } }
 .lead { font-size: var(--fs-18); line-height: var(--lh-body); max-width: 36ch; margin: 0 0 var(--sp-6); opacity: .92; }
 .lead b { color: var(--c-gold-300); font-weight: 650; }
 .intro-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-4); }
-.reveal { opacity: 0; transform: translateY(12px); animation: up var(--dur-4) var(--ease) forwards; animation-delay: var(--delay, 700ms); }
+.reveal { opacity: .15; transform: translateY(8px); animation: up 320ms var(--ease) both; animation-delay: var(--delay, 100ms); }
+/* Хэл солисны дараа нээлтийг дахин тоглуулахгүй */
+html.no-intro-anim .intro .ch, html.no-intro-anim .intro .reveal, html.no-intro-anim .intro .mongol-v { animation: none !important; opacity: 1; transform: none; filter: none; clip-path: none; }
 @keyframes up { to { opacity: 1; transform: none; } }
 #start.is-loading { --bg: rgba(246, 240, 228, .14); --fg: var(--text-on-ink); opacity: 1; }
 #start.is-loading::before { content: ''; position: absolute; inset: 0; border-radius: inherit;
@@ -153,7 +157,7 @@ button { font-family: inherit; }
 .intro-script { grid-column: 10 / 12; grid-row: 2; align-self: center; justify-self: center; display: flex; gap: var(--sp-4); align-items: stretch; }
 .intro-script::before { content: ''; width: 1px; background: linear-gradient(transparent, var(--c-gold-500), transparent); }
 .intro-script .mongol-v { font-size: clamp(44px, 6vw, 84px); color: var(--c-felt-100); text-shadow: 0 4px 24px rgba(8, 29, 54, .5);
-  clip-path: inset(0 0 100% 0); animation: unroll 900ms var(--ease) 500ms forwards; }
+  clip-path: inset(0 0 100% 0); animation: unroll 480ms var(--ease) 80ms forwards; }
 @keyframes unroll { to { clip-path: inset(0 0 0 0); } }
 .intro-stats { grid-column: 9 / -1; grid-row: 3; align-self: end; justify-self: end; display: flex; gap: var(--sp-8); margin: 0; }
 .intro-stats div { display: grid; }
@@ -191,7 +195,6 @@ button { font-family: inherit; }
 .slot.got > span { background: var(--c-gold-500); border-color: var(--c-gold-500); }
 .slot.got .st-ic { width: 20px; height: 20px; }
 .slot.cur > span { background: var(--c-felt-100); color: var(--c-earth-900); border-color: var(--c-felt-100); transform: scale(1.18); }
-.slot.cur::after { content: ''; position: absolute; bottom: 2px; width: 6px; height: 6px; transform: rotate(45deg); background: var(--c-gold-500); }
 .hud-right { display: flex; align-items: center; gap: var(--sp-2); flex: none; }
 .counter { display: inline-flex; align-items: center; gap: var(--sp-1); height: 32px; padding: 0 var(--sp-3); border-radius: var(--r-pill);
   background: rgba(246, 240, 228, .08); font: 600 var(--fs-14)/1 var(--font-body); white-space: nowrap; color: var(--c-felt-100); }
@@ -339,6 +342,13 @@ button { font-family: inherit; }
   background: var(--surface); box-shadow: var(--sh-3); animation: itemIn var(--dur-3) var(--ease); }
 .menu-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-3); }
 .menu-box h2 { font: 400 var(--fs-32)/1 var(--font-display); color: var(--brand); }
+/* Цэсний түргэн үйлдэл: дуу, зургийн горим, тохиргоо (утсанд дээд мөрөнд багтдаггүй) */
+.menu-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); margin: 0 0 var(--sp-4); }
+.qa { display: grid; justify-items: center; gap: 6px; min-height: 72px; padding: var(--sp-2); border-radius: 14px; border: 1px solid var(--line); background: var(--surface-raised); color: var(--text); font: 600 var(--fs-14)/1.2 var(--font-body); cursor: pointer; text-align: center; align-content: center; }
+.qa .ic { width: 24px; height: 24px; color: var(--brand); }
+.qa:hover { border-color: var(--c-gold-500); }
+.qa.is-off .ic { color: var(--text-muted); }
+.qa[aria-pressed="true"] { background: color-mix(in oklab, var(--surface-raised), var(--c-gold-500) 14%); }
 #menu-list { list-style: none; padding: 0; margin: 0; counter-reset: st; }
 #menu-list li { display: grid; grid-template-columns: 44px 1fr 36px 28px; gap: var(--sp-3); align-items: center; min-height: 56px; padding: var(--sp-2) var(--sp-2);
   border-bottom: 1px solid var(--line); cursor: pointer; transition: background-color var(--dur-1) var(--ease), padding var(--dur-2) var(--ease); }
@@ -518,7 +528,7 @@ html.reduce-motion .s2-wx { animation: none !important; }
   #card.fit { max-height: calc(100% - var(--hud-h) - var(--sp-2)); }
   #card.quiz-mode #progress { display: none; }
   @keyframes sheetIn { from { transform: translateY(40%); } }
-  .sheet-grab { display: grid; place-items: center; height: 24px; flex: none; cursor: grab; touch-action: none; }
+  .sheet-grab { display: grid; place-items: center; height: 44px; margin-bottom: -16px; position: relative; z-index: 1; flex: none; cursor: grab; touch-action: none; }
   .sheet-grab i { width: 40px; height: 4px; border-radius: var(--r-pill); background: var(--c-felt-300); }
   .card-head { padding: 0 var(--sp-4) var(--sp-2); touch-action: none; grid-template-columns: auto 1fr auto; }
   .card-num { font-size: 44px; }
@@ -556,6 +566,8 @@ html.reduce-motion .s2-wx { animation: none !important; }
   #stage2d.touring .s2-hills { bottom: calc(var(--card-h, 52vh) - 30px); transition: bottom var(--dur-3) var(--ease); }
   .s2-icon { width: 84px; height: 84px; }
   .s2-num { font-size: var(--fs-32); margin-top: var(--sp-2); }
+  /* Утсанд гарчиг самбарт л байна (давхардуулахгүй) */
+  .s2-title, .s2-sub { display: none; }
   .s2-script { font-size: 34px; }
 }
 @media (max-width: 760px) and (max-height: 700px) { .intro-stats { display: none; } }
@@ -573,7 +585,9 @@ html.reduce-motion .intro-land .layer { transform: none !important; }
 
 /* ---------- Гар оролцоо (actions.js) ---------- */
 .act-btn { gap: var(--sp-2); white-space: nowrap; }
-.act-btn.done .act-ic::after { content: '✓'; margin-left: 2px; color: var(--c-gold-500, #c9a24a); }
+.act-ic { position: relative; display: inline-grid; }
+.act-ic .ic { width: 20px; height: 20px; }
+.act-btn.done .act-ic::after { content: ''; position: absolute; right: -5px; bottom: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--c-gold-500, #c9a24a) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/9px no-repeat; }
 .overlay.act { display: grid; place-items: end center; }
 .overlay.act.hidden { display: none; }
 .act-box { width: min(560px, 100%); max-height: 92vh; overflow: auto; background: var(--surface, #f6f0e4); color: var(--text, #22180f); border-radius: 20px 20px 0 0; padding: var(--sp-4) var(--sp-5) max(var(--sp-5), var(--safe-b, 0px)); box-shadow: 0 -10px 40px rgba(8, 20, 36, .3); }
@@ -582,12 +596,20 @@ html.reduce-motion .intro-land .layer { transform: none !important; }
 .act-stage { display: grid; gap: var(--sp-3); justify-items: center; text-align: center; }
 .act-stage .btn { min-height: 48px; min-width: 160px; }
 .a-msg { min-height: 1.4em; margin: 0; font-size: var(--fs-16); color: var(--text-muted, #6b5744); }
-.a-done { margin: var(--sp-2) 0 0; padding: var(--sp-3) var(--sp-4); border-radius: 12px; background: rgba(201, 162, 74, .16); color: var(--text); font-weight: 600; animation: itemIn var(--dur-3, .3s) var(--ease, ease) backwards; }
+.a-done { display: grid; justify-items: center; gap: var(--sp-2); width: 100%; margin: var(--sp-2) 0 0; padding: var(--sp-4); border-radius: 16px; background: rgba(201, 162, 74, .16); color: var(--text); animation: doneIn 420ms cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.a-done p { margin: 0; font-weight: 600; font-size: var(--fs-16); line-height: 1.4; }
+.a-done-ic { color: #3f7a3a; display: grid; }
+.a-done-ic .ck-ring { stroke-dasharray: 126; stroke-dashoffset: 126; animation: ckDraw 500ms 80ms var(--ease, ease) forwards; transform-origin: center; }
+.a-done-ic .ck-tick { stroke-dasharray: 32; stroke-dashoffset: 32; animation: ckDraw 320ms 420ms var(--ease, ease) forwards; }
+.a-done .a-finish { min-width: 180px; }
+@keyframes doneIn { from { opacity: 0; transform: scale(.9) translateY(8px); } }
+@keyframes ckDraw { to { stroke-dashoffset: 0; } }
 .a-note { font-size: var(--fs-16); color: var(--text-muted); margin: 0; line-height: 1.4; }
 /* далбаа */
 .a-pole { position: relative; width: 140px; height: 200px; }
 .a-pole::before { content: ''; position: absolute; left: 20px; top: 0; bottom: 0; width: 5px; border-radius: 3px; background: linear-gradient(90deg, #d8d6d0, #9a988f); }
-.a-flag { position: absolute; left: 25px; bottom: 0; width: 96px; height: 46px; background: linear-gradient(90deg, #c4272f 33.3%, #015197 33.3% 66.6%, #c4272f 66.6%); border-radius: 0 3px 3px 0; transition: bottom .1s linear; animation: wave 1.4s ease-in-out infinite alternate; transform-origin: left center; }
+.a-flag { position: absolute; left: 25px; bottom: 0; width: 96px; height: 48px; border-radius: 0 2px 2px 0; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.18); transition: bottom .1s linear; animation: wave 1.4s ease-in-out infinite alternate; transform-origin: left center; }
+.a-flag .flag-svg { display: block; width: 100%; height: 100%; }
 @keyframes wave { to { transform: skewY(-3deg) scaleX(.97); } }
 /* морин хуур */
 .a-pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); width: 100%; }
@@ -611,7 +633,9 @@ html.reduce-motion .intro-land .layer { transform: none !important; }
 .a-match { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); width: 100%; }
 .a-col { display: grid; gap: var(--sp-2); }
 .a-name, .a-ico, .a-chip { min-height: 48px; border-radius: 12px; border: 2px solid transparent; background: var(--surface-sunk, rgba(34, 24, 15, .07)); color: inherit; font: 600 var(--fs-16, 1rem) var(--font-body); cursor: pointer; }
-.a-ico { font-size: 28px; }
+.a-ico { display: grid; place-items: center; padding: 4px; color: #6b4a2e; }
+.a-ico .beast { width: 64px; height: 44px; }
+.a-ico.ok { color: #3f7a3a; }
 .a-name.on { border-color: var(--brand, #0f2a4a); }
 .ok { background: rgba(90, 140, 70, .25) !important; } .no { animation: shake .35s; background: rgba(194, 59, 42, .18) !important; }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
@@ -694,7 +718,6 @@ kbd { display: inline-grid; place-items: center; min-width: 28px; height: 28px; 
   #hud { padding: max(var(--sp-2), var(--safe-t)) var(--sp-3) 0; padding-left: max(var(--sp-3), env(safe-area-inset-left)); padding-right: max(var(--sp-3), env(safe-area-inset-right)); }
   #hud .brand { flex: 0 1 auto; height: 44px; padding: 0 var(--sp-3) 0 var(--sp-2); }
   #hud .hud-right { margin-left: auto; }
-  #hud #btn-sound { display: none; } /* Мобайлд дуу Тохиргоонд */
   #card #progress { background: transparent; border-top: 1px solid var(--line); }
   #card #progress .slot > span { background: var(--surface-raised); color: var(--text); border-color: var(--line); }
   #card #progress .slot.got > span { background: var(--c-gold-500); border-color: var(--c-gold-500); }
@@ -711,7 +734,10 @@ kbd { display: inline-grid; place-items: center; min-width: 28px; height: 28px; 
 #hud .slot.got > span { background: var(--c-gold-500); border-color: var(--c-gold-500); }
 #hud .slot.cur > span { background: var(--c-felt-100); color: var(--c-earth-900); border-color: var(--c-felt-100); }
 .seg.seg-5 { grid-template-columns: repeat(5, 1fr); }
-.card-foot .btn { white-space: nowrap; }
+.card-foot .btn { white-space: nowrap; min-height: var(--tap); }
+.card-foot .btn.icon-only, .card-foot .act-btn { flex: none; min-width: var(--tap); }
+/* Утсанд өртөөний дугаар томхон (товшилтын талбай 44 px) */
+@media (max-width: 760px) { #card #progress .slot > span { width: 34px; height: 34px; font-size: var(--fs-14); } }
 @media (max-width: 420px) {
   .card-foot .act-btn .act-l { display: none; } /* Зөвхөн дүрс: «Сорил»-д зай */
   .card-foot .act-btn { padding: 0 var(--sp-3); }
@@ -784,10 +810,21 @@ body.in-ger .s2-center { opacity: 0; pointer-events: none; }
   #hud .logo { overflow: hidden; text-overflow: ellipsis; }
   #hud .hud-right { flex: none; }
 }
-@media (max-width: 400px) {
+@media (max-width: 480px) {
   #hud { gap: 6px; }
-  #hud .hud-right .icon-btn { width: 40px; }
-  #hud .logo { font-size: 17px; }
+  /* Нарийн дэлгэц: брэнд нь зөвхөн Соёмбо, товч бүр 44 px хэвээр */
+  #hud .logo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #hud .brand { padding: 0 var(--sp-2); }
+  #hud .hud-right { gap: 0; }
   #hud .counter { padding: 0 6px 0 10px; }
 }
 @media (max-width: 400px) { #hud .counter .of { display: none; } #hud .counter { padding: 0 4px 0 10px; } }
+
+/* ---------- Гүйлгэх зурвас: нимгэн, бөөрөнхий, сэдвийн өнгөтэй ---------- */
+.card-body, .menu-box, .act-box, .finale-grid, .inside, #prefs .menu-box, .inside-plan {
+  scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--c-gold-500, #c9a24a) 70%, transparent) transparent; }
+.card-body::-webkit-scrollbar, .menu-box::-webkit-scrollbar, .act-box::-webkit-scrollbar, .finale-grid::-webkit-scrollbar, .inside::-webkit-scrollbar { width: 8px; height: 8px; }
+.card-body::-webkit-scrollbar-track, .menu-box::-webkit-scrollbar-track, .act-box::-webkit-scrollbar-track, .finale-grid::-webkit-scrollbar-track, .inside::-webkit-scrollbar-track { background: transparent; margin: 12px 0; }
+.card-body::-webkit-scrollbar-thumb, .menu-box::-webkit-scrollbar-thumb, .act-box::-webkit-scrollbar-thumb, .finale-grid::-webkit-scrollbar-thumb, .inside::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--c-gold-500, #c9a24a) 60%, transparent); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+.card-body::-webkit-scrollbar-thumb:hover, .menu-box::-webkit-scrollbar-thumb:hover, .act-box::-webkit-scrollbar-thumb:hover { background-color: var(--c-gold-500, #c9a24a); }

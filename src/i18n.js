@@ -20,7 +20,7 @@ export const tr = (s) => (isEN && s != null ? EN[s] ?? EN[String(s).trim()] ?? s
 export const fmt = (s, vars = {}) => tr(s).replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
 
 export function setLang(l, resume = true) {
-  try { localStorage.setItem(KEY, l); if (resume) sessionStorage.setItem('mongol-ayan-resume', '1'); } catch { /* */ }
+  try { localStorage.setItem(KEY, l); if (resume) sessionStorage.setItem('mongol-ayan-resume', '1'); else sessionStorage.setItem('mongol-ayan-nointro', '1'); } catch { /* */ }
   const u = new URL(location.href);
   u.searchParams.delete('lang');
   location.replace(u.toString());
@@ -28,6 +28,11 @@ export function setLang(l, resume = true) {
 /** Хэл солисны дараа нүүр хуудсыг алгасаж аялал руу шууд орох эсэх */
 export function takeResume() {
   try { const r = sessionStorage.getItem('mongol-ayan-resume') === '1'; sessionStorage.removeItem('mongol-ayan-resume'); return r; } catch { return false; }
+}
+
+/** Нүүр хуудсан дээр хэл солисон бол нээлтийн хөдөлгөөнийг дахин тоглуулахгүй */
+export function takeNoIntro() {
+  try { const r = sessionStorage.getItem('mongol-ayan-nointro') === '1'; sessionStorage.removeItem('mongol-ayan-nointro'); return r; } catch { return false; }
 }
 
 const ATTRS = ['aria-label', 'data-tip', 'placeholder', 'title', 'alt'];

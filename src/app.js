@@ -437,9 +437,20 @@ export function attachApp(view) {
   }
 
   // ---------- Цэс ----------
-  let lastFocus = null;
-  function openOverlay(id) { lastFocus = document.activeElement; $(id).classList.remove('hidden'); }
-  function closeOverlay(id) { $(id).classList.add('hidden'); lastFocus?.focus?.({ preventScroll: true }); }
+  // Харилцах цонх бүр өөрийг нээсэн товчоо санана; хаахад фокус тэр рүү буцна
+  const opener = {};
+  function openOverlay(id, from) {
+    const el = $(id);
+    if (el.classList.contains('hidden')) opener[id] = from || document.activeElement;
+    el.classList.remove('hidden');
+  }
+  function closeOverlay(id, refocus = true) {
+    const el = $(id);
+    if (el.classList.contains('hidden')) return;
+    el.classList.add('hidden');
+    const f = opener[id]; opener[id] = null;
+    if (refocus && f?.isConnected && f.offsetParent !== null) f.focus({ preventScroll: true });
+  }
   // Тохиргоо: графикийн чанар (зөвхөн 3D)
   const Q_LABELS = { auto: tr('Авто'), low: tr('Бага'), medium: tr('Дунд'), high: tr('Өндөр') };
   function renderSettings() {
@@ -494,6 +505,7 @@ export function attachApp(view) {
   // Бодит цагийн горимд 30 секунд тутам (atmos нь бага өөрчлөлтийг алгасна)
   setInterval(() => { if (envPref.time === 'real' || envPref.season === 'auto') pushEnv(); }, 30000);
   function segment(el, items, current, onPick) {
+    const had = el.contains(document.activeElement);
     el.innerHTML = '';
     for (const [k, label] of items) {
       const b = document.createElement('button');
@@ -504,10 +516,12 @@ export function attachApp(view) {
       b.onclick = () => onPick(k);
       el.appendChild(b);
     }
+    if (had) el.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
   }
   function renderEnv() {
     const range = $('env-time');
     if (document.activeElement !== range) range.value = String(Math.round(env.hour * 4) / 4 % 24);
+    range.setAttribute('aria-valuetext', fmtHour(env.hour));
     $('env-time-out').textContent = `${fmtHour(env.hour)} · ${PHASE_NAMES[env.phase]}`;
     $('env-real').setAttribute('aria-pressed', String(envPref.time === 'real'));
     segment($('season-seg'), [['auto', tr('Авто')], ...SEASONS.map((k) => [k, SEASON_NAMES[k]])], envPref.season, (k) => {
@@ -523,13 +537,17 @@ export function attachApp(view) {
       ? fmt('Улаанбаатарын одоогийн цаг: {s}, {w}. Өөр цаг, улиралд өөр нууц ✦ нээгдэнэ.', { s: SEASON_NAMES[env.season].toLowerCase(), w: WEATHER_NAMES[env.weather].toLowerCase() })
       : fmt('{s}, {w}. «Одоо» дарвал бодит цаг руу буцна. Өөр цаг, улиралд өөр нууц ✦ нээгдэнэ.', { s: SEASON_NAMES[env.season], w: WEATHER_NAMES[env.weather].toLowerCase() });
   }
-  $('env-time').addEventListener('input', (e) => {
+  // input ба change хоёуланг сонсоно (зарим браузер, туслах технологи зөвхөн change илгээдэг)
+  const onTime = (e) => {
     envPref.time = +e.target.value;
     env = resolveEnv();
     $('env-time-out').textContent = `${fmtHour(env.hour)} · ${PHASE_NAMES[env.phase]}`;
+    e.target.setAttribute('aria-valuetext', fmtHour(env.hour));
     $('env-real').setAttribute('aria-pressed', 'false');
-    pushSoon();
-  });
+    if (e.type === 'change') pushEnv(); else pushSoon();
+  };
+  $('env-time').addEventListener('input', onTime);
+  $('env-time').addEventListener('change', onTime);
   $('env-real').onclick = () => { envPref.time = 'real'; envPref.season = 'auto'; envPref.weather = 'auto'; pushEnv(); renderEnv(); };
   pushEnv(); // 3D нь үүсэхдээ аль хэдийн тохируулсан (atmos ижил нөхцлийг алгасна)
 
@@ -607,7 +625,7 @@ export function attachApp(view) {
     segment($('lang-seg'), [['mn', 'Монгол'], ['en', 'English']], LANG, (k) => { if (k !== LANG) setLang(k); });
     segment($('motion-seg'), [['auto', tr('Авто')], ['reduce', tr('Багасгах')], ['full', tr('Бүтэн')]], motionPref(), (k) => { setMotion(k); renderPrefs(); });
     segment($('sound-seg'), [['on', tr('Асаалттай')], ['off', tr('Унтраалттай')]], sfx.isMuted() ? 'off' : 'on', (k) => {
-      sfx.unlock(); sfx.setMuted(k === 'off'); saveSoundOn(k === 'on'); syncSound(); renderPrefs(); sfx.playTap();
+      if ((k === 'on') === sfx.isMuted()) toggleSound(k === 'on');
     });
   }
   function openPrefs() {
@@ -635,9 +653,13 @@ export function attachApp(view) {
     view.relayout();
   };
   $('btn-photo').onclick = () => hooks.photo(true);
-  $('prefs-photo').onclick = () => { closeOverlay('prefs'); hooks.photo(true); };
+  $('prefs-photo').onclick = () => { closeOverlay('prefs', false); hooks.photo(true); };
+  $('menu-photo').onclick = () => { closeOverlay('menu', false); hooks.photo(true); };
+  $('menu-prefs').onclick = () => openPrefs();
   $('pb-exit').onclick = () => hooks.photo(false);
-  $('pb-time').addEventListener('input', (e) => { envPref.time = +e.target.value; env = resolveEnv(); $('pb-time-out').textContent = fmtHour(env.hour); pushSoon(); });
+  const onPbTime = (e) => { envPref.time = +e.target.value; env = resolveEnv(); $('pb-time-out').textContent = fmtHour(env.hour); e.target.setAttribute('aria-valuetext', fmtHour(env.hour)); pushSoon(); };
+  $('pb-time').addEventListener('input', onPbTime);
+  $('pb-time').addEventListener('change', onPbTime);
   $('pb-save').onclick = async () => {
     const b = $('pb-save');
     b.disabled = true;
@@ -718,16 +740,24 @@ export function attachApp(view) {
   $('btn-map').onclick = showOverview;
   $('menu-close').onclick = () => closeOverlay('menu');
   $('menu').onclick = (e) => { if (e.target.id === 'menu') closeOverlay('menu'); };
-  sfx.setMuted(!loadSoundOn());
-  const syncSound = () => {
-    const off = sfx.isMuted();
-    $('btn-sound').innerHTML = off ? UI.soundOff : UI.soundOn;
-    $('btn-sound').setAttribute('aria-label', tr(off ? 'Дуу асаах' : 'Дуу хаах'));
-    $('btn-sound').dataset.tip = tr(off ? 'Дуу асаах' : 'Дуу хаах');
-    $('btn-sound').setAttribute('aria-pressed', String(!off));
+  // Дуу: нэг эх сурвалж (audio.js muted). Товч, Тохиргоо, мобайл цэс бүгд onMute-аар шинэчлэгдэнэ.
+  const toggleSound = (on = sfx.isMuted()) => { sfx.unlock(); sfx.setMuted(!on); saveSoundOn(on); if (on) sfx.playTap(); };
+  const syncSound = (off) => {
+    document.querySelectorAll('.js-sound').forEach((b) => {
+      const ic = b.querySelector('.snd-ic') || b;
+      ic.innerHTML = off ? UI.soundOff : UI.soundOn;
+      const lab = tr(off ? 'Дуу унтраалттай' : 'Дуу асаалттай');
+      b.setAttribute('aria-label', tr('Дуу'));
+      b.setAttribute('aria-pressed', String(!off));
+      b.dataset.tip = lab;
+      b.classList.toggle('is-off', off);
+      const l = b.querySelector('.snd-l'); if (l) l.textContent = lab;
+    });
+    if (!$('prefs').classList.contains('hidden')) renderPrefs();
   };
-  $('btn-sound').onclick = () => { sfx.unlock(); sfx.setMuted(!sfx.isMuted()); saveSoundOn(!sfx.isMuted()); syncSound(); sfx.playTap(); };
-  syncSound();
+  document.querySelectorAll('.js-sound').forEach((b) => (b.onclick = () => toggleSound()));
+  sfx.setMuted(!loadSoundOn());
+  sfx.onMute(syncSound);
   // Анхны даралт/товчлуураар дуу эхэлнэ (хөтчийн autoplay дүрэм). Товч бүрт зөөлөн модон «тог».
   const firstGesture = () => { sfx.unlock(); sfx.ambience.set(env); };
   addEventListener('pointerdown', firstGesture, { once: true, capture: true });
@@ -752,6 +782,7 @@ export function attachApp(view) {
   }
   $('cert-name').oninput = (e) => { saveName(e.target.value); redrawCert(); };
   $('cert-close').onclick = () => closeOverlay('cert');
+  $('cert').addEventListener('click', (e) => { if (e.target.id === 'cert') closeOverlay('cert'); });
   // Шинээр эхлэх: confirm() биш, хоёр дахь даралтаар баталгаажуулна
   $('cert-reset').onclick = (e) => {
     const b = e.currentTarget;

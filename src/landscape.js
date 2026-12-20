@@ -98,3 +98,9 @@ export function introLayers() {
     { depth: 1, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><path d="${P(0.4, 585, 36)}" class="i-near"/></svg>` },
   ];
 }
+/** Шөнө гэрийн хаалга, тоононоос тусах дулаан гэрэл — харанхуйлах давхаргын дээр (introLayers-ийн гэртэй ижил байрлал) */
+export function introGlowLayer() {
+  const W = 2400, H = 600;
+  const door = (x, y, s) => `<ellipse cx="${x}" cy="${y - 6 * s}" rx="${34 * s}" ry="${24 * s}" fill="url(#igGlow)"/><rect x="${x - 3.8 * s}" y="${y - 10.6 * s}" width="${7.6 * s}" height="${10.6 * s}" fill="#ffc87a"/><ellipse cx="${x}" cy="${y - 25.5 * s}" rx="${9 * s}" ry="${4 * s}" fill="url(#igGlow)" opacity=".7"/>`;
+  return { depth: 0.5, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><defs><radialGradient id="igGlow"><stop offset="0" stop-color="#ffd08a"/><stop offset=".35" stop-color="#ffa257" stop-opacity=".55"/><stop offset="1" stop-color="#ff9f55" stop-opacity="0"/></radialGradient></defs>${door(1640, 452, 1.05)}${door(1716, 457, 0.72)}</svg>` };
+}

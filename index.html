@@ -28,6 +28,7 @@
     <div class="intro-sky" aria-hidden="true"><i class="intro-sun"></i></div>
     <div class="intro-land" id="intro-land" aria-hidden="true"></div>
     <div class="intro-dark s2-wx-host" aria-hidden="true"><div class="s2-wx"></div></div>
+    <div class="intro-land intro-glow" id="intro-glow" aria-hidden="true"></div>
     <div class="intro-grid">
       <div class="intro-mark"><span id="intro-soyombo" class="intro-soyombo"></span><span>Монгол соёлын аялал</span><button id="lang-toggle" class="lang-toggle" lang="en" aria-label="Switch to English">EN</button></div>
       <div class="intro-copy">
@@ -65,7 +66,7 @@
       <div id="found-total" class="counter found-total" title="Нээлт"></div>
       <button id="btn-map" class="icon-btn" data-tip="Тойм зураг" aria-label="Тойм зураг" data-ic="map"></button>
       <button id="btn-photo" class="icon-btn" data-tip="Зургийн горим" aria-label="Зургийн горим" data-ic="camera"></button>
-      <button id="btn-sound" class="icon-btn" data-tip="Дуу" aria-label="Дуу"></button>
+      <button id="btn-sound" class="icon-btn js-sound" data-tip="Дуу" aria-label="Дуу"></button>
       <button id="btn-settings" class="icon-btn" data-tip="Тохиргоо" aria-label="Тохиргоо" data-ic="gear"></button>
       <button id="btn-menu" class="icon-btn" data-tip="Бүх өртөө" aria-label="Бүх өртөө" data-ic="menu"></button>
     </div>
@@ -88,7 +89,7 @@
     <div class="card-body" id="c-body"></div>
     <div class="card-foot">
       <button id="prev" class="btn ghost icon-only" data-tip="Өмнөх" aria-label="Өмнөх өртөө" data-ic="left"></button>
-      <button id="act-btn" class="btn ghost act-btn" hidden><span class="act-ic" aria-hidden="true">✋</span><span class="act-l">Оролцох</span></button>
+      <button id="act-btn" class="btn ghost act-btn" hidden><span class="act-ic" aria-hidden="true" data-ic="tap"></span><span class="act-l">Оролцох</span></button>
       <button id="quiz-btn" class="btn btn-primary">Сорил</button>
       <button id="next" class="btn ghost icon-only" data-tip="Дараах" aria-label="Дараагийн өртөө" data-ic="right"></button>
     </div>
@@ -133,6 +134,11 @@
   <div id="menu" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="menu-h">
     <div class="menu-box">
       <div class="menu-top"><h2 id="menu-h">Өртөөнүүд</h2><button class="icon-btn quiet" id="menu-close" aria-label="Хаах" data-tip="Хаах" data-ic="cross"></button></div>
+      <div class="menu-quick">
+        <button type="button" class="qa js-sound"><span class="snd-ic"></span><span class="snd-l">Дуу</span></button>
+        <button type="button" class="qa" id="menu-photo"><span data-ic="camera"></span><span>Зургийн горим</span></button>
+        <button type="button" class="qa" id="menu-prefs"><span data-ic="gear"></span><span>Тохиргоо</span></button>
+      </div>
       <ol id="menu-list"></ol>
     </div>
   </div>

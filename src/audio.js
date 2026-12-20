@@ -47,7 +47,10 @@ export function unlock() {
   ambience.kick();
 }
 export const isUnlocked = () => unlocked;
-export function setMuted(m) { muted = m; applyMix(); if (!m) ambience.kick(); }
+const muteSubs = new Set();
+/** Дууны төлөвийн нэг эх сурвалж: өөрчлөгдөх бүрд бүх товч/цэс шинэчлэгдэнэ */
+export function onMute(fn) { muteSubs.add(fn); fn(muted); return () => muteSubs.delete(fn); }
+export function setMuted(m) { muted = !!m; applyMix(); if (!m) ambience.kick(); muteSubs.forEach((f) => f(muted)); }
 export function isMuted() { return muted; }
 export const getMix = () => ({ ...mix });
 export function setMix(k, v) {
@@ -214,6 +217,8 @@ export const playTap = () => play('ui-tap', { bus: 'ui', vol: 0.8, jitter: 0.08 
 export const playClick = () => play('ui-tap', { bus: 'ui', vol: 0.6, rate: 1.15 });
 export const playCorrect = () => { play('ui-tap', { bus: 'ui', vol: 0.9, rate: 1.3 }); play('ui-tap', { bus: 'ui', vol: 0.7, rate: 1.6, delay: 0.09 }); };
 export const playWrong = () => play('ui-knock', { bus: 'ui', vol: 0.7 });
+/** Гар оролцоо амжилттай: өгсөх гурван товшилт + хөөмий */
+export const playSuccess = () => { [1.2, 1.5, 1.85].forEach((r, i) => play('ui-tap', { bus: 'ui', vol: 0.75, rate: r, delay: i * 0.08 })); play('khoomii', { bus: 'ui', vol: 0.6, delay: 0.3 }); };
 export const playReward = () => play('khoomii', { bus: 'ui', vol: 0.75 });
 export const playShagai = () => play('shagai', { bus: 'ui', vol: 1 });
 export const playShagaiRoll = () => play('shagai-roll', { vol: 0.9 });
