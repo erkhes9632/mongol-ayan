@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { stations } from './content.js';
-import { buildWorld, STATION_POS, CAMERA, updaters } from './world.js';
+import { buildWorld, CAMERA, updaters } from './world.js';
+import { STATION_POS, MAP_BOUNDS } from './geo.js';
 import * as sfx from './audio.js';
 import { tr, fmt } from './i18n.js';
 import { reduced as motionReduced } from './motion.js';
@@ -354,6 +355,22 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   canvas.addEventListener('webglcontextrestored', () => ui.toast('3D', 'График сэргэлээ.'));
 
   // ---------- Хэмжээ ба дэлгэцийн шилжилт ----------
+  // Тойм зураг: яг дээрээс харах камер. Газрын зургийг чөлөөт талбайд (area, px) яг багтаана — 2D-ийн flatProjector-той ижил.
+  // Босоо дэлгэцэд 90° эргүүлнэ (баруун зүг дээшээ).
+  let mapArea = null;
+  function mapCam() {
+    const { x0, x1, z0, z1 } = MAP_BOUNDS, w = x1 - x0, d = z1 - z0, a = mapArea();
+    const portrait = a.h > a.w;
+    const unit = portrait ? Math.max(d / a.w, w / a.h) : Math.max(w / a.w, d / a.h); // ертөнцийн нэгж / px
+    const dx = (innerWidth / 2 - (a.x + a.w / 2)) * unit, dy = (innerHeight / 2 - (a.y + a.h / 2)) * unit;
+    const cx = (x0 + x1) / 2 + (portrait ? dy : dx), cz = (z0 + z1) / 2 + (portrait ? -dx : dy);
+    const alt = (unit * innerHeight) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.userData.baseFov ?? camera.fov) / 2));
+    return { pos: new THREE.Vector3(cx + (portrait ? 2 : 0), alt, cz + (portrait ? 0 : 2)), look: new THREE.Vector3(cx, 0, cz) };
+  }
+  const mapV = new THREE.Vector3();
+  const projectMap = (x, z) => { mapV.set(x, 0, z).project(camera); return [((mapV.x + 1) / 2) * innerWidth, ((1 - mapV.y) / 2) * innerHeight]; };
+  let onMapFrame = null;
+
   function relayout() {
     const w = innerWidth, h = innerHeight;
     const card = $('card');
@@ -361,11 +378,12 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     const hud = $('hud');
     const top = hud.classList.contains('hidden') ? 0 : hud.getBoundingClientRect().height;
     let ox = 0, oy = -top / 2;
-    if (!card.classList.contains('hidden')) {
-      const rc = card.getBoundingClientRect();
+    const rc = card.getBoundingClientRect(); // зургийн горимд CSS-ээр нуугддаг тул бодит хэмжээгээр шалгана
+    if (rc.height > 0) {
       if (isNarrow()) oy = (h - rc.top) / 2 - top / 2;
       else ox = (rc.width + 16) / 2;
     }
+    if (overview) ox = oy = 0; // тойм зургийн камер чөлөөт талбайг өөрөө тооцсон
     camera.setViewOffset(w, h, ox, oy, w, h);
     camera.updateProjectionMatrix();
   }
@@ -374,6 +392,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     post?.setSize(innerWidth, innerHeight, renderer.getPixelRatio());
     camera.aspect = innerWidth / innerHeight;
     relayout();
+    if (overview && !flight) { const m = mapCam(); camera.position.copy(m.pos); controls.target.copy(m.look); camera.lookAt(m.look); }
   }
   addEventListener('resize', resize);
   new ResizeObserver(relayout).observe($('card'));
@@ -488,12 +507,12 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       controls.target.lerpVectors(flight.fromT, flight.toT, e);
       camera.lookAt(controls.target);
       if (flight.kick) { camera.fov = flight.fov + Math.sin(Math.PI * e) * flight.kick; camera.updateProjectionMatrix(); }
-      if (flight.t >= 1) { if (flight.kick) { camera.fov = flight.fov; camera.updateProjectionMatrix(); } flight = null; controls.enabled = true; }
+      if (flight.t >= 1) { if (flight.kick) { camera.fov = flight.fov; camera.updateProjectionMatrix(); } flight = null; controls.enabled = !overview; }
     } else if (intro) {
       const a = t * 0.04;
       camera.position.set(Math.sin(a) * 260, 24, Math.cos(a) * 260 - 15);
       camera.lookAt(controls.target);
-    } else {
+    } else if (!overview) {
       controls.update();
       if (!reducedMotion.matches && !overview && !inside) {
         const tt = clock.elapsedTime;
@@ -509,8 +528,9 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       l.scale.set(h * l.userData.aspect, h, 1);
       l.position.y = 10 + h * 0.6;
       l.material.opacity = THREE.MathUtils.smoothstep(d, 24, 40) * 0.92;
-      l.visible = l.material.opacity > 0.02;
+      l.visible = l.material.opacity > 0.02 && !overview;
     }
+    if (overview && onMapFrame) { camera.updateMatrixWorld(); onMapFrame(!flight); }
     if (compiling) { fps.skip = Math.max(fps.skip, 20); return; }
     if (slowMs) { // ?debug&slowms=N — сул утсыг дуурайна (кадрын хугацаа түвшин, пикселийн тоотой пропорциональ)
       const k = { low: 0.45, medium: 1, high: 2.2 }[tierName] * (renderer.getPixelRatio() / 1.5) ** 2;
@@ -565,21 +585,26 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     goTo(i) {
       exitGer(true);
       overview = false;
+      onMapFrame = null;
       controls.maxDistance = 45;
       atmos.setFogBase(0.00095);
       const { pos, look } = camFor(i);
       flyTo(pos, look);
       sky.aim(look);
     },
-    overview() {
+    /** Тойм зураг: дээрээс харна. area() — чөлөөт талбай (px); onFrame(arrived) кадр бүр тэмдгүүдийг байрлуулна. */
+    overview(area, onFrame) {
       exitGer(true);
       overview = true;
-      controls.maxDistance = 900;
-      atmos.setFogBase(0.0006);
-      flyTo(new THREE.Vector3(0, 380, 430), new THREE.Vector3(0, 0, -40), 0);
+      onMapFrame = onFrame;
+      mapArea = area;
+      controls.maxDistance = 4000;
+      atmos.setFogBase(0.00018);
       relayout();
+      const { pos, look } = mapCam();
+      flyTo(pos, look, 0);
     },
-    get isOverview() { return overview; },
+    projectMap,
     relayout,
     // Тохиргоо: графикийн чанар
     quality: {

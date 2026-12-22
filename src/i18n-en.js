@@ -88,6 +88,28 @@ export default {
   ' ({p}% нягтрал)': ' ({p}% resolution)',
   'График сэргэлээ.': 'Graphics restored.',
 
+  // ---------- map.js, khuur.js ----------
+  'Өртөөний тэмдэг дээр дарж тийшээ нисээрэй.': 'Tap a station pin to fly there.',
+  'Буцах': 'Back',
+  'Х': 'N',
+  'Та энд байна': 'You are here',
+  'та энд байна': 'you are here',
+  'Очсон': 'Visited',
+  'очсон': 'visited',
+  'Шагай авсан': 'Shagai earned',
+  'Оролцоо хийсэн': 'Activity done',
+  'оролцоо хийсэн': 'activity done',
+  'Тэмдгүүд аяллын дарааллыг заана — бодит байршил биш.': 'Pins show the order of the journey, not real locations.',
+  'Цаг, улирлаа сонгоод «Ил захидал» дарна уу.': 'Choose a time and season, then press “Postcard”.',
+  'Чирж өнцгөө сонгоод «Ил захидал» дарна уу.': 'Drag to choose the angle, then press “Postcard”.',
+  'Гэрэлтэж чичирсэн утсыг хараад (эсвэл сонсоод) ижил дарааллаар дар. Эр утас — бүдүүн, эм утас — нарийн.': 'Watch the string that lights up and trembles (or listen), then repeat the order. The male string (er) is thick, the female string (em) is thin.',
+  'дээд байрлал': 'upper position',
+  'доод байрлал': 'lower position',
+  'Ажиглаарай…': 'Watch closely…',
+  'Одоо чиний ээлж: {n}/{t}': 'Your turn: {n}/{t}',
+  'Өөр утас байна — дахин ажиглая.': 'That was another string — watch again.',
+  'Дахин үзүүлэх': 'Show again',
+
   // ---------- app.js ----------
   'Шагай: {a} / {b}': 'Shagai: {a} / {b}',
   'бүгдийг нээлээ': 'all found',

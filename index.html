@@ -50,9 +50,9 @@
       </div>
       <div class="intro-script" aria-hidden="true"><span class="mongol-v" lang="mn-Mong">ᠮᠣᠩᠭᠣᠯ ᠠᠶᠠᠨ</span></div>
       <dl class="intro-stats">
-        <div><dt>10</dt><dd>өртөө</dd></div>
-        <div><dt>30</dt><dd>асуулт</dd></div>
-        <div><dt>10</dt><dd>шагай</dd></div>
+        <div><dt>10</dt> <dd>өртөө</dd></div>
+        <div><dt>30</dt> <dd>асуулт</dd></div>
+        <div><dt>10</dt> <dd>шагай</dd></div>
       </dl>
     </div>
   </div>
@@ -71,6 +71,28 @@
       <button id="btn-menu" class="icon-btn" data-tip="Бүх өртөө" aria-label="Бүх өртөө" data-ic="menu"></button>
     </div>
   </header>
+
+  <!-- Тойм зураг (map.js) -->
+  <section id="map" class="map hidden" aria-labelledby="map-h">
+    <svg class="map-svg" aria-hidden="true">
+      <path id="map-shade" fill-rule="evenodd"/>
+      <path id="map-land"/>
+      <path id="map-route"/>
+    </svg>
+    <div class="map-head" id="map-head">
+      <div><h2 id="map-h">Тойм зураг</h2><p>Өртөөний тэмдэг дээр дарж тийшээ нисээрэй.</p></div>
+      <button class="btn ghost" id="map-close"><span data-ic="left"></span>Буцах</button>
+    </div>
+    <ol id="map-pins" class="map-pins"></ol>
+    <div class="map-legend" id="map-legend">
+      <span class="map-north" aria-hidden="true"><i id="map-north"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2l5 11h-10z" fill="currentColor"/><path d="M12 22l-5-9h10z" fill="currentColor" opacity=".35"/></svg></i>Х</span>
+      <span><i class="lg lg-cur"></i>Та энд байна</span>
+      <span><i class="lg lg-seen"></i>Очсон</span>
+      <span><i class="lg lg-got" data-ic="shagai"></i>Шагай авсан</span>
+      <span><i class="lg lg-act" data-ic="check"></i>Оролцоо хийсэн</span>
+      <small>Тэмдгүүд аяллын дарааллыг заана — бодит байршил биш.</small>
+    </div>
+  </section>
 
   <!-- Өртөөний карт -->
   <section id="card" class="hidden" aria-label="Өртөөний мэдээлэл">
@@ -113,7 +135,7 @@
   <!-- Зургийн горим (E) -->
   <div id="photo-bar" class="photo-bar hidden" role="toolbar" aria-label="Зургийн горим">
     <label class="pb-time"><span>Цаг</span><input type="range" id="pb-time" min="0" max="23.75" step="0.25"><output id="pb-time-out"></output></label>
-    <div class="seg seg-4 pb-season" role="radiogroup" aria-label="Улирал" id="pb-season"></div>
+    <div class="seg seg-5 pb-season" role="radiogroup" aria-label="Улирал" id="pb-season"></div>
     <button class="btn btn-primary" id="pb-save"><span data-ic="download"></span>Ил захидал</button>
     <button class="icon-btn" id="pb-exit" aria-label="Зургийн горимоос гарах" data-tip="Гарах" data-ic="cross"></button>
   </div>

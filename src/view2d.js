@@ -74,8 +74,6 @@ export function createView2D() {
     syncStars() {},
     start() { stage.classList.add('touring'); },
     goTo: show,
-    overview() {},
-    get isOverview() { return false; },
     relayout() { requestAnimationFrame(placeSun); },
     /** Зургийн горим (2D): тэнгэр, нар, давхар уулс, өртөөний дүрсийг canvas-д зурна → dataURL */
     async snapshot() {

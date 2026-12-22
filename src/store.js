@@ -14,10 +14,16 @@ function write(key, value) {
 const SAVE_KEY = 'mongol-ayan-progress';
 const FOUND_KEY = 'mongol-ayan-found';
 const NAME_KEY = 'mongol-ayan-name';
+const ACT_KEY = 'mongol-ayan-actions';
+const VISIT_KEY = 'mongol-ayan-visited';
 
 const asSet = (v) => new Set(Array.isArray(v) ? v : []);
 export const done = asSet(readJSON(SAVE_KEY, []));
 export const found = asSet(readJSON(FOUND_KEY, []));
+export const acts = asSet(readJSON(ACT_KEY, []));     // хийсэн гар оролцоо (өртөөний id)
+export const visited = asSet(readJSON(VISIT_KEY, [])); // очсон өртөө
+export const saveActs = () => write(ACT_KEY, JSON.stringify([...acts]));
+export const saveVisited = () => write(VISIT_KEY, JSON.stringify([...visited]));
 export const saveDone = () => write(SAVE_KEY, JSON.stringify([...done]));
 export const saveFound = () => write(FOUND_KEY, JSON.stringify([...found]));
 export function loadName() {

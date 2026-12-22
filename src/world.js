@@ -8,14 +8,7 @@ import { stations as CONTENT } from './content.js';
 import { mergeRigid } from './merge.js';
 import { createLand, createGrass } from './terrain.js';
 import { rng } from './noise.js';
-
-// Өртөөнүүдийн байрлал (x, z) — зам эдгээрийг дайрч өнгөрнө. Тэнхлэг: +x зүүн, −z хойд.
-// A2: өртөө хоорондын зай ~100 м (өмнө нь 40) — тал нутаг уудам, хоосон мэдрэгдэнэ
-const SPREAD = [2.4, 2];
-export const STATION_POS = [
-  [-180, 0], [-140, -20], [-100, -6], [-60, -28], [-20, -10],
-  [20, -32], [60, -12], [100, -34], [140, -14], [180, -30],
-].map(([x, z]) => [x * SPREAD[0], z * SPREAD[1]]);
+import { STATION_POS, SPREAD } from './geo.js';
 
 // Камерын өнцөг (өртөөнөөс харьцангуй). Загварууд бодит хэмжээтэй тул ойрхон.
 // Өртөөн дээрх камер: хүний нүдний түвшинд (1.9–2.4 м), тэнгэрийн хаяа харагдана.

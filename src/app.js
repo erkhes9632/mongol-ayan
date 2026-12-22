@@ -1,13 +1,14 @@
 // Аяллын UI: карт, сорил, явц, цэс, төгсгөл. 3D болон 2D хоёуланд ажиллана.
 // view = scene3d.js эсвэл view2d.js-ийн буцаасан объект.
 import { stations } from './content.js';
-import { done, found, saveDone, saveFound, loadName, saveName, loadSoundOn, saveSoundOn } from './store.js';
+import { done, found, acts, visited, saveDone, saveFound, saveActs, saveVisited, loadName, saveName, loadSoundOn, saveSoundOn } from './store.js';
 import * as sfx from './audio.js';
 import { STATION_ICONS, UI, SHAGAI } from './icons.js';
 import { MOTIFS, ULZII } from './ornaments.js';
 import { createSheet } from './sheet.js';
 import { drawCert, ensureCertFonts, drawPostcard } from './cert.js';
 import { createActions } from './actions.js';
+import { createMap } from './map.js';
 import { tr, fmt, isEN, LANG, setLang } from './i18n.js';
 import { envPref, resolveEnv, fmtHour, SEASONS, SEASON_NAMES, SEASON_WEATHER, WEATHER_NAMES, PHASE_NAMES } from './env.js';
 
@@ -21,7 +22,8 @@ const withNums = (t) => esc(t).replace(/\d[\d\s.,–-]*\d|\d/g, (m) => `<span cl
 // ---------- Жижиг мэдэгдэл ----------
 let toastTimer;
 export const ui = {
-  toast(title, text, icon = '') {
+  /** ms — тогтмол хугацаа; өгөөгүй бол текстийн уртаас хамаарна */
+  toast(title, text, icon = '', ms = 0) {
     $('t-title').innerHTML = icon;
     $('t-title').append(tr(title));
     text = tr(text);
@@ -31,7 +33,7 @@ export const ui = {
     t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
     clearTimeout(toastTimer);
     // Урт текстийг уншиж амжихуйц хугацаа
-    toastTimer = setTimeout(() => t.classList.add('hidden'), Math.min(9000, 3000 + text.length * 45));
+    toastTimer = setTimeout(() => t.classList.add('hidden'), ms || Math.min(9000, 3000 + text.length * 45));
   },
 };
 
@@ -75,7 +77,7 @@ function pickHero(facts) {
 }
 function heroHTML(f) {
   const m = f.t.match(/(\d{3,4})(\s*(?:онд|он|оны))?/);
-  const num = m ? `<div class="hero-num">${m[1]}${m[2] ? `<small>${esc(m[2].trim())}</small>` : ''}</div>` : '';
+  const num = m ? `<div class="hero-num">${m[1]}${m[2] ? ` <small>${esc(m[2].trim())}</small>` : ''}</div>` : '';
   return `<div class="hero${m ? '' : ' quote'}">${num}<h3>${esc(f.h)}</h3><p>${esc(f.t)}</p></div>`;
 }
 function factHTML(f, kind, motif) {
@@ -153,6 +155,8 @@ export function attachApp(view) {
     const d = dir ?? Math.sign(next - current || 1);
     const swap = () => {
       current = next;
+      closeMap();
+      visited.add(stations[current].id); saveVisited();
       $('inside').classList.add('hidden');
       document.body.classList.remove('in-ger');
       card.classList.remove('hidden');
@@ -167,13 +171,34 @@ export function attachApp(view) {
     } else swap();
   }
 
-  function showOverview() {
-    if (view.mode !== '3d') { openMenu(); return; }
+  // ---------- Тойм зураг ----------
+  const map = createMap({
+    state: () => ({ current, done, visited, acts }),
+    onPick: (i) => goTo(i, Math.sign(i - current) || 1),
+    onClose: () => leaveMap(),
+  });
+  map.bind();
+  function showMap() {
+    if (map.isOpen) { leaveMap(); return; }
+    if (view.inside || !$('inside').classList.contains('hidden')) exitGer(true);
     card.classList.add('hidden');
-    view.overview();
-    ui.toast('Тойм зураг', 'Өртөөний нэр дээр дарж тийшээ нисээрэй.', UI.map);
+    document.body.classList.add('map-open');
+    $('btn-map').setAttribute('aria-pressed', 'true');
+    if (view.mode === '3d') {
+      $('map').classList.add('flying'); // нисэж очтол тэмдгүүдийг нууна
+      map.open(view.projectMap);
+      view.overview(map.area, (arrived) => { $('map').classList.toggle('flying', !arrived); map.place(); });
+    } else map.open();
     renderProgress();
   }
+  function closeMap() {
+    if (!map.isOpen) return;
+    map.close();
+    document.body.classList.remove('map-open');
+    $('btn-map').setAttribute('aria-pressed', 'false');
+  }
+  /** Зургийг хаагаад байсан өртөө рүүгээ буцна */
+  function leaveMap() { goTo(current, 1); $('btn-map').focus({ preventScroll: true }); }
 
   // ---------- Карт ----------
   function stepText(s) {
@@ -421,13 +446,13 @@ export function attachApp(view) {
     track.className = 'track';
     stations.forEach((s, i) => {
       const d = document.createElement('button');
-      const got = done.has(s.id), cur = i === current && !view.isOverview;
+      const got = done.has(s.id), cur = i === current && !map.isOpen;
       d.className = 'slot' + (got ? ' got' : '') + (cur ? ' cur' : '');
       d.innerHTML = `<span>${got ? SHAGAI : i + 1}</span>`;
       d.setAttribute('aria-label', `${i + 1}. ${s.title}${got ? ' — ' + tr('шагай авсан') : ''}`);
       if (!isMobile()) d.dataset.tip = s.title;
       if (cur) d.setAttribute('aria-current', 'step');
-      d.onclick = (e) => { e.stopPropagation(); if (i !== current || view.isOverview) goTo(i, Math.sign(i - current) || 1); };
+      d.onclick = (e) => { e.stopPropagation(); if (i !== current || map.isOpen) goTo(i, Math.sign(i - current) || 1); };
       track.appendChild(d);
     });
     p.replaceChildren(track);
@@ -554,25 +579,25 @@ export function attachApp(view) {
   function openMenu() {
     const l = $('menu-list');
     l.innerHTML = '';
+    const row = (html, onclick) => {
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.className = 'm-row'; b.innerHTML = html; b.onclick = onclick;
+      li.appendChild(b); l.appendChild(li);
+      return b;
+    };
     stations.forEach((s, i) => {
-      const li = document.createElement('li');
-      li.tabIndex = 0;
-      li.innerHTML = `<span class="m-n">${String(i + 1).padStart(2, '0')}</span><span class="m-t"></span><span class="m-ic">${STATION_ICONS[s.id]}</span><span class="m-ok">${done.has(s.id) ? SHAGAI : ''}</span>`;
-      li.querySelector('.m-t').textContent = s.title;
-      const go = () => { closeOverlay('menu'); goTo(i, Math.sign(i - current) || 1); };
-      li.onclick = go;
-      li.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
-      l.appendChild(li);
+      const got = done.has(s.id), act = acts.has(s.id), cur = i === current;
+      const b = row(`<span class="m-n">${String(i + 1).padStart(2, '0')}</span><span class="m-ic">${STATION_ICONS[s.id]}</span><span class="m-t"></span><span class="m-marks">${act ? `<span class="m-act" title="${tr('оролцоо хийсэн')}">${UI.tap}<i>${UI.check}</i></span>` : ''}${got ? `<span class="m-ok" title="${tr('шагай авсан')}">${SHAGAI}</span>` : ''}</span>`, () => { closeOverlay('menu', false); goTo(i, Math.sign(i - current) || 1); });
+      b.querySelector('.m-t').textContent = s.title;
+      if (cur) { b.classList.add('cur'); b.setAttribute('aria-current', 'step'); b.querySelector('.m-t').insertAdjacentHTML('beforeend', `<small>${tr('Та энд байна')}</small>`); }
+      const notes = [cur && tr('та энд байна'), got && tr('шагай авсан'), act && tr('оролцоо хийсэн')].filter(Boolean);
+      b.setAttribute('aria-label', `${i + 1}. ${s.title}${notes.length ? ' — ' + notes.join(', ') : ''}`);
     });
-    if (done.size === stations.length) {
-      const li = document.createElement('li');
-      li.tabIndex = 0;
-      li.innerHTML = `<span class="m-n">${UI.medal}</span><span class="m-t">${tr('Миний гэрчилгээ')}</span>`;
-      li.onclick = () => { closeOverlay('menu'); showCert(); };
-      l.appendChild(li);
-    }
+    if (done.size === stations.length) row(`<span class="m-n">${UI.medal}</span><span class="m-t m-wide">${tr('Миний гэрчилгээ')}</span>`, () => { closeOverlay('menu', false); showCert(); });
     openOverlay('menu');
-    l.querySelector('li')?.focus({ preventScroll: true });
+    const cur = l.querySelector('.cur');
+    cur.focus({ preventScroll: true });
+    cur.scrollIntoView({ block: 'nearest' });
   }
 
   // ---------- Гэрийн дотор (E): 3D-д тусдаа тайз, 2D-д дээрээс харсан план ----------
@@ -611,14 +636,14 @@ export function attachApp(view) {
     if (view.enterGer) { view.onInside = (on) => { if (on) show(); else { $('inside').classList.add('hidden'); document.body.classList.remove('in-ger'); card.classList.remove('hidden'); renderCard(); } }; view.enterGer(); }
     else { sfx.playDoor(); show(); }
   }
-  function exitGer() {
-    if (view.exitGer && view.inside) { view.exitGer(); return; }
+  function exitGer(instant = false) {
+    if (view.exitGer && view.inside) { view.exitGer(instant); return; }
     $('inside').classList.add('hidden');
     document.body.classList.remove('in-ger');
     card.classList.remove('hidden');
     renderCard();
   }
-  $('inside-exit').onclick = exitGer;
+  $('inside-exit').onclick = () => exitGer();
 
   // ---------- Тохиргоо (хэл, цаг/улирал, чанар, дуу, хөдөлгөөн) ----------
   function renderPrefs() {
@@ -644,12 +669,12 @@ export function attachApp(view) {
     const r = $('pb-time');
     if (document.activeElement !== r) r.value = String(Math.round(env.hour * 4) / 4 % 24);
     $('pb-time-out').textContent = fmtHour(env.hour);
-    segment($('pb-season'), SEASONS.map((k) => [k, SEASON_NAMES[k]]), env.season, (k) => { envPref.season = k; envPref.weather = 'auto'; pushEnv(); renderPhotoBar(); });
+    segment($('pb-season'), [['auto', tr('Авто')], ...SEASONS.map((k) => [k, SEASON_NAMES[k]])], envPref.season, (k) => { envPref.season = k; envPref.weather = 'auto'; pushEnv(); renderPhotoBar(); });
   }
   hooks.photo = (on) => {
     document.body.classList.toggle('photo-mode', on);
     $('photo-bar').classList.toggle('hidden', !on);
-    if (on) { closeOverlay('menu'); renderPhotoBar(); $('pb-save').focus({ preventScroll: true }); if (!isMobile()) ui.toast('Зургийн горим', 'Чирж өнцгөө сонгоод «Ил захидал» дарна уу. Esc — гарах.'); }
+    if (on) { if (map.isOpen) goTo(current); closeOverlay('menu', false); renderPhotoBar(); $('pb-save').focus({ preventScroll: true }); ui.toast('Зургийн горим', view.mode === '3d' ? 'Чирж өнцгөө сонгоод «Ил захидал» дарна уу.' : 'Цаг, улирлаа сонгоод «Ил захидал» дарна уу.', UI.camera, 4000); } else $('toast').classList.add('hidden');
     view.relayout();
   };
   $('btn-photo').onclick = () => hooks.photo(true);
@@ -737,7 +762,7 @@ export function attachApp(view) {
   $('btn-settings').onclick = openPrefs;
   $('prefs-close').onclick = () => closeOverlay('prefs');
   $('prefs').onclick = (e) => { if (e.target.id === 'prefs') closeOverlay('prefs'); };
-  $('btn-map').onclick = showOverview;
+  $('btn-map').onclick = showMap;
   $('menu-close').onclick = () => closeOverlay('menu');
   $('menu').onclick = (e) => { if (e.target.id === 'menu') closeOverlay('menu'); };
   // Дуу: нэг эх сурвалж (audio.js muted). Товч, Тохиргоо, мобайл цэс бүгд onMute-аар шинэчлэгдэнэ.
@@ -762,7 +787,7 @@ export function attachApp(view) {
   const firstGesture = () => { sfx.unlock(); sfx.ambience.set(env); };
   addEventListener('pointerdown', firstGesture, { once: true, capture: true });
   addEventListener('keydown', firstGesture, { once: true, capture: true });
-  document.addEventListener('pointerdown', (e) => { if (e.target.closest('.btn, .icon-btn, .slot, #menu-list li, .seg button')) sfx.playTap(); });
+  document.addEventListener('pointerdown', (e) => { if (e.target.closest('.btn, .icon-btn, .slot, #menu-list button, .pin, .seg button')) sfx.playTap(); });
   // Миксер (Тохиргоо → Дуу)
   const MIX = [['master', 'Ерөнхий'], ['amb', 'Орчин'], ['sfx', 'Эффект'], ['ui', 'Товч']].map(([k, l]) => [k, tr(l)]);
   function renderMixer() {
@@ -789,6 +814,8 @@ export function attachApp(view) {
     if (!b.classList.contains('confirm')) { b.classList.add('confirm'); b.textContent = tr('Бүх шагай устна — дахин дарж батална'); return; }
     done.clear(); saveDone();
     found.clear(); saveFound(); view.syncStars(found);
+    acts.clear(); saveActs();
+    visited.clear(); saveVisited();
     closeOverlay('cert');
     goTo(0);
   };
@@ -799,6 +826,7 @@ export function attachApp(view) {
       if (open('cert')) closeOverlay('cert');
       else if (open('prefs')) closeOverlay('prefs');
       else if (open('menu')) closeOverlay('menu');
+      else if (map.isOpen) leaveMap();
       else if (open('inside')) exitGer();
       else if (document.body.classList.contains('photo-mode')) hooks.photo?.(false);
       return;
@@ -810,7 +838,7 @@ export function attachApp(view) {
     if (e.key === 'ArrowRight') goTo(current + 1, 1);
     else if (e.key === 'ArrowLeft') goTo(current - 1, -1);
     else if (k === 'q' && !card.classList.contains('quiz-mode') && !card.classList.contains('hidden')) startQuiz();
-    else if (k === 'm') showOverview();
+    else if (k === 'm') showMap();
     else if (k === 's') openPrefs();
     else if (k === 'p') hooks.photo?.(!document.body.classList.contains('photo-mode'));
   });
@@ -825,7 +853,7 @@ export function attachApp(view) {
       goTo(firstUndone < 0 ? 0 : firstUndone);
     },
     // 3D-ээс ирэх үйлдлүүд
-    onStation(i) { if (view.isOverview || i !== current) goTo(i, Math.sign(i - current) || 1); },
+    onStation(i) { if (map.isOpen || i !== current) goTo(i, Math.sign(i - current) || 1); },
     onItem(inf, owner, ev) {
       if (inf.key === 'Монгол гэр' && view.enterGer && !view.inside) { discover(owner, ev); inf.onClick?.(); enterGer(); return; }
       if (inf.text !== '...') ui.toast(inf.title, inf.text);

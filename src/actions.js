@@ -4,16 +4,12 @@ import * as sfx from './audio.js';
 import { tr, fmt, observeTranslate } from './i18n.js';
 import { flagMarkup } from './soyombo-draw.js';
 import { ANIMAL_ICONS } from './icons.js';
+import { acts, saveActs } from './store.js';
+import { playMorinKhuur } from './khuur.js';
 
 const $ = (id) => document.getElementById(id);
-const KEY = 'mongol-ayan-actions';
-const doneSet = (() => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { return new Set(); } })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...doneSet])); } catch { /* */ } };
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; };
-
-// Морин хуурын ая: PLACEHOLDER synth (чөлөөт бичлэг олдсонгүй — audio.js, CREDITS.md)
-const bow = (freq, dur = 0.55) => sfx.bowNote(freq, dur);
 
 // Кирилл → монгол бичиг (ойролцоо, үсэг үсгээр). Эгшгийн зохицол, далд эгшгийг тооцохгүй.
 const MONG = { а: 'ᠠ', э: 'ᠡ', и: 'ᠢ', о: 'ᠣ', у: 'ᠤ', ө: 'ᠥ', ү: 'ᠦ', е: 'ᠶᠡ', ё: 'ᠶᠣ', ю: 'ᠶᠦ', я: 'ᠶᠠ', ы: 'ᠢ', й: 'ᠢ',
@@ -46,25 +42,8 @@ const ACTIONS = {
     },
   },
   music: {
-    title: 'Морин хуур тоглох', hint: 'Сонсоод, ижил дарааллаар утсан дээр товш. Эр утас — бүдүүн, эм утас — нарийн.',
-    run(stage, done, hooks) {
-      const N = { эр: [147, 165, 196], эм: [220, 247, 294] };
-      const pads = [['эр', 0], ['эр', 2], ['эм', 0], ['эм', 2]];
-      stage.innerHTML = `<div class="a-pads">${pads.map(([s, k], i) => `<button class="a-pad a-${s}" data-i="${i}">${s === 'эр' ? 'Эр утас' : 'Эм утас'}<small>${k ? 'дээд' : 'доод'}</small></button>`).join('')}</div><p class="a-msg" aria-live="polite"></p>`;
-      const btns = [...stage.querySelectorAll('.a-pad')], msg = stage.querySelector('.a-msg');
-      const seq = Array.from({ length: 4 }, () => Math.floor(Math.random() * 4));
-      let pos = 0, busy = true;
-      const play = (i) => { const [s, k] = pads[i]; bow(N[s][k]); btns[i].classList.add('on'); setTimeout(() => btns[i].classList.remove('on'), 380); };
-      const demo = () => { busy = true; msg.textContent = 'Сонсоорой…'; seq.forEach((i, k) => setTimeout(() => play(i), 300 + k * 650)); setTimeout(() => { busy = false; pos = 0; msg.textContent = 'Одоо чиний ээлж.'; }, 300 + seq.length * 650); };
-      hooks.fx?.('Морин хуур');
-      setTimeout(demo, 900);
-      btns.forEach((b, i) => b.addEventListener('click', () => {
-        if (busy) return;
-        play(i);
-        if (i !== seq[pos]) { msg.textContent = 'Өөр утас байна — дахин сонсъё.'; sfx.playWrong(); setTimeout(demo, 900); return; }
-        if (++pos === seq.length) done('Аялгууг яг давтлаа!');
-      }));
-    },
+    title: 'Морин хуур тоглох', hint: 'Гэрэлтэж чичирсэн утсыг хараад (эсвэл сонсоод) ижил дарааллаар дар. Эр утас — бүдүүн, эм утас — нарийн.',
+    run: playMorinKhuur,
   },
   home: {
     title: 'Тооно тавих', hint: 'Тооно хөдөлж байна — яг голд нь ирэхэд нь дар (3 оролдлого).',
@@ -219,7 +198,7 @@ export function createActions({ ui, confetti, hooks = {} }) {
     close, isOpen,
     has: (id) => !!ACTIONS[id],
     label: (id) => tr(ACTIONS[id]?.title),
-    isDone: (id) => doneSet.has(id),
+    isDone: (id) => acts.has(id),
     open(id) {
       const a = ACTIONS[id];
       if (!a) return;
@@ -230,7 +209,7 @@ export function createActions({ ui, confetti, hooks = {} }) {
       box.classList.remove('hidden');
       stage.innerHTML = '';
       cleanup = a.run(stage, (msg) => {
-        doneSet.add(currentId); save();
+        acts.add(currentId); saveActs();
         sfx.playSuccess(); confetti?.(36);
         stage.querySelectorAll('button:not(.a-again)').forEach((b) => (b.disabled = true));
         stage.insertAdjacentHTML('beforeend', `<div class="a-done" role="status"><span class="a-done-ic" aria-hidden="true">${CHECK}</span><p>${tr(msg)}</p><button type="button" class="btn btn-primary a-finish">${tr('Дуусгах')}</button></div>`);
