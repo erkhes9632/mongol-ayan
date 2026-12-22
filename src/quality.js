@@ -1,13 +1,13 @@
 // Графикийн чанарын түвшин: Бага / Дунд / Өндөр.
-// «Авто» үед эхлээд төхөөрөмжөөр тааварлаж, дараа нь бодит FPS-ээр тохируулна (scene3d.js — calibrate).
+// «Авто» үед эхлээд төхөөрөмжөөр тааварлаж, дараа нь бодит FPS-ээр тохируулна (three/autotune.js).
 // Тохируулсан үр дүнг төхөөрөмж (GPU + дэлгэц) бүрээр хадгалж, дараагийн удаа шууд зөв түвшнээс эхэлнэ.
-// three.js-гүй тул UI (app.js) ч ашиглаж болно.
+// three.js-гүй тул UI ч ашиглаж болно.
 
 import { tr } from './i18n.js';
 
 const KEY = 'mongol-ayan-quality';
 const AUTO_KEY = 'mongol-ayan-auto';
-export const TIER_NAMES = { low: tr('Бага'), medium: tr('Дунд'), high: tr('Өндөр') };
+export const TIER_NAMES = { low: tr('ui.low'), medium: tr('ui.medium'), high: tr('ui.high') };
 export const ORDER = ['low', 'medium', 'high'];
 
 // Түвшин бүрийн тохиргоо (2026-12-19 профайлаар тааруулсан, ROADMAP «Тэмдэглэл»-ийг үз).
@@ -19,23 +19,69 @@ export const ORDER = ['low', 'medium', 'high'];
 //   terrainSeg, detail — ачаалах үеийн geometry-ийн нягт (ажиллаж байхад солигдохгүй)
 //   cloudOct    — тэнгэрийн үүлний fbm октав
 export const TIERS = {
-  low: { pixelRatio: 1, shadows: false, shadowMap: 0, shadowSoft: false, post: false, ao: false, bloom: false, samples: 0, grass: 2400, terrainSeg: 0.7, detail: 0.7, cloudOct: 3 },
-  medium: { pixelRatio: 1.5, shadows: true, shadowMap: 1024, shadowSoft: false, post: false, ao: false, bloom: false, samples: 0, grass: 9000, terrainSeg: 1.2, detail: 1, cloudOct: 4 },
-  high: { pixelRatio: 2, shadows: true, shadowMap: 2048, shadowSoft: true, post: true, ao: true, bloom: true, dof: true, samples: 4, grass: 30000, terrainSeg: 2, detail: 1, cloudOct: 5 },
+  low: {
+    pixelRatio: 1,
+    shadows: false,
+    shadowMap: 0,
+    shadowSoft: false,
+    post: false,
+    ao: false,
+    bloom: false,
+    samples: 0,
+    grass: 2400,
+    terrainSeg: 0.7,
+    detail: 0.7,
+    cloudOct: 3,
+  },
+  medium: {
+    pixelRatio: 1.5,
+    shadows: true,
+    shadowMap: 1024,
+    shadowSoft: false,
+    post: false,
+    ao: false,
+    bloom: false,
+    samples: 0,
+    grass: 9000,
+    terrainSeg: 1.2,
+    detail: 1,
+    cloudOct: 4,
+  },
+  high: {
+    pixelRatio: 2,
+    shadows: true,
+    shadowMap: 2048,
+    shadowSoft: true,
+    post: true,
+    ao: true,
+    bloom: true,
+    dof: true,
+    samples: 4,
+    grass: 30000,
+    terrainSeg: 2,
+    detail: 1,
+    cloudOct: 5,
+  },
 };
 
 export function loadQualityPref() {
   try {
     const v = localStorage.getItem(KEY);
     return v === 'low' || v === 'medium' || v === 'high' ? v : 'auto';
-  } catch { return 'auto'; }
+  } catch {
+    return 'auto';
+  }
 }
 export function saveQualityPref(v) {
-  try { localStorage.setItem(KEY, v); } catch { /* хадгалах боломжгүй */ }
+  try {
+    localStorage.setItem(KEY, v);
+  } catch {
+    /* хадгалах боломжгүй */
+  }
 }
 
 let gpuName = null;
-export function gpu() {
+function gpu() {
   if (gpuName !== null) return gpuName;
   gpuName = '';
   try {
@@ -43,16 +89,18 @@ export function gpu() {
     const ext = gl?.getExtension('WEBGL_debug_renderer_info');
     gpuName = ((ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl?.getParameter(gl.RENDERER)) || '').toLowerCase();
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  } catch { /* мэдэгдэхгүй */ }
+  } catch {
+    /* мэдэгдэхгүй */
+  }
   return gpuName;
 }
-export const isTouchDevice = () => matchMedia('(pointer: coarse)').matches;
+const isTouchDevice = () => matchMedia('(pointer: coarse)').matches;
 
 /** Дээд түвшин: утас, таблетад Өндөр (GTAO + 2× pixel ratio) хэзээ ч автоматаар сонгогдохгүй. */
 export const maxAutoTier = () => (isTouchDevice() ? 'medium' : 'high');
 
 /** Эхний таамаг (FPS хэмжихээс өмнө). Утсан дээр үргэлж Бага-аас эхэлж, хэмжээд дээшлүүлнэ. */
-export function detectTier() {
+function detectTier() {
   const g = gpu();
   if (/swiftshader|llvmpipe|software|basic render/.test(g)) return 'low';
   if (isTouchDevice()) return 'low';
@@ -68,16 +116,18 @@ export function loadAuto() {
   try {
     const v = JSON.parse(localStorage.getItem(AUTO_KEY) || 'null');
     if (v && v.id === deviceId() && ORDER.includes(v.tier)) return v;
-  } catch { /* эвдэрсэн */ }
+  } catch {
+    /* эвдэрсэн */
+  }
   return null;
 }
 export function saveAuto(tier, scale, noUp) {
-  try { localStorage.setItem(AUTO_KEY, JSON.stringify({ id: deviceId(), tier, scale, noUp: !!noUp })); } catch { /* хадгалах боломжгүй */ }
+  try {
+    localStorage.setItem(AUTO_KEY, JSON.stringify({ id: deviceId(), tier, scale, noUp: !!noUp }));
+  } catch {
+    /* хадгалах боломжгүй */
+  }
 }
-export function clearAuto() {
-  try { localStorage.removeItem(AUTO_KEY); } catch { /* */ }
-}
-
 export function resolveTier(pref) {
   if (pref !== 'auto') return pref;
   return loadAuto()?.tier || detectTier();

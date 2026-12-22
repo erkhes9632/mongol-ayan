@@ -1,0 +1,202 @@
+/* Шагнал, эффект, төгсгөл ба гэрчилгээ. */
+/* =========================================================================
+   Шагнал ба эффект
+   ========================================================================= */
+.fly-shagai {
+  position: fixed;
+  z-index: var(--z-fx);
+  left: 0;
+  top: 0;
+  width: 120px;
+  height: 120px;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 18px rgba(8, 29, 54, 0.45));
+  will-change: transform;
+}
+.fly-glow {
+  position: fixed;
+  z-index: calc(var(--z-fx) - 1);
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, rgba(241, 208, 138, 0.55), transparent 45%);
+  animation: glow 1100ms var(--ease) forwards;
+}
+@keyframes glow {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.fly-label {
+  position: fixed;
+  z-index: var(--z-fx);
+  left: 50%;
+  top: calc(45% + 90px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  font: 400 var(--fs-24)/1 var(--font-display);
+  color: var(--c-gold-300);
+  white-space: nowrap;
+  padding: var(--sp-3) var(--sp-5);
+  background: var(--surface-ink);
+  border-radius: var(--r-leaf);
+  box-shadow: var(--sh-ink);
+  animation: labelPop 1200ms var(--ease) forwards;
+}
+@keyframes labelPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  20%,
+  70% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+}
+.float-text {
+  position: fixed;
+  z-index: var(--z-top);
+  pointer-events: none;
+  font: 400 var(--fs-24)/1 var(--font-display);
+  color: var(--c-gold-300);
+  text-shadow: 0 2px 12px rgba(8, 29, 54, 0.6);
+  transform: translate(-50%, -50%);
+  animation: floatUp 1s var(--ease) forwards;
+}
+.float-text .ic {
+  width: 0.9em;
+  height: 0.9em;
+  vertical-align: -0.08em;
+}
+@keyframes floatUp {
+  to {
+    transform: translate(-50%, -150%);
+    opacity: 0;
+  }
+}
+.confetti {
+  position: fixed;
+  z-index: var(--z-fx);
+  top: -12px;
+  width: 8px;
+  height: 12px;
+  border-radius: 1px;
+  pointer-events: none;
+  animation: fall 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+@keyframes fall {
+  to {
+    transform: translate(var(--dx), 105vh) rotate(var(--r));
+  }
+}
+
+/* =========================================================================
+   Төгсгөл ба гэрчилгээ
+   ========================================================================= */
+.finale {
+  background: radial-gradient(120% 90% at 80% 20%, #174a80 0%, var(--c-sky-900) 55%, var(--c-sky-950) 100%);
+  color: var(--text-on-ink);
+  padding: 0;
+}
+.finale-grid {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  gap: var(--sp-10);
+  align-items: center;
+  padding: max(var(--sp-10), var(--safe-t)) clamp(var(--sp-6), 6vw, var(--sp-16)) max(var(--sp-10), var(--safe-b));
+}
+.finale .kicker {
+  color: var(--c-gold-300);
+  margin-bottom: var(--sp-4);
+}
+.finale-title {
+  font: 400 clamp(2.5rem, 5vw, 4.5rem)/0.98 var(--font-display);
+  margin-bottom: var(--sp-5);
+}
+.finale-title em {
+  font-style: normal;
+  color: var(--c-gold-300);
+}
+.finale-shagai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-4);
+}
+.finale-shagai .st-ic {
+  width: 34px;
+  height: 34px;
+  opacity: 0;
+  animation: up var(--dur-3) var(--ease) forwards;
+  animation-delay: calc(var(--i) * 70ms + 200ms);
+}
+.finale-stats {
+  margin: 0 0 var(--sp-6);
+  color: var(--c-sky-200);
+}
+.field {
+  display: grid;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
+  max-width: 420px;
+}
+.field span {
+  font-size: var(--fs-14);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--c-gold-300);
+}
+#cert-name {
+  font: 400 var(--fs-24)/1.2 var(--font-display);
+  padding: var(--sp-2) 0;
+  border: 0;
+  border-bottom: 1px solid rgba(246, 240, 228, 0.5);
+  background: transparent;
+  color: var(--c-felt-50);
+  outline: none;
+  transition: border-color var(--dur-1) var(--ease);
+}
+#cert-name:focus {
+  border-bottom-color: var(--c-gold-500);
+}
+#cert-name::placeholder {
+  color: rgba(246, 240, 228, 0.45);
+}
+.cert-btns {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.cert-btns.quiet-row {
+  margin-top: var(--sp-3);
+  gap: var(--sp-4);
+}
+#cert-reset.confirm {
+  color: var(--c-gold-300);
+  opacity: 1;
+}
+.finale-preview {
+  border-radius: var(--r-sm);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
+  transform: rotate(1.2deg);
+  aspect-ratio: 1600 / 1130;
+}
+.finale-preview canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}

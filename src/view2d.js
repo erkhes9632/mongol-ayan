@@ -23,21 +23,32 @@ export function createView2D() {
   sun.className = 's2-sun';
   stage.prepend(sun);
   const placeSun = () => {
-    const W = innerWidth, H = innerHeight;
+    const W = innerWidth,
+      H = innerHeight;
     const r = sun.offsetWidth * 0.32; // туяаны тод хэсэг
     const el = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sun-el')) || 6;
-    let x = W * 0.3, y = H * Math.min(0.52, Math.max(0.14, 0.52 - el * 0.007));
+    let x = W * 0.3,
+      y = H * Math.min(0.52, Math.max(0.14, 0.52 - el * 0.007));
     const parts = [...stage.querySelectorAll('.s2-center > *')].map((e) => e.getBoundingClientRect()).filter((b) => b.width && b.height);
     if (parts.length) {
       const pad = 18;
-      const u = parts.reduce((a, b) => ({ l: Math.min(a.l, b.left), t: Math.min(a.t, b.top), r: Math.max(a.r, b.right), b: Math.max(a.b, b.bottom) }), { l: 1e9, t: 1e9, r: -1e9, b: -1e9 });
+      const u = parts.reduce(
+        (a, b) => ({ l: Math.min(a.l, b.left), t: Math.min(a.t, b.top), r: Math.max(a.r, b.right), b: Math.max(a.b, b.bottom) }),
+        { l: 1e9, t: 1e9, r: -1e9, b: -1e9 },
+      );
       const hits = (cx, cy) => cx + r > u.l - pad && cx - r < u.r + pad && cy + r > u.t - pad && cy - r < u.b + pad;
       const visR = stage.querySelector('.s2-center').getBoundingClientRect().right;
       if (hits(x, y)) {
-        if (u.l - pad - r > r + 8) x = u.l - pad - r;            // зүүн тийш
-        else if (u.r + pad + r < visR - r - 8) x = u.r + pad + r; // баруун тийш
-        else if (u.t - pad - r > (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hud-h')) || 60) + r) y = u.t - pad - r; // дээш
-        else { x = Math.max(r + 8, Math.min(W * 0.22, u.l)); y = Math.max(y, u.b + r * 0.9); } // хаяа руу (уулын ард жаргана)
+        if (u.l - pad - r > r + 8)
+          x = u.l - pad - r; // зүүн тийш
+        else if (u.r + pad + r < visR - r - 8)
+          x = u.r + pad + r; // баруун тийш
+        else if (u.t - pad - r > (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hud-h')) || 60) + r)
+          y = u.t - pad - r; // дээш
+        else {
+          x = Math.max(r + 8, Math.min(W * 0.22, u.l));
+          y = Math.max(y, u.b + r * 0.9);
+        } // хаяа руу (уулын ард жаргана)
       }
     }
     sun.style.setProperty('--sx', x.toFixed(0) + 'px');
@@ -72,47 +83,90 @@ export function createView2D() {
     totalItems: 0,
     stationItemKeys: () => [],
     syncStars() {},
-    start() { stage.classList.add('touring'); },
+    start() {
+      stage.classList.add('touring');
+    },
     goTo: show,
-    overview() {},
-    get isOverview() { return false; },
-    relayout() { requestAnimationFrame(placeSun); },
+    relayout() {
+      requestAnimationFrame(placeSun);
+    },
     /** Зургийн горим (2D): тэнгэр, нар, давхар уулс, өртөөний дүрсийг canvas-д зурна → dataURL */
     async snapshot() {
-      const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+      const W = innerWidth,
+        H = innerHeight,
+        dpr = Math.min(2, devicePixelRatio || 1);
       const c = document.createElement('canvas');
-      c.width = W * dpr; c.height = H * dpr;
+      c.width = W * dpr;
+      c.height = H * dpr;
       const g = c.getContext('2d');
       g.scale(dpr, dpr);
       const cs = getComputedStyle(stage);
       const grd = g.createLinearGradient(0, 0, 0, H);
-      [['--s2-a', 0], ['--s2-b', 0.3], ['--s2-c', 0.52], ['--s2-d', 0.68], ['--s2-e', 1]].forEach(([v, o]) => grd.addColorStop(o, cs.getPropertyValue(v).trim() || '#8aa'));
-      g.fillStyle = grd; g.fillRect(0, 0, W, H);
-      const sr = sun.getBoundingClientRect(), so = +getComputedStyle(sun).opacity;
+      [
+        ['--s2-a', 0],
+        ['--s2-b', 0.3],
+        ['--s2-c', 0.52],
+        ['--s2-d', 0.68],
+        ['--s2-e', 1],
+      ].forEach(([v, o]) => grd.addColorStop(o, cs.getPropertyValue(v).trim() || '#8aa'));
+      g.fillStyle = grd;
+      g.fillRect(0, 0, W, H);
+      const sr = sun.getBoundingClientRect(),
+        so = +getComputedStyle(sun).opacity;
       if (so > 0.05) {
-        const rg = g.createRadialGradient(sr.x + sr.width / 2, sr.y + sr.height / 2, 0, sr.x + sr.width / 2, sr.y + sr.height / 2, sr.width / 2);
-        rg.addColorStop(0, 'rgba(255,244,220,1)'); rg.addColorStop(0.1, 'rgba(255,222,170,.65)'); rg.addColorStop(0.3, 'rgba(255,200,140,.18)'); rg.addColorStop(1, 'rgba(255,190,130,0)');
-        g.globalAlpha = so; g.fillStyle = rg; g.fillRect(sr.x, sr.y, sr.width, sr.height); g.globalAlpha = 1;
+        const rg = g.createRadialGradient(
+          sr.x + sr.width / 2,
+          sr.y + sr.height / 2,
+          0,
+          sr.x + sr.width / 2,
+          sr.y + sr.height / 2,
+          sr.width / 2,
+        );
+        rg.addColorStop(0, 'rgba(255,244,220,1)');
+        rg.addColorStop(0.1, 'rgba(255,222,170,.65)');
+        rg.addColorStop(0.3, 'rgba(255,200,140,.18)');
+        rg.addColorStop(1, 'rgba(255,190,130,0)');
+        g.globalAlpha = so;
+        g.fillStyle = rg;
+        g.fillRect(sr.x, sr.y, sr.width, sr.height);
+        g.globalAlpha = 1;
       }
       // SVG-ийн CSS өнгийг шинж болгон хуулж (зураг болгоход CSS ажиллахгүй) зурна
-      const draw = (svgEl, x, y, w, h) => new Promise((res) => {
-        const clone = svgEl.cloneNode(true);
-        const src = [...svgEl.querySelectorAll('*')], dst = [...clone.querySelectorAll('*')];
-        src.forEach((el, k) => { const st = getComputedStyle(el); for (const p of ['fill', 'opacity', 'stop-color']) { const v = st.getPropertyValue(p); if (v && !v.startsWith('url(')) dst[k].setAttribute(p, v); } });
-        clone.setAttribute('width', w); clone.setAttribute('height', h);
-        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-        const img = new Image();
-        img.onload = () => { g.drawImage(img, x, y, w, h); res(); };
-        img.onerror = res;
-        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
-      });
+      const draw = (svgEl, x, y, w, h) =>
+        new Promise((res) => {
+          const clone = svgEl.cloneNode(true);
+          const src = [...svgEl.querySelectorAll('*')],
+            dst = [...clone.querySelectorAll('*')];
+          src.forEach((el, k) => {
+            const st = getComputedStyle(el);
+            for (const p of ['fill', 'opacity', 'stop-color']) {
+              const v = st.getPropertyValue(p);
+              if (v && !v.startsWith('url(')) dst[k].setAttribute(p, v);
+            }
+          });
+          clone.setAttribute('width', w);
+          clone.setAttribute('height', h);
+          clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+          const img = new Image();
+          img.onload = () => {
+            g.drawImage(img, x, y, w, h);
+            res();
+          };
+          img.onerror = res;
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+        });
       const hills = stage.querySelector('.s2-hills svg');
       const hr = hills.getBoundingClientRect();
       await draw(hills, hr.x, hr.y, hr.width, hr.height);
       const ic = icon.querySelector('svg');
-      if (ic) { const r = ic.getBoundingClientRect(); await draw(ic, r.x, r.y, r.width, r.height); }
+      if (ic) {
+        const r = ic.getBoundingClientRect();
+        await draw(ic, r.x, r.y, r.width, r.height);
+      }
       return c.toDataURL('image/png');
     },
-    setEnv() { requestAnimationFrame(placeSun); }, // 2D: өнгө нь CSS-ээр (html[data-season|phase|weather])
+    setEnv() {
+      requestAnimationFrame(placeSun);
+    }, // 2D: өнгө нь CSS-ээр (html[data-season|phase|weather])
   };
 }

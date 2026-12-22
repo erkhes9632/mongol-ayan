@@ -1,0 +1,299 @@
+/* Шилэн HUD: нүүр хуудастай нэг хэл. */
+/* =========================================================================
+   D — Шилэн HUD: нүүр хуудастай нэг хэл (бэх хөх, алтан шар, эсгий цагаан), цөөн элемент
+   Шил нь ≥55% бараан: цасан дээр ч цагаан текст AA (≥4.5:1)
+   ========================================================================= */
+:root {
+  --glass: rgba(9, 21, 37, 0.58);
+  --glass-2: rgba(9, 21, 37, 0.72);
+  --glass-line: rgba(255, 255, 255, 0.14);
+  --glass-fx: blur(18px) saturate(1.5);
+  --glass-sh: 0 10px 30px -14px rgba(0, 0, 0, 0.55);
+}
+#hud {
+  background: none;
+  border-bottom: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: none;
+  padding: max(var(--sp-3), var(--safe-t)) var(--sp-4) 0;
+  align-items: flex-start;
+}
+#hud > * {
+  pointer-events: auto;
+}
+#hud .brand,
+#hud #progress .track,
+#hud .hud-right {
+  background: var(--glass);
+  backdrop-filter: var(--glass-fx);
+  -webkit-backdrop-filter: var(--glass-fx);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--r-pill);
+  box-shadow: var(--glass-sh);
+}
+#hud .brand {
+  height: 48px;
+  padding: 0 var(--sp-4) 0 var(--sp-3);
+}
+#hud #progress {
+  align-self: center;
+}
+#hud #progress .track {
+  padding: 2px var(--sp-1);
+}
+#hud .hud-right {
+  padding: 2px;
+  gap: 0;
+}
+#hud .icon-btn {
+  border-color: transparent;
+  background: transparent;
+  border-radius: var(--r-pill);
+}
+#hud .icon-btn:hover {
+  background: rgba(246, 240, 228, 0.12);
+  border-color: transparent;
+}
+#hud .counter {
+  background: transparent;
+  height: 44px;
+}
+#hud .counter + .counter {
+  padding-left: 0;
+}
+#hud .slot > span {
+  background: rgba(9, 21, 37, 0.4);
+}
+/* Хуваагч зураас: нимгэн алтан */
+#hud .hud-right .counter:not(:empty) + .icon-btn,
+#hud .hud-right .found-total + .icon-btn {
+  margin-left: var(--sp-1);
+  box-shadow: -1px 0 0 rgba(241, 208, 138, 0.25);
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+}
+
+/* Карт: «хөлдүү эсгий» шил — уншихад тод (≥90% тунгалаг биш), ирмэг нь нимгэн цагаан шугам */
+#card {
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 30px 70px -30px rgba(8, 29, 54, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.card-foot {
+  background: transparent;
+}
+/* Toast ба цэс: бараан шил */
+#toast {
+  background: var(--glass-2);
+  backdrop-filter: var(--glass-fx);
+  -webkit-backdrop-filter: var(--glass-fx);
+  border: 1px solid var(--glass-line);
+  border-left: 3px solid var(--c-gold-500);
+}
+.overlay {
+  background: rgba(6, 16, 30, 0.45);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+}
+.menu-box {
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+.prefs-box {
+  width: min(560px, 100%);
+}
+.prefs-box .settings + .settings {
+  border-top: 1px solid var(--line);
+}
+.seg.seg-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+.seg.seg-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+  font-size: var(--fs-16);
+}
+.keys div {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+}
+.keys dt {
+  min-width: 4.5em;
+}
+.keys dd {
+  margin: 0;
+  color: var(--text-muted);
+}
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  background: var(--surface-raised);
+  font: 600 var(--fs-14)/1 var(--font-body);
+  color: var(--text);
+}
+@media (hover: none) {
+  .keys-help {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #hud {
+    padding: max(var(--sp-2), var(--safe-t)) var(--sp-3) 0;
+    padding-left: max(var(--sp-3), env(safe-area-inset-left));
+    padding-right: max(var(--sp-3), env(safe-area-inset-right));
+  }
+  #hud .brand {
+    flex: 0 1 auto;
+    height: 44px;
+    padding: 0 var(--sp-3) 0 var(--sp-2);
+  }
+  #hud .hud-right {
+    margin-left: auto;
+  }
+  #card #progress {
+    background: transparent;
+    border-top: 1px solid var(--line);
+  }
+  #card #progress .slot > span {
+    background: var(--surface-raised);
+    color: var(--text);
+    border-color: var(--line);
+  }
+  #card #progress .slot.got > span {
+    background: var(--c-gold-500);
+    border-color: var(--c-gold-500);
+  }
+  #card #progress .slot.cur > span {
+    background: var(--brand);
+    color: var(--c-felt-50);
+    border-color: var(--brand);
+  }
+  #card #progress .track::before {
+    background: var(--line);
+  }
+}
+
+/* Нүүр хуудасны хэл солих (шилэн) */
+.lang-toggle {
+  margin-left: auto;
+  min-width: var(--tap);
+  height: var(--tap);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  backdrop-filter: var(--glass-fx);
+  -webkit-backdrop-filter: var(--glass-fx);
+  color: var(--c-felt-100);
+  font: 600 var(--fs-14)/1 var(--font-body);
+  letter-spacing: 0.08em;
+}
+.lang-toggle:hover {
+  border-color: rgba(241, 208, 138, 0.55);
+}
+
+#hud .slot.got > span {
+  background: var(--c-gold-500);
+  border-color: var(--c-gold-500);
+}
+#hud .slot.cur > span {
+  background: var(--c-felt-100);
+  color: var(--c-earth-900);
+  border-color: var(--c-felt-100);
+}
+.seg.seg-5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+.card-foot .btn {
+  white-space: nowrap;
+  min-height: var(--tap);
+}
+.card-foot .btn.icon-only,
+.card-foot .act-btn {
+  flex: none;
+  min-width: var(--tap);
+}
+.card-foot .btn.icon-only {
+  width: var(--tap);
+  padding: 0;
+}
+/* Утсанд өртөөний дугаар томхон (товшилтын талбай 44 px) */
+@media (max-width: 760px) {
+  #card #progress .slot > span {
+    width: 34px;
+    height: 34px;
+    font-size: var(--fs-14);
+  }
+}
+@media (max-width: 420px) {
+  .card-foot .act-btn .act-l {
+    display: none;
+  } /* Зөвхөн дүрс: «Сорил»-д зай */
+  .card-foot .act-btn {
+    padding: 0 var(--sp-3);
+  }
+}
+/* Шагай цуглуулах: оч цацрах */
+.spark {
+  position: fixed;
+  z-index: var(--z-fx);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, #fff6d6 0 30%, var(--c-gold-500) 60%, transparent 70%);
+}
+.ring-burst {
+  position: fixed;
+  z-index: var(--z-fx);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 2px solid var(--c-gold-300);
+  transform: translate(-50%, -50%);
+  animation: ringOut 700ms var(--ease) forwards;
+}
+@keyframes ringOut {
+  to {
+    width: 120px;
+    height: 120px;
+    opacity: 0;
+    border-width: 1px;
+  }
+}
+
+#stage2d {
+  touch-action: pan-y;
+}
+
+/* Гэрт орох/гарах: хар бүрхэвч */
+#fade {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-fx);
+  background: #0c0805;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 360ms var(--ease);
+}
+#fade.on {
+  opacity: 1;
+}

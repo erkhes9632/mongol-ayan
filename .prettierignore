@@ -1,0 +1,12 @@
+dist
+public
+assets-src
+design
+test-results
+playwright-report
+.wrangler
+.playwright-mcp
+.claude
+package-lock.json
+*.md
+*.html

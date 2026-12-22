@@ -8,7 +8,9 @@ import sharp from 'sharp';
 import { mkdirSync, rmSync, statSync, writeFileSync } from 'fs';
 import { execFileSync } from 'child_process';
 
-const SRC = 'assets-src', OUT = 'public/tex', TMP = 'assets-src/.tmp';
+const SRC = 'assets-src',
+  OUT = 'public/tex',
+  TMP = 'assets-src/.tmp';
 mkdirSync(OUT, { recursive: true });
 mkdirSync(TMP, { recursive: true });
 export const GROUND = ['grass', 'dry', 'dirt', 'gravel', 'snow'];
@@ -26,8 +28,14 @@ async function nr(name, size) {
     sharp(`${SRC}/${name}/rough.jpg`).resize(size, size).greyscale().raw().toBuffer(),
   ]);
   const px = Buffer.alloc(size * size * 3);
-  for (let i = 0; i < size * size; i++) { px[i * 3] = n[i * 3]; px[i * 3 + 1] = n[i * 3 + 1]; px[i * 3 + 2] = r[i]; }
-  await sharp(px, { raw: { width: size, height: size, channels: 3 } }).png().toFile(out);
+  for (let i = 0; i < size * size; i++) {
+    px[i * 3] = n[i * 3];
+    px[i * 3 + 1] = n[i * 3 + 1];
+    px[i * 3 + 2] = r[i];
+  }
+  await sharp(px, { raw: { width: size, height: size, channels: 3 } })
+    .png()
+    .toFile(out);
   return out;
 }
 const basis = (files, out, { linear = false, uastc = false, array = false } = {}) => {
@@ -45,7 +53,10 @@ for (const g of GROUND) {
 basis(await Promise.all(KIT.map((k) => albedo(k, 512))), `${OUT}/kit_a.ktx2`, { array: true });
 basis(await Promise.all(KIT.map((k) => nr(k, 512))), `${OUT}/kit_nr.ktx2`, { linear: true, array: true });
 // Давхарга бүрийн дундаж өнгө (linear) — shader albedo/дундаж ≈ 1 болгоно (өнгө биш, ширхэг нэмнэ)
-const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+const lin = (v) => {
+  v /= 255;
+  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+};
 async function avg(name) {
   const px = await sharp(`${SRC}/${name}/albedo.jpg`).resize(64, 64).removeAlpha().raw().toBuffer();
   const m = [0, 0, 0];

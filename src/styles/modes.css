@@ -1,0 +1,310 @@
+/* Гэрийн дотор, зургийн горим. */
+/* ---------- Гэрийн дотор: шилэн самбар ---------- */
+.inside {
+  position: fixed;
+  z-index: var(--z-card);
+  left: var(--sp-4);
+  bottom: max(var(--sp-4), var(--safe-b));
+  width: min(380px, calc(100vw - var(--sp-8)));
+  max-height: calc(100% - var(--hud-h) - var(--sp-8));
+  overflow: auto;
+  padding: var(--sp-5);
+  border-radius: var(--r-xs) 24px var(--r-xs) 24px;
+  background: var(--glass-2);
+  backdrop-filter: var(--glass-fx);
+  -webkit-backdrop-filter: var(--glass-fx);
+  border: 1px solid var(--glass-line);
+  color: var(--c-felt-100);
+  box-shadow: var(--glass-sh);
+  animation: itemIn var(--dur-4) var(--ease);
+}
+.inside-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.inside h2 {
+  font: 400 var(--fs-24)/1.1 var(--font-display);
+  color: var(--c-felt-50);
+}
+.inside .btn.ghost {
+  --bg: rgba(246, 240, 228, 0.1);
+  --fg: var(--c-felt-100);
+}
+.inside-sub {
+  font: 600 var(--fs-14)/1 var(--font-body);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--c-gold-300);
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+.customs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: c;
+  display: grid;
+  gap: var(--sp-2);
+}
+.customs li {
+  display: grid;
+  grid-template-columns: 6.5em 1fr;
+  gap: var(--sp-2);
+  font-size: var(--fs-16);
+  line-height: 1.45;
+}
+.customs b {
+  font-weight: 650;
+  color: var(--c-gold-300);
+}
+.inside-tip {
+  margin: var(--sp-4) 0 0;
+  font-size: var(--fs-16);
+  opacity: 0.8;
+}
+.inside-plan {
+  margin-top: var(--sp-3);
+}
+.inside-plan svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.inside-plan .pl-t {
+  font: 650 13px var(--font-body);
+  fill: #22180f;
+}
+.inside-plan .pl-s {
+  font: 500 12px var(--font-body);
+  fill: #6b5744;
+}
+.inside-plan .pl-out {
+  fill: var(--c-felt-100);
+} /* дугуйн гаднах бичиг бараан дэвсгэр дээр */
+.enter-ger {
+  width: 100%;
+  margin: var(--sp-2) 0 var(--sp-4);
+}
+@media (max-width: 760px) {
+  .inside {
+    left: var(--sp-3);
+    right: var(--sp-3);
+    width: auto;
+    bottom: max(var(--sp-3), var(--safe-b));
+    max-height: 36vh;
+    padding: var(--sp-4);
+  }
+  body.mode-2d .inside {
+    max-height: 62vh;
+  }
+  .customs li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+/* ---------- Зургийн горим ---------- */
+body.photo-mode #hud,
+body.photo-mode #card,
+body.photo-mode #inside,
+body.photo-mode .float-text {
+  display: none !important;
+}
+.photo-bar {
+  position: fixed;
+  z-index: var(--z-hud);
+  left: 50%;
+  bottom: max(var(--sp-4), var(--safe-b));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+  border-radius: var(--r-pill);
+  background: var(--glass-2);
+  backdrop-filter: var(--glass-fx);
+  -webkit-backdrop-filter: var(--glass-fx);
+  border: 1px solid var(--glass-line);
+  color: var(--c-felt-100);
+  box-shadow: var(--glass-sh);
+  animation: barIn var(--dur-4) var(--ease);
+  width: max-content;
+  max-width: calc(100vw - var(--sp-6));
+}
+@keyframes barIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+.pb-time {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-14);
+}
+.pb-time input {
+  width: 140px;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--c-gold-500);
+}
+.pb-time output {
+  min-width: 3em;
+  font-variant-numeric: tabular-nums;
+}
+.photo-bar .seg {
+  background: rgba(246, 240, 228, 0.1);
+}
+.photo-bar .seg button {
+  color: var(--c-felt-100);
+  padding: 0 var(--sp-2);
+  min-width: 64px;
+}
+.photo-bar .seg button[aria-checked='true'] {
+  background: var(--c-felt-100);
+  color: var(--c-earth-900);
+}
+.photo-bar .icon-btn {
+  border-color: transparent;
+  background: transparent;
+  border-radius: var(--r-pill);
+}
+@media (max-width: 960px) {
+  .photo-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 20px;
+    padding: var(--sp-3);
+    width: min(560px, calc(100vw - var(--sp-6)));
+  }
+  .pb-time {
+    flex: 1 1 100%;
+  }
+  .pb-time input {
+    flex: 1;
+  }
+  .photo-bar .seg {
+    flex: 1 1 100%;
+  }
+  .photo-bar .seg button {
+    min-width: 0;
+  }
+}
+
+body.map-open .s2-center {
+  display: none;
+}
+body.photo-mode .s2-center {
+  right: 0;
+  bottom: 0;
+}
+body.in-ger .s2-center {
+  opacity: 0;
+  pointer-events: none;
+}
+.photo-bar .btn {
+  white-space: nowrap;
+}
+
+.prefs-photo {
+  width: 100%;
+  margin-bottom: var(--sp-2);
+}
+@media (max-width: 760px) {
+  #hud #btn-photo {
+    display: none;
+  }
+}
+@media (min-width: 761px) {
+  .prefs-photo {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #hud .brand {
+    min-width: 0;
+    overflow: hidden;
+  }
+  #hud .logo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #hud .hud-right {
+    flex: none;
+  }
+}
+@media (max-width: 480px) {
+  #hud {
+    gap: 6px;
+  }
+  /* Нарийн дэлгэц: брэнд нь зөвхөн Соёмбо, товч бүр 44 px хэвээр */
+  #hud .logo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #hud .brand {
+    padding: 0 var(--sp-2);
+  }
+  #hud .hud-right {
+    gap: 0;
+  }
+  #hud .counter {
+    padding: 0 6px 0 10px;
+  }
+}
+@media (max-width: 400px) {
+  #hud .counter .of {
+    display: none;
+  }
+  #hud .counter {
+    padding: 0 4px 0 10px;
+  }
+}
+
+/* ---------- Гүйлгэх зурвас: нимгэн, бөөрөнхий, сэдвийн өнгөтэй ---------- */
+.card-body,
+.menu-box,
+.act-box,
+.finale-grid,
+.inside,
+#prefs .menu-box,
+.inside-plan {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--c-gold-500, #c9a24a) 70%, transparent) transparent;
+}
+.card-body::-webkit-scrollbar,
+.menu-box::-webkit-scrollbar,
+.act-box::-webkit-scrollbar,
+.finale-grid::-webkit-scrollbar,
+.inside::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.card-body::-webkit-scrollbar-track,
+.menu-box::-webkit-scrollbar-track,
+.act-box::-webkit-scrollbar-track,
+.finale-grid::-webkit-scrollbar-track,
+.inside::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 12px 0;
+}
+.card-body::-webkit-scrollbar-thumb,
+.menu-box::-webkit-scrollbar-thumb,
+.act-box::-webkit-scrollbar-thumb,
+.finale-grid::-webkit-scrollbar-thumb,
+.inside::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--c-gold-500, #c9a24a) 60%, transparent);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.card-body::-webkit-scrollbar-thumb:hover,
+.menu-box::-webkit-scrollbar-thumb:hover,
+.act-box::-webkit-scrollbar-thumb:hover {
+  background-color: var(--c-gold-500, #c9a24a);
+}
