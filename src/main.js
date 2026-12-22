@@ -98,6 +98,7 @@ function creepTo(max) {
 function ready(app) {
   clearInterval(creep);
   $('load').classList.add('done');
+  setTimeout(() => { $('load').hidden = true; }, reduced ? 0 : 400); // явц, «бэлэн» бичиг бүр мөсөн алга
   startBtn.disabled = false;
   startBtn.classList.remove('is-loading');
   startLabel(label);
@@ -111,7 +112,6 @@ async function start2D(reason) {
   $('scene').classList.add('hidden');
   const { createView2D } = await import('./view2d.js');
   const app = attachApp(createView2D());
-  document.title = tr('Монгол Аян — Монгол соёлоор аялах аялал');
   $('intro-hint').textContent = tr('Мэдээллийг уншиж, сорил өгөөд шагай цуглуулаарай.');
   $('intro-lead').innerHTML = tr('Монгол соёлын 10 өртөөгөөр аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!');
   $('webgl-msg').classList.toggle('hidden', reason === 'forced');

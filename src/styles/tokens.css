@@ -110,7 +110,7 @@
   --stagger: 60ms;
 
   /* ---- Хэмжээ ---- */
-  --card-w: 420px;
+  --card-w: 440px;
   --hud-h: 64px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);

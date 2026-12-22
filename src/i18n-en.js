@@ -3,9 +3,8 @@
 export default {
   // ---------- index.html ----------
   'Монгол соёлын 10 өртөөгөөр аялж, асуултад хариулан 10 шагай цуглуулах интерактив аялал.': 'An interactive journey through 10 stations of Mongolian culture — answer questions and collect 10 shagai (anklebones).',
-  'Монгол Аян — Монгол соёлоор аялах 3D аялал': 'Mongol Ayan — a 3D journey through Mongolian culture',
+  'Монгол Аян — Монгол соёлын аялал': 'Mongol Ayan — A journey through Mongolian culture',
   'Монгол Аян': 'Mongol Ayan',
-  'Монгол Аян — Монгол соёлоор аялах аялал': 'Mongol Ayan — a journey through Mongolian culture',
   'Дуусгах': 'Done',
   'Дуу асаалттай': 'Sound on',
   'Дуу унтраалттай': 'Sound off',

@@ -229,8 +229,11 @@ html.no-intro-anim .intro .ch, html.no-intro-anim .intro .reveal, html.no-intro-
 .card-tip .ic, .card-found .ic { width: 16px; height: 16px; color: var(--reward-text); }
 .card-found b { color: var(--text); }
 .card-body { flex: 1; overflow-y: auto; padding: var(--sp-2) var(--sp-5) var(--sp-5); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; view-transition-name: card-body; }
-.card-foot { display: flex; gap: var(--sp-2); padding: var(--sp-3) var(--sp-5); padding-bottom: max(var(--sp-3), var(--safe-b)); border-top: 1px solid var(--line); background: var(--surface); }
-.card-foot #quiz-btn { flex: 1; }
+.card-foot { display: flex; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); padding-bottom: max(var(--sp-3), var(--safe-b)); border-top: 1px solid var(--line); background: var(--surface); }
+.card-foot #quiz-btn { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+/* Товчнууд үргэлж багтана: «Сорил» нарийсна, зай хүрэхгүй бол «Оролцох» зөвхөн дүрс болно (контейнерийн өргөнөөр) */
+.card-foot { min-width: 0; box-sizing: border-box; container-type: inline-size; }
+@container (max-width: 380px) { .card-foot .act-btn .act-l { display: none; } .card-foot .act-btn { padding: 0 var(--sp-3); } }
 #card.collapsed .card-meta, #card.collapsed .card-body { display: none; }
 .sheet-grab { display: none; }
 
@@ -736,6 +739,7 @@ kbd { display: inline-grid; place-items: center; min-width: 28px; height: 28px; 
 .seg.seg-5 { grid-template-columns: repeat(5, 1fr); }
 .card-foot .btn { white-space: nowrap; min-height: var(--tap); }
 .card-foot .btn.icon-only, .card-foot .act-btn { flex: none; min-width: var(--tap); }
+.card-foot .btn.icon-only { width: var(--tap); padding: 0; }
 /* Утсанд өртөөний дугаар томхон (товшилтын талбай 44 px) */
 @media (max-width: 760px) { #card #progress .slot > span { width: 34px; height: 34px; font-size: var(--fs-14); } }
 @media (max-width: 420px) {
