@@ -34,7 +34,7 @@ export function setupJourney(app) {
       stat(visited.size, 'journey.stations') + stat(done.size, 'journey.shagai') + stat(acts.size, 'journey.activities');
     $('journey-list').innerHTML = list()
       .map(
-        (a) => `<li class="${a.ok ? 'ok' : ''}"><span class="j-ic" aria-hidden="true">${a.ok ? UI.medal : UI.star}</span>
+        (a) => `<li class="${a.ok ? 'got' : ''}"><span class="j-ic" aria-hidden="true">${a.ok ? UI.medal : UI.star}</span>
         <div><b>${tr(a.title)}</b><p>${tr(a.text)}</p>
         ${a.of ? `<div class="j-bar" aria-hidden="true"><i style="width:${Math.min(100, (a.n / a.of) * 100)}%"></i></div>` : ''}</div>
         <span class="j-n">${a.ok ? `${UI.check}<span class="sr-only">${tr('journey.done')}</span>` : a.of ? `${a.n}/${a.of}` : '3D'}</span></li>`,

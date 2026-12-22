@@ -10,22 +10,25 @@
   <link rel="stylesheet" href="/src/style.css" />
   <style>
     /* Нүүр хуудасны үдшийн тэнгэр, тал хээр */
-    body { min-height: 100dvh; margin: 0; overflow: auto; color: var(--c-felt-100); background: linear-gradient(#0b2747 0%, #1d4a78 48%, #c98b52 82%, #e3b36f 100%) fixed; }
+    html { background: #0b2747; }
+    body.lost-page { min-height: 100dvh; margin: 0; overflow: auto; color: var(--c-felt-100); background: linear-gradient(#0b2747 0%, #1d4a78 48%, #c98b52 82%, #e3b36f 100%) fixed; }
     .lost { position: relative; z-index: 1; min-height: 100dvh; box-sizing: border-box; display: grid; align-content: center; justify-items: start; gap: var(--sp-4); max-width: 640px; margin: 0 auto; padding: var(--sp-8) var(--sp-6) 26vh; }
     .lost h1 { margin: 0; font: 400 clamp(2.25rem, 8vw, 4rem)/1.05 var(--font-display); }
     .lost p { margin: 0; font-size: var(--fs-18); line-height: 1.55; }
     .lost .num { font: 400 clamp(5rem, 22vw, 10rem)/.85 var(--font-display); color: var(--c-gold-300); }
-    .lost [lang=en] { color: var(--c-sky-200); }
+    .lost .btn { display: inline-grid; height: auto; gap: 4px; justify-items: start; padding-block: var(--sp-3); text-decoration: none; text-align: left; }
+    .lost .btn [lang=en] { font-size: var(--fs-14); color: inherit; }
+    .lost p[lang=en] { color: var(--c-sky-200); }
     .steppe { position: fixed; inset: auto 0 0; width: 100%; height: 24vh; }
   </style>
 </head>
-<body>
+<body class="lost-page">
   <main class="lost">
     <div class="num" aria-hidden="true">404</div>
     <h1>Энэ зам тал руу төөрчээ</h1>
     <p>Таны хайсан хуудас алга. Аяллын эхлэл рүү буцаад үргэлжлүүлээрэй.</p>
     <p lang="en">This trail has wandered off into the steppe. The page you are looking for does not exist.</p>
-    <a class="btn btn-primary big" href="/">Аялал руу буцах · <span lang="en" style="color: inherit">Back to the journey</span></a>
+    <a class="btn btn-primary big" href="/"><span>Аялал руу буцах</span><span lang="en">Back to the journey</span></a>
   </main>
   <svg class="steppe" viewBox="0 0 1200 240" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120Q180 30 380 96T760 70T1200 110V240H0Z" fill="#33506b"/><path d="M0 170Q260 90 560 150T1200 140V240H0Z" fill="#4d5a34"/><path d="M0 206Q320 160 700 200T1200 188V240H0Z" fill="#2f3a22"/></svg>
 </body>

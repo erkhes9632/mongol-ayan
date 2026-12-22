@@ -35,7 +35,7 @@ for (const lang of ['mn', 'en']) {
     await page.click('#btn-menu');
     await page.click('#menu-journey');
     await expect(page.locator('#journey-list li')).toHaveCount(6);
-    await expect(page.locator('#journey-list li.ok')).toHaveCount(2); // өртөө, оролцоо
+    await expect(page.locator('#journey-list li.got')).toHaveCount(2); // өртөө, оролцоо
     await expect(page.locator('#journey-list li').nth(2)).toContainText('9/10');
     await expect(page.locator('#journey-cert')).toBeHidden();
     if (lang === 'en') expect(await page.locator('#journey').innerText()).not.toMatch(/[А-Яа-яӨөҮү]/);
