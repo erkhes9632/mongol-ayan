@@ -34,7 +34,9 @@ test('3D: сорил, оролцоо, зургийн горим, ил захид
   await page.keyboard.press('p');
   await expect(page.locator('#toast')).toContainText('Чирж');
   await audit(page, '3D зургийн горим', { axe: false });
-  await page.evaluate(() => { navigator.canShare = () => false; });
+  await page.evaluate(() => {
+    navigator.canShare = () => false;
+  });
   const dl = page.waitForEvent('download');
   await page.click('#pb-save');
   expect((await dl).suggestedFilename()).toBe('mongol-ayan-postcard.png');

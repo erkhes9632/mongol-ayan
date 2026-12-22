@@ -40,7 +40,9 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   timeout: 60_000,
   expect: { timeout: 8_000 },
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['dot'], ['json', { outputFile: process.env.REPORT || 'test-results/report.json' }]],
+  reporter: process.env.CI
+    ? [['github'], ['html', { open: 'never' }]]
+    : [['dot'], ['json', { outputFile: process.env.REPORT || 'test-results/report.json' }]],
   use: { baseURL: BASE_URL || `http://localhost:${PORT}`, actionTimeout: 10_000, screenshot: 'only-on-failure', serviceWorkers: 'block' },
   webServer: BASE_URL ? undefined : { command: `npx vite preview --port ${PORT} --strictPort`, port: PORT, reuseExistingServer: true },
   projects,

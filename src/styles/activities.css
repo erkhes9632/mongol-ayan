@@ -1,0 +1,572 @@
+/* Гар оролцоо, миксер. */
+/* ---------- Гар оролцоо (actions.js) ---------- */
+.act-btn {
+  gap: var(--sp-2);
+  white-space: nowrap;
+}
+.act-ic {
+  position: relative;
+  display: inline-grid;
+}
+.act-ic .ic {
+  width: 20px;
+  height: 20px;
+}
+.act-btn.done .act-ic::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--c-gold-500, #c9a24a)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center/9px no-repeat;
+}
+.overlay.act {
+  display: grid;
+  place-items: end center;
+}
+.overlay.act.hidden {
+  display: none;
+}
+.act-box {
+  width: min(560px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  background: var(--surface, #f6f0e4);
+  color: var(--text, #22180f);
+  border-radius: 20px 20px 0 0;
+  padding: var(--sp-4) var(--sp-5) max(var(--sp-5), var(--safe-b, 0px));
+  box-shadow: 0 -10px 40px rgba(8, 20, 36, 0.3);
+}
+@media (min-width: 761px) {
+  .overlay.act {
+    place-items: center;
+  }
+  .act-box {
+    border-radius: 20px;
+  }
+}
+.act-box h2 {
+  font: 400 var(--fs-24)/1.1 var(--font-display);
+  color: var(--brand);
+}
+.act-hint {
+  margin: 0 0 var(--sp-4);
+  color: var(--text-muted, #6b5744);
+  font-size: var(--fs-16, 1rem);
+  line-height: 1.45;
+}
+.act-stage {
+  display: grid;
+  gap: var(--sp-3);
+  justify-items: center;
+  text-align: center;
+}
+.act-stage .btn {
+  min-height: 48px;
+  min-width: 160px;
+}
+.a-msg {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: var(--fs-16);
+  color: var(--text-muted, #6b5744);
+}
+.a-done {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  margin: var(--sp-2) 0 0;
+  padding: var(--sp-4);
+  border-radius: 16px;
+  background: rgba(201, 162, 74, 0.16);
+  color: var(--text);
+  animation: doneIn 420ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+.a-done p {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--fs-16);
+  line-height: 1.4;
+}
+.a-done-ic {
+  color: #3f7a3a;
+  display: grid;
+}
+.a-done-ic .ck-ring {
+  stroke-dasharray: 126;
+  stroke-dashoffset: 126;
+  animation: ckDraw 500ms 80ms var(--ease, ease) forwards;
+  transform-origin: center;
+}
+.a-done-ic .ck-tick {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: ckDraw 320ms 420ms var(--ease, ease) forwards;
+}
+.a-done .a-finish {
+  min-width: 180px;
+}
+@keyframes doneIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(8px);
+  }
+}
+@keyframes ckDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.a-note {
+  font-size: var(--fs-16);
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.4;
+}
+/* далбаа */
+.a-pole {
+  position: relative;
+  width: 140px;
+  height: 200px;
+}
+.a-pole::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #d8d6d0, #9a988f);
+}
+.a-flag {
+  position: absolute;
+  left: 25px;
+  bottom: 0;
+  width: 96px;
+  height: 48px;
+  border-radius: 0 2px 2px 0;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: bottom 0.1s linear;
+  animation: wave 1.4s ease-in-out infinite alternate;
+  transform-origin: left center;
+}
+.a-flag .flag-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes wave {
+  to {
+    transform: skewY(-3deg) scaleX(0.97);
+  }
+}
+/* морин хуур (khuur.js): зурсан хуур, хоёр утас × хоёр гарын байрлал */
+.kh {
+  position: relative;
+  width: min(100%, 340px);
+  aspect-ratio: 300 / 400;
+  max-height: 52vh;
+  margin: 0 auto;
+}
+.kh-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.kh-string .core {
+  stroke: #f4ead0;
+  fill: none;
+}
+.kh-string .glow {
+  stroke: var(--c-gold-500);
+  stroke-width: 16;
+  stroke-linecap: round;
+  fill: none;
+  opacity: 0;
+}
+.kh-string.on .core {
+  stroke: #ffd36b;
+  animation: khShake 460ms linear;
+}
+.kh-string.on .glow {
+  opacity: 0.6;
+}
+@keyframes khShake {
+  0%,
+  100% {
+    transform: none;
+  }
+  10%,
+  40%,
+  70% {
+    transform: translateX(-3px);
+  }
+  25%,
+  55%,
+  85% {
+    transform: translateX(3px);
+  }
+}
+.kh-mark circle {
+  fill: rgba(246, 240, 228, 0.22);
+  stroke: rgba(246, 240, 228, 0.75);
+  stroke-width: 1.5;
+}
+.kh-mark.on circle {
+  fill: var(--c-gold-500);
+  stroke: #fff;
+}
+.kh-pad {
+  position: absolute;
+  width: 47%;
+  height: 21%;
+  min-height: 52px;
+  padding: 0 var(--sp-2);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: none;
+  color: var(--text);
+  font: 500 var(--fs-16)/1.2 var(--font-body);
+  cursor: pointer;
+  display: grid;
+  align-content: center;
+}
+.kh-pad b {
+  font-weight: 650;
+}
+.kh-pad small {
+  font-size: var(--fs-14);
+  color: var(--text-muted);
+}
+.kh-pad-er {
+  left: 0;
+  padding-right: 22%;
+  text-align: left;
+}
+.kh-pad-em {
+  right: 0;
+  padding-left: 22%;
+  text-align: right;
+}
+.kh-top {
+  top: 14.5%;
+}
+.kh-bottom {
+  top: 38.5%;
+}
+.kh-pad:hover {
+  border-color: var(--line);
+}
+.kh-pad:disabled {
+  cursor: default;
+}
+.kh-pad.on {
+  border-color: var(--c-gold-500);
+  background: rgba(217, 162, 58, 0.22);
+}
+.kh-seq {
+  display: flex;
+  gap: var(--sp-2);
+}
+.kh-seq i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--c-gold-700);
+}
+.kh-seq i.on {
+  background: var(--c-gold-500);
+}
+/* тооно */
+.a-ger {
+  width: 220px;
+}
+.a-track {
+  position: relative;
+  width: 240px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--surface-sunk, rgba(34, 24, 15, 0.07));
+}
+.a-zone {
+  position: absolute;
+  left: 43%;
+  width: 14%;
+  top: 0;
+  bottom: 0;
+  border-radius: 14px;
+  background: rgba(90, 140, 70, 0.3);
+}
+.a-toono {
+  position: absolute;
+  top: 4px;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  border-radius: 50%;
+  border: 4px solid #8a5530;
+  box-sizing: border-box;
+}
+/* хувцас */
+.a-dress {
+  display: flex;
+  gap: var(--sp-4);
+  align-items: center;
+  text-align: left;
+}
+.a-person {
+  width: 110px;
+  flex: none;
+}
+.a-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--sp-3);
+}
+.a-row > span {
+  width: 100%;
+  font-size: var(--fs-16);
+  color: var(--text-muted);
+}
+.a-sw {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  font: 600 var(--fs-14) var(--font-body);
+  background: var(--surface-sunk, rgba(34, 24, 15, 0.07));
+  color: inherit;
+  padding: 0 8px;
+}
+.a-sw.on {
+  border-color: var(--brand, #0f2a4a);
+}
+/* тааруулах, сонгох */
+.a-match {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+  width: 100%;
+}
+.a-col {
+  display: grid;
+  gap: var(--sp-2);
+}
+.a-name,
+.a-ico,
+.a-chip {
+  min-height: 48px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: var(--surface-sunk, rgba(34, 24, 15, 0.07));
+  color: inherit;
+  font: 600 var(--fs-16, 1rem) var(--font-body);
+  cursor: pointer;
+}
+.a-ico {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  color: #6b4a2e;
+}
+.a-ico .beast {
+  width: 64px;
+  height: 44px;
+}
+.a-ico.ok {
+  color: #3f7a3a;
+}
+.a-name.on {
+  border-color: var(--brand, #0f2a4a);
+}
+.ok {
+  background: rgba(90, 140, 70, 0.25) !important;
+}
+.no {
+  animation: shake 0.35s;
+  background: rgba(194, 59, 42, 0.18) !important;
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+.a-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  justify-content: center;
+}
+.a-chip {
+  padding: 0 var(--sp-4);
+}
+/* айраг */
+.a-churn {
+  display: flex;
+  gap: var(--sp-5);
+  align-items: end;
+}
+.a-bag {
+  position: relative;
+  width: 90px;
+  height: 120px;
+  border-radius: 45% 45% 40% 40%;
+  background: radial-gradient(circle at 35% 30%, #6a4a35, #3a2619);
+}
+.a-stick {
+  position: absolute;
+  left: 50%;
+  bottom: 60%;
+  width: 6px;
+  height: 110px;
+  margin-left: -3px;
+  background: #8a5a32;
+  border-radius: 3px;
+}
+.a-stick.down {
+  animation: churn 0.18s ease-out;
+}
+@keyframes churn {
+  50% {
+    transform: translateY(26px);
+  }
+}
+.a-bar {
+  width: 18px;
+  height: 120px;
+  border-radius: 9px;
+  background: var(--surface-sunk, rgba(34, 24, 15, 0.08));
+  position: relative;
+  overflow: hidden;
+}
+.a-bar i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(#f4efe3, #e2d6b6);
+  transition: width 0.1s;
+  transform-origin: bottom;
+}
+.a-churn .a-bar i {
+  width: 100% !important;
+  height: 0;
+}
+/* сур харваа */
+.a-range {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  height: 180px;
+  border-radius: 14px;
+  background: linear-gradient(#cdd8e0 0 45%, #8f9a5a 45%);
+  overflow: hidden;
+}
+.a-sur {
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  top: 56%;
+  height: 12%;
+  display: flex;
+}
+.a-sur span {
+  flex: 1;
+  background: #b5523e;
+  border: 1px solid #f2e4c4;
+}
+.a-aim {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
+}
+/* шагай */
+.a-shagai {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-2);
+  width: 100%;
+}
+.a-shagai span {
+  min-height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #efe4cf;
+  font-weight: 700;
+}
+.a-shagai span.horse {
+  background: #c9a24a;
+  color: #22180f;
+}
+/* монгол бичиг */
+.a-name-in {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  font-size: var(--fs-16);
+  color: var(--text-muted);
+}
+.a-name-in input {
+  min-height: 48px;
+  font: 400 var(--fs-18, 1.125rem) var(--font-body);
+  padding: 0 var(--sp-3);
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(34, 24, 15, 0.2));
+  background: #fff;
+  color: var(--text);
+  width: min(280px, 80vw);
+}
+.a-script {
+  min-height: 150px;
+  display: grid;
+  place-items: center;
+}
+.a-script .mongol-v {
+  font-size: 44px;
+  line-height: 1.1;
+  color: var(--brand, #0f2a4a);
+}
+
+/* Миксер */
+.mixer {
+  display: grid;
+  gap: var(--sp-2);
+}
+.mix-row {
+  display: grid;
+  grid-template-columns: 6.5em 1fr 2.5em;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-16);
+}
+.mix-row output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.mix-row input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 44px;
+  margin: 0;
+}

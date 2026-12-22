@@ -80,4 +80,4 @@
 - Фонт: Onest, Yeseva One, Noto Sans Mongolian — SIL Open Font License (`@fontsource`).
 
 ## Код дээр загварчилсан (гадны материал биш)
-Гэр, урц, тэрэг, амьтад, хүн, хөгжим, эд зүйлс — `src/models.js`. Тэдгээрт дээрх CC0 текстурыг `src/matkit.js`-ээр наадаг.
+Гэр, урц, тэрэг, амьтад, хүн, хөгжим, эд зүйлс — `src/three/models/`. Тэдгээрт дээрх CC0 текстурыг `src/three/matkit.js`-ээр наадаг.

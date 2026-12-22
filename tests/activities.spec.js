@@ -26,7 +26,14 @@ test('оролцоо англиар: монгол текст үлдээгүй', 
   for (let i = 0; i < 10; i++) {
     await page.click('#act-btn');
     await expect(page.locator('#act-stage > *').first()).toBeVisible();
-    const txt = await page.locator('#act').evaluate((el) => el.innerText + [...el.querySelectorAll('[aria-label],[placeholder]')].map((e) => `${e.getAttribute('aria-label') || ''} ${e.placeholder || ''}`).join(' ').replace('Тэмүүлэн', '')); // нэрийг кириллээр бичдэг жишээ
+    const txt = await page.locator('#act').evaluate(
+      (el) =>
+        el.innerText +
+        [...el.querySelectorAll('[aria-label],[placeholder]')]
+          .map((e) => `${e.getAttribute('aria-label') || ''} ${e.placeholder || ''}`)
+          .join(' ')
+          .replace('Тэмүүлэн', ''),
+    ); // нэрийг кириллээр бичдэг жишээ
     expect.soft(txt.match(/[А-Яа-яӨөҮүЁё]+/g), IDS[i]).toBeNull();
     await page.keyboard.press('Escape');
     await expect(page.locator('#act')).toBeHidden();

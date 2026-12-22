@@ -1,6 +1,7 @@
 // Эхлэл: WebGL шалгаж, 3D-г ачаалах эсвэл 2D хувилбар руу шилжинэ.
 // 3D хэсэг (three.js ~600 КБ) тусдаа файлд тул эхлэл дэлгэц шууд гарна.
-import { ui, attachApp } from './app.js';
+import { attachApp } from './app.js';
+import { ui } from './ui/effects.js';
 import { webglSupport, REASON_TEXT } from './webgl.js';
 import { UI } from './icons.js';
 import { introLayers, introGlowLayer } from './landscape.js';
@@ -13,11 +14,14 @@ import '@fontsource/yeseva-one/cyrillic-ext-400.css';
 import '@fontsource/yeseva-one/latin-400.css';
 import '@fontsource-variable/onest/wght.css';
 
-let label = tr('Аяллыг эхлүүлэх');
+let label = tr('ui.beginTheJourney');
 
 const $ = (id) => document.getElementById(id);
 const startBtn = $('start');
-const startLabel = (txt) => { startBtn.innerHTML = UI.play; startBtn.append(txt); };
+const startLabel = (txt) => {
+  startBtn.innerHTML = UI.play;
+  startBtn.append(txt);
+};
 import { reduced as isReduced } from './motion.js';
 const reduced = isReduced();
 
@@ -29,15 +33,14 @@ const reduced = isReduced();
 }
 
 // ---------- Хэл (MN/EN): статик текстийг орчуулна ----------
-for (const id of ['intro-lead', 'fin-h']) { const el = $(id); el.innerHTML = tr(el.innerHTML.trim()); }
 translateDOM();
 const resume = takeResume();
 if (takeNoIntro()) document.documentElement.classList.add('no-intro-anim');
 {
   const lt = $('lang-toggle');
-  lt.textContent = isEN ? 'МОН' : 'EN';
+  lt.textContent = isEN ? 'МОН' : 'EN'; // i18n-ok: нөгөө хэлний нэр
   lt.lang = isEN ? 'mn' : 'en';
-  lt.setAttribute('aria-label', isEN ? 'МОН — Монгол хэлээр' : 'EN — Switch to English');
+  lt.setAttribute('aria-label', isEN ? 'МОН — Монгол хэлээр' : 'EN — Switch to English'); // i18n-ok
   lt.onclick = () => setLang(isEN ? 'mn' : 'en', false);
 }
 
@@ -47,7 +50,9 @@ if (takeNoIntro()) document.documentElement.classList.add('no-intro-anim');
   $('hud-soyombo').innerHTML = soyomboMarkup();
   // Тал хээрийн давхаргууд (хол → ойр), тус бүр өөр гүнтэй
   const land = $('intro-land');
-  land.innerHTML = introLayers().map((l) => `<div class="layer" style="--d:${l.depth}">${l.svg}</div>`).join('');
+  land.innerHTML = introLayers()
+    .map((l) => `<div class="layer" style="--d:${l.depth}">${l.svg}</div>`)
+    .join('');
   const g = introGlowLayer();
   $('intro-glow').innerHTML = `<div class="layer" style="--d:${g.depth}">${g.svg}</div>`;
   // Гарчгийг үсэг үсгээр нь гаргана
@@ -65,10 +70,19 @@ if (takeNoIntro()) document.documentElement.classList.add('no-intro-anim');
   // Хулганы parallax (зөвхөн хулганатай төхөөрөмж)
   if (!reduced && matchMedia('(hover: hover)').matches) {
     let raf = 0;
-    addEventListener('pointermove', (e) => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => { raf = 0; const mx = ((e.clientX / innerWidth) * 2 - 1).toFixed(3); land.style.setProperty('--mx', mx); $('intro-glow').style.setProperty('--mx', mx); });
-    }, { passive: true });
+    addEventListener(
+      'pointermove',
+      (e) => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const mx = ((e.clientX / innerWidth) * 2 - 1).toFixed(3);
+          land.style.setProperty('--mx', mx);
+          $('intro-glow').style.setProperty('--mx', mx);
+        });
+      },
+      { passive: true },
+    );
   }
 })();
 
@@ -111,27 +125,29 @@ async function start2D(reason) {
   $('scene').classList.add('hidden');
   const { createView2D } = await import('./view2d.js');
   const app = attachApp(createView2D());
-  $('intro-hint').textContent = tr('Мэдээллийг уншиж, сорил өгөөд шагай цуглуулаарай.');
-  $('intro-lead').innerHTML = tr('Монгол соёлын 10 өртөөгөөр аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!');
+  $('intro-hint').textContent = tr('ui.readAboutEachStationTake');
+  $('intro-lead').innerHTML = tr('ui.travelThrough10StationsOf2');
   $('webgl-msg').classList.toggle('hidden', reason === 'forced');
   $('webgl-reason').textContent = tr(REASON_TEXT[reason] || REASON_TEXT.error);
   if (reason === 'software') {
     const b = $('start-2d');
-    b.textContent = tr('3D-ээр оролдох (удаан байж магадгүй)');
-    b.onclick = () => { location.search = '?3d'; };
+    b.textContent = tr('ui.try3dAnyway');
+    b.onclick = () => {
+      location.search = '?3d';
+    };
   } else $('start-2d').classList.add('hidden');
-  setProgress(100, tr('2D хувилбар бэлэн'));
-  label = tr('2D аяллыг эхлүүлэх');
+  setProgress(100, tr('ui.n2dVersionReady'));
+  label = tr('ui.beginThe2dJourney');
   ready(app);
 }
 
 // ---------- 3D ----------
 async function start3D(support) {
-  setProgress(8, tr('3D хөдөлгүүр татаж байна…'));
+  setProgress(8, tr('ui.downloadingThe3dEngine'));
   creepTo(65);
   let mod;
   try {
-    mod = await import('./scene3d.js');
+    mod = await import('./three/scene3d.js');
   } catch (err) {
     console.error(err);
     return start2D('load');
@@ -145,7 +161,7 @@ async function start3D(support) {
       onStation: (i) => app?.onStation(i),
       onItem: (inf, owner, ev) => app?.onItem(inf, owner, ev),
       onProgress: setProgress,
-      onContextLost: () => ui.toast('3D график зогслоо', 'Төхөөрөмжийн санах ой дүүрсэн байж магадгүй. Хуудсаа дахин ачаалах эсвэл 2D хувилбарыг (?2d) ашиглана уу.'),
+      onContextLost: () => ui.toast('ui.n3dGraphicsStopped', 'ui.yourDeviceMayBeOut'),
     });
     app = attachApp(view);
   } catch (err) {
@@ -154,16 +170,18 @@ async function start3D(support) {
   }
   if (support.slow) {
     $('webgl-msg').classList.remove('hidden');
-    $('webgl-reason').textContent = tr('Таны төхөөрөмж дээр 3D удаан ажиллаж магадгүй. Гацвал 2D хувилбарыг сонгоорой.');
+    $('webgl-reason').textContent = tr('ui.n3dMayRunSlowlyOn');
   }
   ready(app);
 }
 
-$('start-2d').onclick = () => { location.search = '?2d'; };
+$('start-2d').onclick = () => {
+  location.search = '?2d';
+};
 
 const support = webglSupport();
 startBtn.disabled = true;
-startBtn.textContent = tr('Ачаалж байна…');
+startBtn.textContent = tr('ui.loading');
 // GPU-гүй (программаар зурдаг, жишээ нь SwiftShader) бол 3D хэдхэн кадр/с — анхдагчаар 2D, «3D-ээр оролдох» холбоостой
 const force3d = new URLSearchParams(location.search).has('3d');
 if (support.ok && (!support.slow || force3d)) start3D(support);

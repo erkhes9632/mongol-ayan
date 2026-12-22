@@ -21,10 +21,10 @@ export function webglSupport() {
 }
 
 export const REASON_TEXT = {
-  unsupported: 'Таны хөтөч 3D график (WebGL2) дэмжихгүй байна.',
-  blocked: 'Таны хөтөч эсвэл төхөөрөмж дээр 3D график (WebGL) унтарсан эсвэл хаагдсан байна.',
-  error: '3D график эхлүүлэх үед алдаа гарлаа.',
-  load: '3D хэсгийг ачаалж чадсангүй. Интернэт холболтоо шалгаад хуудсаа дахин ачаална уу.',
-  forced: '2D хувилбар нээгдлээ.',
-  software: 'Таны төхөөрөмж 3D-г GPU-гүйгээр (программаар) зурах тул маш удаан ажиллана. Иймээс 2D хувилбарыг нээлээ.',
+  unsupported: 'webgl.yourBrowserDoesNotSupport',
+  blocked: 'webgl.n3dGraphicsAreTurnedOff',
+  error: 'webgl.somethingWentWrongWhileStarting',
+  load: 'webgl.couldNotLoadThe3d',
+  forced: 'webgl.the2dVersionIsOpen',
+  software: 'webgl.yourDeviceWouldDraw3d',
 };

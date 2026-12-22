@@ -7,6 +7,9 @@
   <meta name="description" content="Монгол соёлын 10 өртөөгөөр аялж, асуултад хариулан 10 шагай цуглуулах интерактив аялал." />
   <title>Монгол Аян — Монгол соёлын аялал</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/node_modules/@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/node_modules/@fontsource/yeseva-one/files/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
@@ -33,7 +36,7 @@
       <div class="intro-mark"><span id="intro-soyombo" class="intro-soyombo"></span><span>Монгол соёлын аялал</span><button id="lang-toggle" class="lang-toggle" lang="en" aria-label="EN — Switch to English">EN</button></div>
       <div class="intro-copy">
         <h1 class="intro-title" id="intro-title" aria-label="Монгол Аян"><span class="w">Монгол</span><span class="w w2">Аян</span></h1>
-        <p id="intro-lead" class="lead">Монгол соёлын 10 өртөөгөөр 3D аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!</p>
+        <p id="intro-lead" class="lead" data-html>Монгол соёлын 10 өртөөгөөр 3D аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!</p>
         <div class="intro-actions">
           <button id="start" class="btn btn-primary big is-loading" disabled>Аяллыг эхлүүлэх</button>
           <div id="load" class="load" role="progressbar" aria-label="Ачаалалт" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -216,7 +219,7 @@
     <div class="finale-grid">
       <div class="finale-copy">
         <p class="kicker">Аян төгслөө</p>
-        <h2 id="fin-h" class="finale-title">Та Монгол соёлын <em>элч</em> боллоо</h2>
+        <h2 id="fin-h" class="finale-title" data-html>Та Монгол соёлын <em>элч</em> боллоо</h2>
         <div class="finale-shagai" id="fin-shagai" aria-hidden="true"></div>
         <p class="finale-stats" id="cert-stats"></p>
         <label class="field"><span>Гэрчилгээнд бичих нэр</span><input id="cert-name" placeholder="Нэрээ бичнэ үү" maxlength="40" autocomplete="name" /></label>

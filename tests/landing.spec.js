@@ -2,7 +2,10 @@
 import { test, expect, IDS } from './fixtures.js';
 import { audit } from './audit.js';
 
-for (const [lang, start, other] of [['mn', '2D аяллыг эхлүүлэх', 'EN'], ['en', 'Begin the 2D journey', 'МОН']]) {
+for (const [lang, start, other] of [
+  ['mn', '2D аяллыг эхлүүлэх', 'EN'],
+  ['en', 'Begin the 2D journey', 'МОН'],
+]) {
   test(`нүүр хуудас (${lang})`, async ({ page, tour }) => {
     await tour.land({ lang });
     await expect(page.locator('#start')).toHaveText(start);
@@ -23,14 +26,21 @@ test('шөнө, өвлийн нүүр хуудас уншигдана', async ({
 });
 
 test('эвдэрсэн localStorage-тэй ч ажиллана', async ({ page, tour }) => {
-  await tour.start({ seed: { 'mongol-ayan-progress': '{oops', 'mongol-ayan-found': 'null', 'mongol-ayan-actions': '5', 'mongol-ayan-mix': '[' } });
+  await tour.start({
+    seed: { 'mongol-ayan-progress': '{oops', 'mongol-ayan-found': 'null', 'mongol-ayan-actions': '5', 'mongol-ayan-mix': '[' },
+  });
   await expect(page.locator('#c-num')).toHaveText('01');
   expect(IDS).toHaveLength(10);
 });
 
 test('«Эхлүүлэх» товч идэвхжсэнээс хойш байрнаасаа хөдлөхгүй', async ({ page, tour }) => {
   await tour.land();
-  const top = () => page.locator('#start').evaluate((e) => { let y = 0; for (let n = e; n; n = n.offsetParent) y += n.offsetTop; return y; });
+  const top = () =>
+    page.locator('#start').evaluate((e) => {
+      let y = 0;
+      for (let n = e; n; n = n.offsetParent) y += n.offsetTop;
+      return y;
+    });
   await page.evaluate(() => document.fonts.ready);
   const before = await top();
   await expect(page.locator('#load')).toBeHidden();
