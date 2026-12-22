@@ -48,7 +48,6 @@
   --font-display: 'Yeseva One', 'Georgia', serif;
   --font-body: 'Onest Variable', 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mongol: 'Noto Sans Mongolian', 'Mongolian Baiti', serif;
-  --fs-12: 0.75rem;
   --fs-14: 0.875rem;
   --fs-16: 1rem;
   --fs-18: 1.125rem;
@@ -61,7 +60,7 @@
   --lh-tight: 1.05;
   --lh-snug: 1.3;
   --lh-body: 1.55;
-  --tracking-caps: 0.16em;
+  --tracking-caps: 0.1em;
 
   /* ---- Зай (4/8 сүлжээ) ---- */
   --sp-1: 4px;

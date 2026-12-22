@@ -7,7 +7,8 @@
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host",
-    "deploy": "vite build && wrangler deploy"
+    "deploy": "vite build && wrangler deploy",
+    "test": "vite build && playwright test"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.2",

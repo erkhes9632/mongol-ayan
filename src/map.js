@@ -33,10 +33,10 @@ export function createMap({ onPick, onClose, state }) {
       const b = document.createElement('button');
       const got = done.has(s.id), act = acts.has(s.id), seen = visited.has(s.id), cur = i === current;
       b.className = ['pin', got && 'got', seen && 'seen', cur && 'cur'].filter(Boolean).join(' ');
-      b.innerHTML = `<span class="pin-dot">${got ? SHAGAI : `<span class="pin-n">${i + 1}</span>`}${act ? `<i class="pin-act">${UI.check}</i>` : ''}</span><span class="pin-l"><span class="pin-ic">${STATION_ICONS[s.id]}</span><span class="pin-t"></span></span>`;
+      b.innerHTML = `<span class="pin-dot">${got ? `<span class="pin-n" aria-hidden="true">${SHAGAI}</span>` : `<span class="pin-n" aria-hidden="true">${i + 1}</span>`}${act ? `<i class="pin-act">${UI.check}</i>` : ''}</span><span class="pin-l"><span class="pin-ic" aria-hidden="true">${STATION_ICONS[s.id]}</span><span class="pin-t"></span></span><span class="sr-only"></span>`;
       b.querySelector('.pin-t').textContent = s.title;
       const notes = [cur && tr('та энд байна'), seen && !cur && tr('очсон'), got && tr('шагай авсан'), act && tr('оролцоо хийсэн')].filter(Boolean);
-      b.setAttribute('aria-label', `${i + 1}. ${s.title}${notes.length ? ' — ' + notes.join(', ') : ''}`);
+      b.querySelector('.sr-only').textContent = [`${i + 1}/${stations.length}`, ...notes].map((t) => ', ' + t).join('');
       if (cur) b.setAttribute('aria-current', 'step');
       b.onclick = () => onPick(i);
       li.className = i % 2 ? 'alt' : '';

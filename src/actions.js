@@ -74,7 +74,7 @@ const ACTIONS = {
         <circle cx="60" cy="38" r="13" fill="#c89a72"/>
         ${st.h === 0 ? '<path d="M44 32Q60 6 76 32Z" fill="#3c4a5e"/><rect x="44" y="30" width="32" height="5" fill="#6b5640"/>' : st.h === 1 ? '<path d="M46 30Q60 10 74 30Z" fill="#7a2e2a"/><circle cx="60" cy="13" r="3" fill="#c9a24a"/>' : '<path d="M42 34Q60 0 78 34Q60 28 42 34Z" fill="#2f3a4f"/><circle cx="60" cy="8" r="3" fill="#c23b2a"/>'}
       </svg>`;
-      const row = (k, list, label, sw) => `<div class="a-row"><span>${label}</span>${list.map((v, i) => `<button class="a-sw${st[k] === i ? ' on' : ''}" data-k="${k}" data-i="${i}" ${sw ? `style="background:${v}" aria-label="${label} ${i + 1}"` : ''}>${sw ? '' : v}</button>`).join('')}</div>`;
+      const row = (k, list, label, sw) => `<div class="a-row"><span>${label}</span>${list.map((v, i) => `<button class="a-sw${st[k] === i ? ' on' : ''}" data-k="${k}" data-i="${i}" ${sw ? `style="background:${v}" aria-label="${tr(label)} ${i + 1}"` : ''}>${sw ? '' : v}</button>`).join('')}</div>`;
       const render = () => {
         stage.innerHTML = `<div class="a-dress">${draw()}<div>${row('d', deels, 'Дээл', true)}${row('b', belts, 'Бүс', true)}${row('h', hats, 'Малгай', false)}</div></div>`;
         stage.querySelectorAll('.a-sw').forEach((b) => b.addEventListener('click', () => {
@@ -199,11 +199,11 @@ export function createActions({ ui, confetti, hooks = {} }) {
     has: (id) => !!ACTIONS[id],
     label: (id) => tr(ACTIONS[id]?.title),
     isDone: (id) => acts.has(id),
-    open(id) {
+    open(id, from) {
       const a = ACTIONS[id];
       if (!a) return;
       currentId = id;
-      lastFocus = document.activeElement;
+      lastFocus = from || document.activeElement; // Safari товч дарахад фокус өгдөггүй тул нээсэн товчийг шууд авна
       $('act-h').textContent = tr(a.title);
       $('act-hint').textContent = tr(a.hint);
       box.classList.remove('hidden');

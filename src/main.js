@@ -37,7 +37,7 @@ if (takeNoIntro()) document.documentElement.classList.add('no-intro-anim');
   const lt = $('lang-toggle');
   lt.textContent = isEN ? 'МОН' : 'EN';
   lt.lang = isEN ? 'mn' : 'en';
-  lt.setAttribute('aria-label', isEN ? 'Монгол хэлээр' : 'Switch to English');
+  lt.setAttribute('aria-label', isEN ? 'МОН — Монгол хэлээр' : 'EN — Switch to English');
   lt.onclick = () => setLang(isEN ? 'mn' : 'en', false);
 }
 
@@ -98,7 +98,6 @@ function creepTo(max) {
 function ready(app) {
   clearInterval(creep);
   $('load').classList.add('done');
-  setTimeout(() => { $('load').hidden = true; }, reduced ? 0 : 400); // явц, «бэлэн» бичиг бүр мөсөн алга
   startBtn.disabled = false;
   startBtn.classList.remove('is-loading');
   startLabel(label);

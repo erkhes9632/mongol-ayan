@@ -1,7 +1,7 @@
 // Аяллын UI: карт, сорил, явц, цэс, төгсгөл. 3D болон 2D хоёуланд ажиллана.
 // view = scene3d.js эсвэл view2d.js-ийн буцаасан объект.
 import { stations } from './content.js';
-import { done, found, acts, visited, saveDone, saveFound, saveActs, saveVisited, loadName, saveName, loadSoundOn, saveSoundOn } from './store.js';
+import { done, found, acts, visited, saveDone, saveFound, saveActs, saveVisited, loadName, saveName, loadSoundOn, saveSoundOn, loadLast, saveLast } from './store.js';
 import * as sfx from './audio.js';
 import { STATION_ICONS, UI, SHAGAI } from './icons.js';
 import { MOTIFS, ULZII } from './ornaments.js';
@@ -92,10 +92,11 @@ export function attachApp(view) {
   const sheet = createSheet(card, { onSwipe: (d) => goTo(current + d, d) });
   // Толгой ба самбарын бодит өндрийг CSS-д дамжуулна (toast, 2D тайзны байрлал)
   const root = document.documentElement.style;
-  const sizes = new ResizeObserver(() => {
+  // Дараагийн кадрт бичнэ: ажиглалтын дотор хэмжээ өөрчилбөл хөтөч «ResizeObserver loop» алдаа өгдөг
+  const sizes = new ResizeObserver(() => requestAnimationFrame(() => {
     if (!$('hud').classList.contains('hidden')) root.setProperty('--hud-h', $('hud').getBoundingClientRect().height + 'px');
     root.setProperty('--card-h', card.classList.contains('hidden') ? '0px' : card.getBoundingClientRect().height + 'px');
-  });
+  }));
   sizes.observe($('hud'));
   sizes.observe(card);
   const hasItems = view.totalItems > 0;
@@ -150,13 +151,14 @@ export function attachApp(view) {
   }
 
   // ---------- Шилжилт ----------
+  let pending = null; // явж буй View Transition: DOM нь дараагийн кадрт солигдоно
   function goTo(i, dir) {
     const next = (i + stations.length) % stations.length;
     const d = dir ?? Math.sign(next - current || 1);
+    current = next; // шууд шинэчилнэ: сумыг хурдан дарахад нэг ч даралт алдагдахгүй
     const swap = () => {
-      current = next;
       closeMap();
-      visited.add(stations[current].id); saveVisited();
+      visited.add(stations[current].id); saveVisited(); saveLast(stations[current].id);
       $('inside').classList.add('hidden');
       document.body.classList.remove('in-ger');
       card.classList.remove('hidden');
@@ -167,7 +169,11 @@ export function attachApp(view) {
     // Өртөө солигдоход зөөлөн шилжилт (View Transitions API)
     if (document.startViewTransition && !reduced() && !card.classList.contains('hidden')) {
       root.setProperty('--vt-dir', String(d));
-      document.startViewTransition(swap);
+      const vt = (pending = document.startViewTransition(swap));
+      const end = () => { if (pending === vt) pending = null; };
+      vt.updateCallbackDone.then(end, end);
+      vt.ready.catch(() => {}); // шинэ шилжилт өмнөхийг таслахад хэвийн
+      vt.finished.catch(() => {});
     } else swap();
   }
 
@@ -179,6 +185,7 @@ export function attachApp(view) {
   });
   map.bind();
   function showMap() {
+    if (pending) { pending.updateCallbackDone.then(showMap); return; } // өртөө солигдож дуустал хүлээнэ
     if (map.isOpen) { leaveMap(); return; }
     if (view.inside || !$('inside').classList.contains('hidden')) exitGer(true);
     card.classList.add('hidden');
@@ -257,7 +264,6 @@ export function attachApp(view) {
     }
     $('quiz-btn').innerHTML = UI.target;
     $('quiz-btn').append(tr(done.has(s.id) ? 'Дахин сорих' : 'Сорил өгөх'));
-    $('quiz-btn').setAttribute('aria-label', tr(done.has(s.id) ? 'Сорил дахин өгөх' : 'Сорил өгч шагай авах'));
     $('quiz-btn').classList.remove('hidden');
     renderAct(s.id);
     sheet.show();
@@ -511,7 +517,7 @@ export function attachApp(view) {
     b.setAttribute('aria-label', fmt('Оролцох: {a}', { a: actions.label(id) }));
     b.dataset.tip = actions.label(id) || '';
   }
-  $('act-btn').onclick = () => actions.open(stations[current].id);
+  $('act-btn').onclick = (e) => actions.open(stations[current].id, e.currentTarget);
 
   // ---------- Цаг, улирал, цаг агаар (2-р үе шат B) ----------
   // Анхдагч нь Улаанбаатарын бодит цаг, огноо. Сонголт зөвхөн энэ удаад хүчинтэй.
@@ -576,7 +582,7 @@ export function attachApp(view) {
   $('env-real').onclick = () => { envPref.time = 'real'; envPref.season = 'auto'; envPref.weather = 'auto'; pushEnv(); renderEnv(); };
   pushEnv(); // 3D нь үүсэхдээ аль хэдийн тохируулсан (atmos ижил нөхцлийг алгасна)
 
-  function openMenu() {
+  function openMenu(from) {
     const l = $('menu-list');
     l.innerHTML = '';
     const row = (html, onclick) => {
@@ -587,14 +593,14 @@ export function attachApp(view) {
     };
     stations.forEach((s, i) => {
       const got = done.has(s.id), act = acts.has(s.id), cur = i === current;
-      const b = row(`<span class="m-n">${String(i + 1).padStart(2, '0')}</span><span class="m-ic">${STATION_ICONS[s.id]}</span><span class="m-t"></span><span class="m-marks">${act ? `<span class="m-act" title="${tr('оролцоо хийсэн')}">${UI.tap}<i>${UI.check}</i></span>` : ''}${got ? `<span class="m-ok" title="${tr('шагай авсан')}">${SHAGAI}</span>` : ''}</span>`, () => { closeOverlay('menu', false); goTo(i, Math.sign(i - current) || 1); });
+      const b = row(`<span class="m-n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span class="m-ic" aria-hidden="true">${STATION_ICONS[s.id]}</span><span class="m-t"></span><span class="m-marks" aria-hidden="true">${act ? `<span class="m-act" title="${tr('оролцоо хийсэн')}">${UI.tap}<i>${UI.check}</i></span>` : ''}${got ? `<span class="m-ok" title="${tr('шагай авсан')}">${SHAGAI}</span>` : ''}</span>`, () => { closeOverlay('menu', false); goTo(i, Math.sign(i - current) || 1); });
       b.querySelector('.m-t').textContent = s.title;
       if (cur) { b.classList.add('cur'); b.setAttribute('aria-current', 'step'); b.querySelector('.m-t').insertAdjacentHTML('beforeend', `<small>${tr('Та энд байна')}</small>`); }
-      const notes = [cur && tr('та энд байна'), got && tr('шагай авсан'), act && tr('оролцоо хийсэн')].filter(Boolean);
-      b.setAttribute('aria-label', `${i + 1}. ${s.title}${notes.length ? ' — ' + notes.join(', ') : ''}`);
+      const notes = [got && tr('шагай авсан'), act && tr('оролцоо хийсэн')].filter(Boolean);
+      b.insertAdjacentHTML('beforeend', `<span class="sr-only">${notes.map((t) => ', ' + t).join('')}</span>`);
     });
     if (done.size === stations.length) row(`<span class="m-n">${UI.medal}</span><span class="m-t m-wide">${tr('Миний гэрчилгээ')}</span>`, () => { closeOverlay('menu', false); showCert(); });
-    openOverlay('menu');
+    openOverlay('menu', from);
     const cur = l.querySelector('.cur');
     cur.focus({ preventScroll: true });
     cur.scrollIntoView({ block: 'nearest' });
@@ -604,22 +610,22 @@ export function attachApp(view) {
   const PLAN = () => {
     const L = (k) => esc(tr(k));
     // Хойд зүг дээш: хоймор дээр, хаалга доор (урагшаа), баруун тал зүүн гар талд
-    return `<svg viewBox="-130 -130 260 270" role="img" aria-label="${L('Гэрийн дотор')}">
+    return `<svg viewBox="-130 -134 260 278" role="img" aria-label="${L('Гэрийн дотор')}">
       <circle r="110" fill="#efe6d2" stroke="#8a5530" stroke-width="4"/>
       <circle r="110" fill="none" stroke="#c9b48a" stroke-width="10" stroke-dasharray="3 5" opacity=".6"/>
       <rect x="-58" y="-104" width="52" height="24" rx="3" fill="#a8322a"/><rect x="6" y="-104" width="52" height="24" rx="3" fill="#a8322a"/>
       <text y="-66" text-anchor="middle" class="pl-t">${L('Хоймор')}</text>
       <circle cx="-12" cy="-20" r="5" fill="#c4602c"/><circle cx="12" cy="-20" r="5" fill="#c4602c"/>
       <text y="-30" text-anchor="middle" class="pl-s">${L('Багана')}</text>
-      <rect x="-14" y="-6" width="28" height="30" rx="3" fill="#2b2825"/><text y="40" text-anchor="middle" class="pl-s">${L('Зуух')}</text>
+      <rect x="-20" y="-8" width="40" height="32" rx="3" fill="#2b2825"/><text y="12" text-anchor="middle" class="pl-s pl-out">${L('Зуух')}</text>
       <rect x="-104" y="-50" width="26" height="70" rx="3" fill="#b5432e" transform="rotate(8 -91 -15)"/><rect x="78" y="-50" width="26" height="70" rx="3" fill="#b5432e" transform="rotate(-8 91 -15)"/>
-      <text x="-62" y="44" text-anchor="middle" class="pl-t">${L('Баруун тал')}</text><text x="-62" y="60" text-anchor="middle" class="pl-s">${L('эрэгтэй тал')}</text>
-      <text x="62" y="44" text-anchor="middle" class="pl-t">${L('Зүүн тал')}</text><text x="62" y="60" text-anchor="middle" class="pl-s">${L('эмэгтэй тал')}</text>
-      <rect x="-22" y="104" width="44" height="10" fill="#c0622d"/><text y="134" text-anchor="middle" class="pl-t">${L('Хаалга (урд)')}</text>
-      <path d="M-40 86A100 100 0 0 1 -96 20" fill="none" stroke="#2f5d8a" stroke-width="2.4" marker-end="url(#arr)"/>
+      <text x="-44" y="44" text-anchor="middle" class="pl-t">${L('Баруун тал')}</text><text x="-44" y="59" text-anchor="middle" class="pl-s">${L('эрэгтэй тал')}</text>
+      <text x="44" y="44" text-anchor="middle" class="pl-t">${L('Зүүн тал')}</text><text x="44" y="59" text-anchor="middle" class="pl-s">${L('эмэгтэй тал')}</text>
+      <rect x="-22" y="104" width="44" height="10" fill="#c0622d"/><text y="132" text-anchor="middle" class="pl-t pl-out">${L('Хаалга (урд)')}</text>
+      <path d="M-30 97A102 102 0 0 1 -98 28" fill="none" stroke="#2f5d8a" stroke-width="2.4" marker-end="url(#arr)"/>
       <defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f5d8a"/></marker></defs>
-      <text x="-92" y="90" class="pl-s" fill="#2f5d8a">${L('нар зөв')}</text>
-      <text x="0" y="-116" text-anchor="middle" class="pl-s">${L('хойд')} ↑</text>
+      <text x="0" y="90" text-anchor="middle" class="pl-s">${L('нар зөв')}</text>
+      <text x="0" y="-119" text-anchor="middle" class="pl-s pl-out">${L('хойд')} ↑</text>
     </svg>`;
   };
   function enterGer() {
@@ -653,13 +659,13 @@ export function attachApp(view) {
       if ((k === 'on') === sfx.isMuted()) toggleSound(k === 'on');
     });
   }
-  function openPrefs() {
+  function openPrefs(from) {
     closeOverlay('menu');
     renderPrefs();
     renderSettings();
     renderEnv();
     renderMixer();
-    openOverlay('prefs');
+    openOverlay('prefs', from);
     $('prefs').querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
   }
   const hooks = {};
@@ -680,7 +686,7 @@ export function attachApp(view) {
   $('btn-photo').onclick = () => hooks.photo(true);
   $('prefs-photo').onclick = () => { closeOverlay('prefs', false); hooks.photo(true); };
   $('menu-photo').onclick = () => { closeOverlay('menu', false); hooks.photo(true); };
-  $('menu-prefs').onclick = () => openPrefs();
+  $('menu-prefs').onclick = () => openPrefs($('btn-settings'));
   $('pb-exit').onclick = () => hooks.photo(false);
   const onPbTime = (e) => { envPref.time = +e.target.value; env = resolveEnv(); $('pb-time-out').textContent = fmtHour(env.hour); e.target.setAttribute('aria-valuetext', fmtHour(env.hour)); pushSoon(); };
   $('pb-time').addEventListener('input', onPbTime);
@@ -758,8 +764,8 @@ export function attachApp(view) {
   $('next').onclick = () => goTo(current + 1, 1);
   $('quiz-btn').onclick = startQuiz;
   $('c-collapse').onclick = () => { sheet.toggle(); view.relayout(); };
-  $('btn-menu').onclick = openMenu;
-  $('btn-settings').onclick = openPrefs;
+  $('btn-menu').onclick = (e) => openMenu(e.currentTarget);
+  $('btn-settings').onclick = (e) => openPrefs(e.currentTarget);
   $('prefs-close').onclick = () => closeOverlay('prefs');
   $('prefs').onclick = (e) => { if (e.target.id === 'prefs') closeOverlay('prefs'); };
   $('btn-map').onclick = showMap;
@@ -772,7 +778,7 @@ export function attachApp(view) {
       const ic = b.querySelector('.snd-ic') || b;
       ic.innerHTML = off ? UI.soundOff : UI.soundOn;
       const lab = tr(off ? 'Дуу унтраалттай' : 'Дуу асаалттай');
-      b.setAttribute('aria-label', tr('Дуу'));
+      if (!b.querySelector('.snd-l')) b.setAttribute('aria-label', tr('Дуу'));
       b.setAttribute('aria-pressed', String(!off));
       b.dataset.tip = lab;
       b.classList.toggle('is-off', off);
@@ -819,6 +825,17 @@ export function attachApp(view) {
     closeOverlay('cert');
     goTo(0);
   };
+  // Фокусын урхи: харилцах цонх нээлттэй үед Tab цонхон дотроо эргэлдэнэ (Safari-д ч товч бүрд хүрнэ)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const dlg = [...document.querySelectorAll('[role=dialog]:not(.hidden)')].at(-1);
+    if (!dlg) return;
+    const all = [...dlg.querySelectorAll('button, input, a[href], [tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent !== null);
+    if (!all.length) return;
+    e.preventDefault();
+    const at = all.indexOf(document.activeElement);
+    all[(at + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus();
+  });
   // Товчлуурын shortcut: ← → өртөө, Q сорил, M тойм, S тохиргоо, P зургийн горим, Esc хаах
   addEventListener('keydown', (e) => {
     const open = (id) => !$(id).classList.contains('hidden');
@@ -849,8 +866,7 @@ export function attachApp(view) {
       sfx.playClick();
       $('hud').classList.remove('hidden');
       view.start();
-      const firstUndone = stations.findIndex((s) => !done.has(s.id));
-      goTo(firstUndone < 0 ? 0 : firstUndone);
+      goTo(Math.max(0, stations.findIndex((s) => s.id === loadLast())));
     },
     // 3D-ээс ирэх үйлдлүүд
     onStation(i) { if (map.isOpen || i !== current) goTo(i, Math.sign(i - current) || 1); },

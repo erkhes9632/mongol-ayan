@@ -16,6 +16,7 @@ const FOUND_KEY = 'mongol-ayan-found';
 const NAME_KEY = 'mongol-ayan-name';
 const ACT_KEY = 'mongol-ayan-actions';
 const VISIT_KEY = 'mongol-ayan-visited';
+const LAST_KEY = 'mongol-ayan-station';
 
 const asSet = (v) => new Set(Array.isArray(v) ? v : []);
 export const done = asSet(readJSON(SAVE_KEY, []));
@@ -24,6 +25,11 @@ export const acts = asSet(readJSON(ACT_KEY, []));     // хийсэн гар о�
 export const visited = asSet(readJSON(VISIT_KEY, [])); // очсон өртөө
 export const saveActs = () => write(ACT_KEY, JSON.stringify([...acts]));
 export const saveVisited = () => write(VISIT_KEY, JSON.stringify([...visited]));
+/** Сүүлд үзэж байсан өртөөний id (дахин ороход, хэл солиход тэндээс үргэлжилнэ) */
+export function loadLast() {
+  try { return localStorage.getItem(LAST_KEY) || ''; } catch { return ''; }
+}
+export const saveLast = (id) => write(LAST_KEY, id);
 export const saveDone = () => write(SAVE_KEY, JSON.stringify([...done]));
 export const saveFound = () => write(FOUND_KEY, JSON.stringify([...found]));
 export function loadName() {

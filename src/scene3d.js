@@ -264,7 +264,8 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     interior.setEnv(dir, (scene.fog?.color || new THREE.Color('#9ec0e0')).clone().multiplyScalar(0.4 + 0.9 * day), wet ? 0 : day);
   }
   function enterGer() {
-    if (inside || flight) return;
+    if (inside) return;
+    if (flight) { afterFlight = enterGer; return; } // нисэж байхад дарсан бол очмогцоо орно
     if (!interior) { interior = buildInterior(); if (texKit) setKitTextures(interior.scene, texKit); }
     sfx.playDoor();
     fade(() => {
@@ -300,6 +301,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     });
   }
   let onInside = null;
+  let afterFlight = null;
   // Дотор: тусдаа scene, post-гүй (tone mapping нь renderer-т), цас/шөнийн гэрэлтүүлгийг тусгаарлана
   function renderInside() {
     const keepSnow = uObjSnow.value, keepExp = renderer.toneMappingExposure;
@@ -507,7 +509,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       controls.target.lerpVectors(flight.fromT, flight.toT, e);
       camera.lookAt(controls.target);
       if (flight.kick) { camera.fov = flight.fov + Math.sin(Math.PI * e) * flight.kick; camera.updateProjectionMatrix(); }
-      if (flight.t >= 1) { if (flight.kick) { camera.fov = flight.fov; camera.updateProjectionMatrix(); } flight = null; controls.enabled = !overview; }
+      if (flight.t >= 1) { if (flight.kick) { camera.fov = flight.fov; camera.updateProjectionMatrix(); } flight = null; controls.enabled = !overview; const next = afterFlight; afterFlight = null; next?.(); }
     } else if (intro) {
       const a = t * 0.04;
       camera.position.set(Math.sin(a) * 260, 24, Math.cos(a) * 260 - 15);
@@ -586,6 +588,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       exitGer(true);
       overview = false;
       onMapFrame = null;
+      afterFlight = null;
       controls.maxDistance = 45;
       atmos.setFogBase(0.00095);
       const { pos, look } = camFor(i);
