@@ -58,6 +58,19 @@ export function setupMenu(app) {
     if (e.target.id === 'menu') closeOverlay('menu');
   };
   $('menu-prefs').onclick = () => app.openPrefs($('btn-settings'));
+  $('menu-map').onclick = () => {
+    closeOverlay('menu', false);
+    app.showMap();
+  };
+  // Хаахад фокус дээд мөрийн цэсний товч руу буцна
+  $('menu-journey').onclick = () => {
+    closeOverlay('menu', false);
+    app.openJourney($('btn-menu'));
+  };
+  $('menu-glossary').onclick = () => {
+    closeOverlay('menu', false);
+    app.openGlossary($('btn-menu'));
+  };
   $('menu-photo').onclick = () => {
     closeOverlay('menu', false);
     app.photo(true);

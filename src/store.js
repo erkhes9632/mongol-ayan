@@ -20,6 +20,8 @@ const FOUND_KEY = 'mongol-ayan-found';
 const NAME_KEY = 'mongol-ayan-name';
 const ACT_KEY = 'mongol-ayan-actions';
 const VISIT_KEY = 'mongol-ayan-visited';
+const MOMENT_KEY = 'mongol-ayan-moments';
+const AWARD_KEY = 'mongol-ayan-awards';
 const LAST_KEY = 'mongol-ayan-station';
 
 const asSet = (v) => new Set(Array.isArray(v) ? v : []);
@@ -29,6 +31,12 @@ export const acts = asSet(readJSON(ACT_KEY, [])); // хийсэн гар оро�
 export const visited = asSet(readJSON(VISIT_KEY, [])); // очсон өртөө
 export const saveActs = () => write(ACT_KEY, JSON.stringify([...acts]));
 export const saveVisited = () => write(VISIT_KEY, JSON.stringify([...visited]));
+export const moments = asSet(readJSON(MOMENT_KEY, [])); // аялсан улирал ('spring'…) ба 'night'
+export const awards = asSet(readJSON(AWARD_KEY, [])); // мэдэгдсэн амжилт (journey.js)
+export const saveMoments = () => write(MOMENT_KEY, JSON.stringify([...moments]));
+export const saveAwards = () => write(AWARD_KEY, JSON.stringify([...awards]));
+/** Өмнө нь аялж байсан эсэх (нүүр хуудсанд «Үргэлжлүүлэх») */
+export const hasProgress = () => done.size + acts.size + visited.size + found.size > 0;
 /** Сүүлд үзэж байсан өртөөний id (дахин ороход, хэл солиход тэндээс үргэлжилнэ) */
 export function loadLast() {
   try {
@@ -40,6 +48,17 @@ export function loadLast() {
 export const saveLast = (id) => write(LAST_KEY, id);
 export const saveDone = () => write(SAVE_KEY, JSON.stringify([...done]));
 export const saveFound = () => write(FOUND_KEY, JSON.stringify([...found]));
+/** «Шинээр эхлэх»: явцыг бүгдийг цэвэрлэнэ (нэр, хэл, дууны тохиргоо үлдэнэ) */
+export function resetProgress() {
+  for (const set of [done, found, acts, visited, moments, awards]) set.clear();
+  saveDone();
+  saveFound();
+  saveActs();
+  saveVisited();
+  saveMoments();
+  saveAwards();
+  saveLast('');
+}
 export function loadName() {
   try {
     return localStorage.getItem(NAME_KEY) || '';

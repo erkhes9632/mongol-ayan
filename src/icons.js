@@ -176,6 +176,7 @@ export const UI = {
   soundOn: line(
     '<path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5z" fill="currentColor"/><path d="M15.6 9a4.4 4.4 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2"/>',
   ),
+  stop: line('<rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/>'),
   soundOff: line('<path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5z" fill="currentColor"/><path d="m16 9.5 5 5m0-5-5 5"/>'),
   menu: line('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   down: line('<path d="m6 9 6 6 6-6"/>'),

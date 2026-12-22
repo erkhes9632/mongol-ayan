@@ -2,19 +2,20 @@
 import { $, isOpen } from './dom.js';
 import { closeOverlay, trapFocus } from './overlays.js';
 
+const OVERLAYS = ['cert', 'journey', 'glossary', 'prefs', 'menu'];
+
 export function setupKeyboard(app) {
   document.addEventListener('keydown', trapFocus);
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (isOpen('cert')) closeOverlay('cert');
-      else if (isOpen('prefs')) closeOverlay('prefs');
-      else if (isOpen('menu')) closeOverlay('menu');
+      const top = OVERLAYS.find(isOpen);
+      if (top) closeOverlay(top);
       else if (app.map.isOpen) app.leaveMap();
       else if (isOpen('inside')) app.exitGer();
       else if (document.body.classList.contains('photo-mode')) app.photo(false);
       return;
     }
-    const overlayOpen = ['menu', 'cert', 'prefs', 'act'].some(isOpen);
+    const overlayOpen = [...OVERLAYS, 'act'].some(isOpen);
     if (
       !$('intro').classList.contains('hidden') ||
       overlayOpen ||

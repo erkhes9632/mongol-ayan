@@ -5,6 +5,7 @@ import { STATION_ICONS, UI } from '../icons.js';
 import { MOTIFS, ULZII } from '../ornaments.js';
 import { tr, fmt } from '../i18n.js';
 import { $, esc } from './dom.js';
+import { linkTerms } from './glossary.js';
 
 // Текст доторх тоо, онг тод харуулна
 const withNums = (t) => esc(t).replace(/\d[\d\s.,–-]*\d|\d/g, (m) => `<span class="n">${m}</span>`);
@@ -79,6 +80,8 @@ export function setupCard(app) {
     const body = $('c-body');
     body.innerHTML = parts.join('');
     body.querySelector('.enter-ger')?.addEventListener('click', app.enterGer);
+    linkTerms(body);
+    app.addListen(body);
     [...body.children].forEach((el, k) => {
       el.classList.add('fx');
       el.style.setProperty('--i', k);

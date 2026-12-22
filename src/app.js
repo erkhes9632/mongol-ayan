@@ -19,6 +19,9 @@ import { setupPrefs } from './ui/prefs.js';
 import { setupGer } from './ui/ger.js';
 import { setupPhoto } from './ui/photo.js';
 import { setupCertificate } from './ui/certificate.js';
+import { setupGlossary } from './ui/glossary.js';
+import { setupSpeak } from './ui/speak.js';
+import { setupJourney } from './ui/journey.js';
 import { setupKeyboard } from './ui/keyboard.js';
 
 fillIcons();
@@ -31,6 +34,7 @@ export function attachApp(view) {
     card,
     current: 0, // одоогийн өртөөний дугаар (0-ээс)
     env: null, // цаг, улирал, цаг агаар (environment.js)
+    started: false, // нүүр хуудаснаас аялал руу орсон эсэх
     pending: null, // явж буй View Transition: DOM нь дараагийн кадрт солигдоно
     hasItems: view.totalItems > 0,
     sheet: createSheet(card, { onSwipe: (d) => app.goTo(app.current + d, d) }),
@@ -73,6 +77,7 @@ export function attachApp(view) {
       app.closeMap();
       visited.add(stations[app.current].id);
       saveVisited();
+      app.stopReading();
       saveLast(stations[app.current].id);
       $('inside').classList.add('hidden');
       document.body.classList.remove('in-ger');
@@ -80,6 +85,7 @@ export function attachApp(view) {
       app.view.goTo(app.current);
       app.renderCard();
       app.renderProgress();
+      app.track();
     };
     // Өртөө солигдоход зөөлөн шилжилт (View Transitions API)
     if (document.startViewTransition && !reduced() && !app.card.classList.contains('hidden')) {
@@ -96,7 +102,13 @@ export function attachApp(view) {
 
   app.actions = createActions({
     confetti,
-    hooks: { fx: (title) => app.view.actionFx?.(app.current, title), onDone: () => app.renderAct(stations[app.current].id) },
+    hooks: {
+      fx: (title) => app.view.actionFx?.(app.current, title),
+      onDone: () => {
+        app.renderAct(stations[app.current].id);
+        app.track();
+      },
+    },
   });
   app.renderAct = (id) => {
     const b = $('act-btn');
@@ -116,6 +128,9 @@ export function attachApp(view) {
   setupGer(app);
   setupPhoto(app);
   setupCertificate(app);
+  setupGlossary(app);
+  setupSpeak(app);
+  setupJourney(app);
   setupKeyboard(app);
   setupEnvironment(app); // төгсгөлд нь: тайз, дуу, Тохиргоо бэлэн болсны дараа
 
@@ -144,6 +159,7 @@ export function attachApp(view) {
       sfx.playClick();
       $('hud').classList.remove('hidden');
       app.view.start();
+      app.started = true;
       app.goTo(
         Math.max(
           0,

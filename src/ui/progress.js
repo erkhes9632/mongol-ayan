@@ -43,6 +43,7 @@ export function setupProgress(app) {
     if (!key || found.has(key)) return;
     found.add(key);
     saveFound();
+    app.track();
     owner.userData.star.visible = false;
     floatText(`+1 ${UI.star}`, ev.clientX, ev.clientY);
     sfx.playCorrect();

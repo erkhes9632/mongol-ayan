@@ -28,8 +28,14 @@ function scan() {
 
   if (document.documentElement.scrollWidth > W) out.push(`хуудас хажуу тийш хальсан: ${document.documentElement.scrollWidth} > ${W}`);
   const all = [...root.querySelectorAll('*')].filter((e) => shown(e) && !e.closest('[aria-hidden=true]') && !e.closest('.sr-only'));
+  // .term — өгүүлбэр доторх үг: ::after-ээр 44 px болгосон тул хэмжээг доор тусад нь шалгана
+  for (const e of all.filter((x) => x.matches('.term')))
+    if (parseFloat(getComputedStyle(e, '::after').minHeight) < 44) out.push(`товшилт <44: ${name(e)}`);
   const controls = all.filter(
-    (e) => e.matches('button, a[href], input, select, textarea, [role=button], [role=slider], [tabindex="0"]') && !(e.id === 'card'),
+    (e) =>
+      e.matches('button, a[href], input, select, textarea, [role=button], [role=slider], [tabindex="0"]') &&
+      !(e.id === 'card') &&
+      !e.matches('.term'),
   );
 
   for (const e of controls) {

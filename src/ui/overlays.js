@@ -43,3 +43,24 @@ export function segment(el, items, current, onPick) {
   }
   if (had) el.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
 }
+
+/** Хоёр дахь даралтаар баталгаажуулдаг товч (confirm()-гүй). 6 секунд дарахгүй бол буцна. */
+export function confirmButton(button, label, question, action) {
+  let timer;
+  const reset = () => {
+    clearTimeout(timer);
+    button.classList.remove('confirm');
+    button.textContent = label;
+  };
+  button.onclick = () => {
+    if (button.classList.contains('confirm')) {
+      reset();
+      action();
+      return;
+    }
+    button.classList.add('confirm');
+    button.textContent = question;
+    timer = setTimeout(reset, 6000);
+  };
+  reset();
+}

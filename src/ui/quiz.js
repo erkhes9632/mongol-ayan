@@ -29,6 +29,7 @@ export function setupQuiz(app) {
     const results = [];
     const body = $('c-body');
     $('quiz-btn').classList.add('hidden');
+    app.stopReading();
     app.card.classList.add('quiz-mode');
     app.sheet.fit();
 
@@ -105,6 +106,7 @@ export function setupQuiz(app) {
         const first = !done.has(s.id);
         done.add(s.id);
         saveDone();
+        app.track();
         r.innerHTML = `<div class="big-ic">${SHAGAI}</div><h3>${tr(first ? 'ui.theShagaiIsYours' : 'ui.allCorrectAgain')}</h3><p>${fmt('ui.nTYouHaveMastered', { n: s.quiz.length, t: s.quiz.length })}</p>`;
         if (first) {
           sfx.playReward();

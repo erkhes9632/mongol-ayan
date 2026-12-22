@@ -1,5 +1,7 @@
 // Эхлэл: WebGL шалгаж, 3D-г ачаалах эсвэл 2D хувилбар руу шилжинэ.
 // 3D хэсэг (three.js ~600 КБ) тусдаа файлд тул эхлэл дэлгэц шууд гарна.
+import { stations } from './content.js';
+import { done, hasProgress, loadLast } from './store.js';
 import { attachApp } from './app.js';
 import { ui } from './ui/effects.js';
 import { webglSupport, REASON_TEXT } from './webgl.js';
@@ -7,12 +9,7 @@ import { UI } from './icons.js';
 import { introLayers, introGlowLayer } from './landscape.js';
 import { soyomboMarkup } from './soyombo-draw.js';
 import { resolveEnv } from './env.js';
-import { tr, translateDOM, takeResume, takeNoIntro, isEN, setLang } from './i18n.js';
-import '@fontsource/noto-sans-mongolian/mongolian-400.css';
-import '@fontsource/yeseva-one/cyrillic-400.css';
-import '@fontsource/yeseva-one/cyrillic-ext-400.css';
-import '@fontsource/yeseva-one/latin-400.css';
-import '@fontsource-variable/onest/wght.css';
+import { tr, fmt, translateDOM, takeResume, takeNoIntro, isEN, setLang } from './i18n.js';
 
 let label = tr('ui.beginTheJourney');
 
@@ -114,6 +111,14 @@ function ready(app) {
   $('load').classList.add('done');
   startBtn.disabled = false;
   startBtn.classList.remove('is-loading');
+  if (hasProgress()) {
+    label = tr('ui.continue');
+    const at = Math.max(
+      0,
+      stations.findIndex((x) => x.id === loadLast()),
+    );
+    $('resume-note').textContent = fmt('ui.stationNOfTShagai', { n: at + 1, t: stations.length, s: done.size });
+  }
   startLabel(label);
   startBtn.onclick = () => launch(app);
   if (resume) launch(app); // хэл солисны дараа аялал руу шууд
@@ -186,3 +191,19 @@ startBtn.textContent = tr('ui.loading');
 const force3d = new URLSearchParams(location.search).has('3d');
 if (support.ok && (!support.slow || force3d)) start3D(support);
 else start2D(support.ok ? 'software' : support.reason);
+
+// ---------- PWA: офлайн ажиллагаа (src/sw.js) ----------
+// Анх удаа нээхэд service worker хараахан удирдаагүй тул аль хэдийн татсан файлуудын жагсаалтыг түүнд дамжуулна.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  addEventListener('load', async () => {
+    try {
+      await navigator.serviceWorker.register('/sw.js');
+      const { active } = await navigator.serviceWorker.ready;
+      const share = () => active.postMessage({ cache: performance.getEntriesByType('resource').map((r) => r.name) });
+      share();
+      startBtn.addEventListener('click', () => setTimeout(share, 4000), { once: true });
+    } catch {
+      /* private горим, хаалттай storage — офлайнгүйгээр ажиллана */
+    }
+  });
+}

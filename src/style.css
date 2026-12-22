@@ -1,4 +1,7 @@
 /* Загварын хуудсуудыг нэгтгэнэ. ДАРААЛАЛ чухал: доорх нь дээрхийгээ дарж бичдэг. */
+@import '@fontsource/noto-sans-mongolian/mongolian-400.css';
+@import '@fontsource/yeseva-one/400.css';
+@import '@fontsource-variable/onest/wght.css';
 @import './styles/tokens.css';
 @import './styles/base.css';
 @import './styles/intro.css';
@@ -6,6 +9,7 @@
 @import './styles/card.css';
 @import './styles/quiz.css';
 @import './styles/menu.css';
+@import './styles/journey.css';
 @import './styles/finale.css';
 @import './styles/stage2d.css';
 @import './styles/phone.css';

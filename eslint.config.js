@@ -17,6 +17,18 @@ export default defineConfig([
     },
   },
   { files: ['src/**/*.js'], languageOptions: { globals: { ...globals.browser, scheduler: 'readonly' } } },
+  {
+    files: ['src/sw.js'],
+    languageOptions: {
+      globals: {
+        ...globals.serviceworker,
+        __VERSION__: 'readonly',
+        __MEDIA_VERSION__: 'readonly',
+        __SHELL_FILES__: 'readonly',
+        __ASSET_FILES__: 'readonly',
+      },
+    },
+  },
   { files: ['tests/**/*.js'], languageOptions: { globals: { ...globals.browser, ...globals.node } }, rules: { 'no-empty-pattern': 'off' } },
   { files: ['tools/**/*.mjs', '*.config.js'], languageOptions: { globals: globals.node }, rules: { 'no-console': 'off' } },
   prettier,

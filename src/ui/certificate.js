@@ -1,13 +1,13 @@
 // Төгсгөл: гэрчилгээ (нэр, PNG, хуваалцах), «Шинээр эхлэх».
 import { stations } from '../content.js';
-import { done, found, acts, visited, saveDone, saveFound, saveActs, saveVisited, loadName, saveName } from '../store.js';
+import { done, found, resetProgress, loadName, saveName } from '../store.js';
 import * as sfx from '../audio.js';
 import { UI, SHAGAI } from '../icons.js';
 import { drawCert, ensureCertFonts } from '../cert.js';
 import { tr, fmt, isEN } from '../i18n.js';
 import { $, download } from './dom.js';
 import { ui, confetti } from './effects.js';
-import { openOverlay, closeOverlay } from './overlays.js';
+import { openOverlay, closeOverlay, confirmButton } from './overlays.js';
 
 export const certDate = () => {
   const d = new Date();
@@ -37,8 +37,6 @@ export function setupCertificate(app) {
       ' · ' +
       tr('ui.n10Stations');
     $('fin-shagai').innerHTML = stations.map((_, i) => SHAGAI.replace('class="st-ic', `style="--i:${i}" class="st-ic`)).join('');
-    $('cert-reset').classList.remove('confirm');
-    $('cert-reset').textContent = tr('ui.startOver');
     openOverlay('cert');
     sfx.playReward();
     confetti(80);
@@ -81,24 +79,13 @@ export function setupCertificate(app) {
   $('cert').addEventListener('click', (e) => {
     if (e.target.id === 'cert') closeOverlay('cert');
   });
-  // Шинээр эхлэх: confirm() биш, хоёр дахь даралтаар баталгаажуулна
-  $('cert-reset').onclick = (e) => {
-    const b = e.currentTarget;
-    if (!b.classList.contains('confirm')) {
-      b.classList.add('confirm');
-      b.textContent = tr('ui.allShagaiWillBeErased');
-      return;
-    }
-    done.clear();
-    saveDone();
-    found.clear();
-    saveFound();
+  app.reset = () => {
+    resetProgress();
     app.view.syncStars(found);
-    acts.clear();
-    saveActs();
-    visited.clear();
-    saveVisited();
-    closeOverlay('cert');
     app.goTo(0);
   };
+  confirmButton($('cert-reset'), tr('ui.startOver'), tr('ui.allShagaiWillBeErased'), () => {
+    closeOverlay('cert', false);
+    app.reset();
+  });
 }

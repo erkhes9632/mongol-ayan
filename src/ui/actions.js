@@ -2,6 +2,7 @@
 // DOM дээр ажиллана — 3D болон 2D хоёуланд. 3D үзэгдэлд хариу өгөх бол hooks.fx(stationId, title) (scene3d).
 import * as sfx from '../audio.js';
 import { tr, fmt } from '../i18n.js';
+import { linkTerms } from './glossary.js';
 import { flagMarkup } from '../soyombo-draw.js';
 import { ANIMAL_ICONS } from '../icons.js';
 import { acts, saveActs } from '../store.js';
@@ -444,6 +445,7 @@ export function createActions({ confetti, hooks = {} }) {
       lastFocus = from || document.activeElement; // Safari товч дарахад фокус өгдөггүй тул нээсэн товчийг шууд авна
       $('act-h').textContent = tr(a.title);
       $('act-hint').textContent = tr(a.hint);
+      linkTerms($('act-hint'));
       box.classList.remove('hidden');
       stage.innerHTML = '';
       cleanup =

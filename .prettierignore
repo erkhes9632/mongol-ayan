@@ -9,4 +9,4 @@ playwright-report
 .claude
 package-lock.json
 *.md
-index.html
+*.html

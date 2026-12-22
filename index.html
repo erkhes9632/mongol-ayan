@@ -6,7 +6,22 @@
   <meta name="theme-color" content="#0b2747" />
   <meta name="description" content="Монгол соёлын 10 өртөөгөөр аялж, асуултад хариулан 10 шагай цуглуулах интерактив аялал." />
   <title>Монгол Аян — Монгол соёлын аялал</title>
+  <link rel="canonical" href="https://mongol-ayan.erkhes-labs.workers.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Монгол Аян" />
+  <meta property="og:title" content="Монгол Аян — Монгол соёлын аялал" />
+  <meta property="og:description" content="Монгол соёлын 10 өртөөгөөр аялж, асуултад хариулан 10 шагай цуглуулах интерактив аялал." />
+  <meta property="og:url" content="https://mongol-ayan.erkhes-labs.workers.dev/" />
+  <meta property="og:locale" content="mn_MN" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:image" content="https://mongol-ayan.erkhes-labs.workers.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Монгол Аян — Монгол соёлын аялал" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preload" href="/node_modules/@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/node_modules/@fontsource/yeseva-one/files/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -39,10 +54,11 @@
         <p id="intro-lead" class="lead" data-html>Монгол соёлын 10 өртөөгөөр 3D аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!</p>
         <div class="intro-actions">
           <button id="start" class="btn btn-primary big is-loading" disabled>Аяллыг эхлүүлэх</button>
+ <div class="load-slot"><p id="resume-note" class="resume-note"></p>
           <div id="load" class="load" role="progressbar" aria-label="Ачаалалт" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div class="load-bar"><i id="load-fill"></i></div>
             <span id="load-text" aria-live="polite">Ачаалж байна…</span>
-          </div>
+          </div></div>
         </div>
         <div id="webgl-msg" class="webgl-msg hidden" role="status">
           <b><span data-ic="warn"></span>3D график</b>
@@ -160,6 +176,9 @@
     <div class="menu-box">
       <div class="menu-top"><h2 id="menu-h">Өртөөнүүд</h2><button class="icon-btn quiet" id="menu-close" aria-label="Хаах" data-tip="Хаах" data-ic="cross"></button></div>
       <div class="menu-quick">
+        <button type="button" class="qa" id="menu-journey"><span data-ic="medal"></span><span>Миний аялал</span></button>
+        <button type="button" class="qa" id="menu-glossary"><span data-ic="book"></span><span>Толь</span></button>
+        <button type="button" class="qa" id="menu-map"><span data-ic="map"></span><span>Тойм зураг</span></button>
         <button type="button" class="qa js-sound"><span class="snd-ic"></span><span class="snd-l">Дуу</span></button>
         <button type="button" class="qa" id="menu-photo"><span data-ic="camera"></span><span>Зургийн горим</span></button>
         <button type="button" class="qa" id="menu-prefs"><span data-ic="gear"></span><span>Тохиргоо</span></button>
@@ -207,10 +226,35 @@
         <div class="seg seg-3" role="radiogroup" aria-labelledby="set-motion" id="motion-seg"></div>
         <p class="set-note">Багасгавал камерын нислэг, гялбаа, хэлбэлзэл, конфетти унтарна.</p>
       </section>
+      <section class="settings" aria-labelledby="set-progress">
+        <h3 id="set-progress">Миний явц</h3>
+        <button type="button" class="btn ghost" id="prefs-reset">Шинээр эхлэх</button>
+        <p class="set-note">Шагай, нээлт, оролцоо, амжилтыг устгаж, эхнээс нь эхэлнэ. Явц зөвхөн энэ төхөөрөмжид хадгалагддаг.</p>
+      </section>
       <section class="settings keys-help" aria-labelledby="set-keys">
         <h3 id="set-keys">Товчлуур</h3>
         <dl class="keys"><div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Өртөө солих</dd></div><div><dt><kbd>Q</kbd></dt><dd>Сорил</dd></div><div><dt><kbd>M</kbd></dt><dd>Тойм зураг</dd></div><div><dt><kbd>S</kbd></dt><dd>Тохиргоо</dd></div><div><dt><kbd>P</kbd></dt><dd>Зургийн горим</dd></div><div><dt><kbd>Esc</kbd></dt><dd>Хаах</dd></div></dl>
       </section>
+    </div>
+  </div>
+
+  <!-- Миний аялал: явц, амжилт (ui/journey.js) -->
+  <div id="journey" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="journey-h">
+    <div class="menu-box">
+      <div class="menu-top"><h2 id="journey-h">Миний аялал</h2><button class="icon-btn quiet" id="journey-close" aria-label="Хаах" data-tip="Хаах" data-ic="cross"></button></div>
+      <dl id="journey-stats" class="j-stats"></dl>
+      <div class="j-note"><span id="journey-ic" aria-hidden="true"></span><p id="journey-note"></p><button type="button" class="btn btn-primary" id="journey-cert">Миний гэрчилгээ</button></div>
+      <h3 class="j-h">Амжилт</h3>
+      <ul id="journey-list" class="j-list"></ul>
+    </div>
+  </div>
+
+  <!-- Толь: бүх нэр томьёо (ui/glossary.js) -->
+  <div id="glossary" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-h">
+    <div class="menu-box">
+      <div class="menu-top"><h2 id="glossary-h">Толь</h2><button class="icon-btn quiet" id="glossary-close" aria-label="Хаах" data-tip="Хаах" data-ic="cross"></button></div>
+      <p class="set-note">Текст доторх цэгэн зураастай үг дээр дарж ч тайлбарыг үзэж болно.</p>
+      <dl id="glossary-list" class="g-list"></dl>
     </div>
   </div>
 
@@ -234,6 +278,11 @@
       </div>
       <div class="finale-preview skeleton" id="cert-preview"><canvas id="cert-canvas" width="1600" height="1130" aria-label="Гэрчилгээний зураг"></canvas></div>
     </div>
+  </div>
+
+  <!-- Нэр томьёоны тайлбар (ui/glossary.js) -->
+  <div id="gloss-pop" class="gloss-pop hidden" role="dialog" aria-labelledby="gloss-t" aria-describedby="gloss-d">
+    <div><h3 id="gloss-t"></h3><p id="gloss-d"></p></div><button class="icon-btn quiet" id="gloss-close" aria-label="Хаах" data-ic="cross"></button>
   </div>
 
   <noscript>

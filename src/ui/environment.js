@@ -15,6 +15,7 @@ export function setupEnvironment(app) {
     html.style.setProperty('--sun-el', app.env.sun.elevation.toFixed(1));
     app.view.setEnv?.(app.env, instant);
     sfx.ambience.set(app.env);
+    app.track();
     if (!$('prefs').classList.contains('hidden')) app.renderEnv();
   };
   let envTimer = 0;

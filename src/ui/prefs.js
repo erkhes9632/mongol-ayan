@@ -5,7 +5,7 @@ import { UI } from '../icons.js';
 import { tr, fmt, LANG, setLang } from '../i18n.js';
 import { motionPref, setMotion } from '../motion.js';
 import { $ } from './dom.js';
-import { openOverlay, closeOverlay, segment } from './overlays.js';
+import { openOverlay, closeOverlay, segment, confirmButton } from './overlays.js';
 
 export function setupPrefs(app) {
   const Q_LABELS = { auto: tr('ui.auto'), low: tr('ui.low'), medium: tr('ui.medium'), high: tr('ui.high') };
@@ -147,4 +147,8 @@ export function setupPrefs(app) {
     closeOverlay('prefs', false);
     app.photo(true);
   };
+  confirmButton($('prefs-reset'), tr('ui.startOver'), tr('ui.allShagaiWillBeErased'), () => {
+    closeOverlay('prefs', false);
+    app.reset();
+  });
 }

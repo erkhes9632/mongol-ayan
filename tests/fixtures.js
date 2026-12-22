@@ -6,7 +6,13 @@ export const IDS = ['symbols', 'music', 'home', 'clothes', 'animals', 'food', 'n
 export const ENV = 'season=summer&hour=14&weather=clear'; // тогтмол нөхцөл: тест өдрөөс хамаарахгүй
 
 // Сайтын алдаа биш, зөвхөн тест орчны драйверын мэдээ
-const NOISE = [/GPU stall due to ReadPixels/i, /GL Driver Message/i];
+const NOISE = [
+  // Зөвхөн локал: vite preview-ийн no-cache толгойноос WebKit андуурдаг (фонт нэг л удаа татагдана). Deploy дээр алдаа хэвээр.
+  /localhost:\d+\/assets\/\S+\.woff2 was preloaded using link preload but not used/,
+  /Service Worker registration blocked by Playwright/i,
+  /GPU stall due to ReadPixels/i,
+  /GL Driver Message/i,
+];
 
 export const test = base.extend({
   problems: [

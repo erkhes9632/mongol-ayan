@@ -82,6 +82,9 @@ button {
   height: 100%;
   display: block;
 }
+[hidden] {
+  display: none !important;
+}
 .kicker {
   font: 600 var(--fs-14)/1 var(--font-body);
   letter-spacing: var(--tracking-caps);
