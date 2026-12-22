@@ -1,7 +1,7 @@
 // Бүх SVG дүрс: өртөө, товч, шагай, мал. Emoji ашиглахгүй.
 import { soyomboMarkup } from './soyombo-draw.js';
 // Бүх дүрс SVG — emoji ашиглахгүй (төхөөрөмж бүр өөрөөр зурдаг, Монгол соёлд тохирохгүй дүрс гарна).
-import { MONGOLIA } from './geo.js';
+import { MONGOLIA, LAT_STRETCH } from './geo.js';
 import { tr } from './i18n.js';
 
 const C = {
@@ -17,7 +17,8 @@ const C = {
   ink: '#2a2118',
 };
 
-const big = (body, label) => `<svg class="st-ic" viewBox="0 0 48 48" role="img" aria-label="${label}">${body}</svg>`;
+/** label — i18n түлхүүр */
+const big = (body, label) => `<svg class="st-ic" viewBox="0 0 48 48" role="img" aria-label="${tr(label)}">${body}</svg>`;
 
 // ---------- Газрын зургийн path (geo.js-ийн хилээс) ----------
 function mapPath() {
@@ -28,7 +29,7 @@ function mapPath() {
     minY = Math.min(...lats),
     maxY = Math.max(...lats);
   const s = 42 / (maxX - minX),
-    ky = 1.35;
+    ky = LAT_STRETCH;
   const h = (maxY - minY) * s * ky,
     oy = 24 - h / 2;
   return (
@@ -220,7 +221,7 @@ export const SHAGAI = STATION_ICONS.games
 // Таван хошуу мал — хажуу талын дүрс (гар оролцоонд, emoji-гүй). viewBox 64×44, баруун тийш харсан.
 const leg = (x, y, h, w = 2.6) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.1"/>`;
 const beast = (body, label, fill = 'currentColor') =>
-  `<svg class="beast" viewBox="0 0 64 44" role="img" aria-label="${label}" fill="${fill}">${body}</svg>`;
+  `<svg class="beast" viewBox="0 0 64 44" role="img" aria-label="${tr(label)}" fill="${fill}">${body}</svg>`;
 export const ANIMAL_ICONS = {
   // Адуу: намхан, бүдүүн хүзүүтэй монгол адуу, дэл, сүүл
   'act.horse': beast(

@@ -3,6 +3,7 @@
 export const EN = {
   symbols: {
     title: 'State symbols',
+    short: 'Soyombo', // тойм зураг дээрх нэр
     subtitle: 'Emblems of independence',
     facts: [
       {
@@ -34,6 +35,7 @@ export const EN = {
   },
   music: {
     title: 'National music and arts',
+    short: 'Music', // тойм зураг дээрх нэр
     subtitle: 'Sounds of the steppe',
     facts: [
       {
@@ -68,6 +70,7 @@ export const EN = {
   },
   home: {
     title: 'Traditional dwellings and daily life',
+    short: 'Ger', // тойм зураг дээрх нэр
     subtitle: 'Homes of the nomads',
     facts: [
       { h: 'Mongolian ger', t: 'A round dwelling, perfectly suited to nomadic civilisation and easy to take down and move.' },
@@ -96,6 +99,7 @@ export const EN = {
   },
   clothes: {
     title: 'National dress',
+    short: 'Dress', // тойм зураг дээрх нэр
     subtitle: 'Deel, hats and boots',
     facts: [
       {
@@ -132,6 +136,7 @@ export const EN = {
   },
   animals: {
     title: 'Herding and animals',
+    short: 'Animals', // тойм зураг дээрх нэр
     subtitle: 'The five kinds of livestock',
     facts: [
       { h: 'The five kinds of livestock', t: 'Horses, cattle (including yaks and khainag), camels (two-humped), sheep and goats.' },
@@ -165,6 +170,7 @@ export const EN = {
   },
   food: {
     title: 'National food and dairy',
+    short: 'Food', // тойм зураг дээрх нэр
     subtitle: 'The Mongolian table',
     facts: [
       {
@@ -196,6 +202,7 @@ export const EN = {
   },
   naadam: {
     title: 'Festivals and sport',
+    short: 'Naadam', // тойм зураг дээрх нэр
     subtitle: 'The three manly games',
     facts: [
       { h: 'National Naadam festival', t: 'The three manly games: Mongolian wrestling, horse racing and archery (sur kharvaa).' },
@@ -227,6 +234,7 @@ export const EN = {
   },
   ethnic: {
     title: 'Peoples and ethnic groups',
+    short: 'Peoples', // тойм зураг дээрх нэр
     subtitle: 'More than 20 ethnic groups',
     facts: [
       { h: 'Khalkh', t: 'The largest ethnic group, spread across the central part of the country.' },
@@ -258,6 +266,7 @@ export const EN = {
   },
   games: {
     title: 'Traditional games',
+    short: 'Games', // тойм зураг дээрх нэр
     subtitle: 'Shagai, puzzles, chess',
     facts: [
       {
@@ -286,6 +295,7 @@ export const EN = {
   },
   history: {
     title: 'Script and historical heritage',
+    short: 'History', // тойм зураг дээрх нэр
     subtitle: 'A thousand years of heritage',
     facts: [
       { h: 'Mongolian script', t: 'A vertical script — an ancient traditional writing system written from top to bottom.' },

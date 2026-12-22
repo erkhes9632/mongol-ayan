@@ -3,7 +3,7 @@ import { stations } from '../content.js';
 import { done, saveDone } from '../store.js';
 import * as sfx from '../audio.js';
 import { UI, SHAGAI } from '../icons.js';
-import { tr, fmt, isEN } from '../i18n.js';
+import { tr, fmt } from '../i18n.js';
 import { reduced } from '../motion.js';
 import { $ } from './dom.js';
 import { ui, confetti, flyShagai } from './effects.js';
@@ -17,7 +17,7 @@ const shuffle = (arr) => {
   }
   return r;
 };
-const KEYS = isEN ? ['A', 'B', 'C', 'D'] : ['ui.a', 'ui.b', 'ui.c', 'ui.d'];
+const KEYS = ['ui.a', 'ui.b', 'ui.c', 'ui.d'].map(tr);
 // Урамшуулах үгс — буруу хариултад шийтгэл биш, суралцах мөч
 const NEAR = ['ui.soClose', 'ui.youLearnedSomethingNew', 'ui.nowYouKnow'].map(tr);
 

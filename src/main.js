@@ -4,6 +4,7 @@ import { stations } from './content.js';
 import { done, hasProgress, loadLast } from './store.js';
 import { attachApp } from './app.js';
 import { ui } from './ui/effects.js';
+import { isMobile } from './ui/dom.js';
 import { webglSupport, REASON_TEXT } from './webgl.js';
 import { UI } from './icons.js';
 import { introLayers, introGlowLayer } from './landscape.js';
@@ -133,6 +134,7 @@ async function start2D(reason) {
   $('intro-hint').textContent = tr('ui.readAboutEachStationTake');
   $('intro-lead').innerHTML = tr('ui.travelThrough10StationsOf2');
   $('webgl-msg').classList.toggle('hidden', reason === 'forced');
+  $('webgl-msg').open = !isMobile(); // утсанд жижиг товч: тайзыг халхлахгүй, дарвал тайлбар
   $('webgl-reason').textContent = tr(REASON_TEXT[reason] || REASON_TEXT.error);
   if (reason === 'software') {
     const b = $('start-2d');
@@ -175,6 +177,7 @@ async function start3D(support) {
   }
   if (support.slow) {
     $('webgl-msg').classList.remove('hidden');
+    $('webgl-msg').open = !isMobile();
     $('webgl-reason').textContent = tr('ui.n3dMayRunSlowlyOn');
   }
   ready(app);

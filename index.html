@@ -60,10 +60,10 @@
             <span id="load-text" aria-live="polite">Ачаалж байна…</span>
           </div></div>
         </div>
-        <div id="webgl-msg" class="webgl-msg hidden" role="status">
-          <b><span data-ic="warn"></span>3D график</b>
-          <span id="webgl-reason"></span>
-        </div>
+        <details id="webgl-msg" class="webgl-msg hidden">
+          <summary><span data-ic="warn"></span>3D график</summary>
+          <p id="webgl-reason"></p>
+        </details>
         <p class="hint" id="intro-hint"><span data-ic="star"></span>Алтан одтой зүйлс дээр дарж нууцыг нээгээрэй · Чирж эргүүлнэ</p>
         <button id="start-2d" class="link-btn">3D ажиллахгүй байна уу? 2D хувилбараар үзэх</button>
       </div>
@@ -97,6 +97,7 @@
       <path id="map-shade" fill-rule="evenodd"/>
       <path id="map-land"/>
       <path id="map-route"/>
+      <path id="map-leads"/>
     </svg>
     <div class="map-head" id="map-head">
       <div><h2 id="map-h">Тойм зураг</h2><p>Өртөөний тэмдэг дээр дарж тийшээ нисээрэй.</p></div>
@@ -104,12 +105,12 @@
     </div>
     <ol id="map-pins" class="map-pins"></ol>
     <div class="map-legend" id="map-legend">
-      <span class="map-north" aria-hidden="true"><i id="map-north"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2l5 11h-10z" fill="currentColor"/><path d="M12 22l-5-9h10z" fill="currentColor" opacity=".35"/></svg></i>Х</span>
+      <span class="map-north" aria-hidden="true"><i id="map-north"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2l5 11h-10z" fill="currentColor"/><path d="M12 22l-5-9h10z" fill="currentColor" opacity=".35"/></svg></i>Хойд</span>
       <span><i class="lg lg-cur"></i>Та энд байна</span>
       <span><i class="lg lg-seen"></i>Очсон</span>
       <span><i class="lg lg-got" data-ic="shagai"></i>Шагай авсан</span>
       <span><i class="lg lg-act" data-ic="check"></i>Оролцоо хийсэн</span>
-      <small>Тэмдгүүд аяллын дарааллыг заана — бодит байршил биш.</small>
+      <small>Тэмдгүүд дарааллыг заана, байршлыг биш.</small>
     </div>
   </section>
 

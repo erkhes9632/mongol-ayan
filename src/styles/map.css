@@ -161,11 +161,9 @@
 }
 .pin-l {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
   width: max-content;
-  max-width: min(170px, 15vw);
-  padding: 5px 10px;
+  white-space: nowrap;
+  padding: 4px 8px;
   border-radius: 10px;
   display: grid;
   justify-items: center;
@@ -177,36 +175,32 @@
   width: 30px;
   height: 30px;
 }
-li .pin-l {
-  top: calc(100% + 10px);
-}
-li.alt .pin-l {
-  top: auto;
-  bottom: calc(100% + 10px);
-}
 .pin.cur .pin-l {
   background: var(--accent);
 }
-.map.portrait .pin-l {
-  top: 50%;
-  bottom: auto;
-  left: calc(100% + 8px);
-  transform: translateY(-50%);
-  max-width: 32vw;
-  padding: 4px 8px;
-  justify-items: start;
-  text-align: left;
-}
-.map.portrait .alt .pin-l {
-  left: auto;
-  right: calc(100% + 8px);
-  top: 50%;
-  bottom: auto;
-  justify-items: end;
-  text-align: right;
-}
 .map.portrait .pin-ic {
   display: none;
+}
+@media (max-width: 960px), (max-height: 640px) {
+  .pin-ic {
+    display: none;
+  }
+}
+/* Байрлалыг map-labels.js өгнө. Багтаагүй нэр зөвхөн hover/фокус үед */
+.no-label .pin-l {
+  visibility: hidden;
+  z-index: 1;
+}
+.no-label .pin:is(:hover, :focus-visible) .pin-l {
+  visibility: visible;
+}
+#map-leads {
+  fill: none;
+  stroke: var(--c-felt-50);
+  stroke-width: 1.5;
+}
+.map.flat #map-leads {
+  stroke: var(--c-sky-900);
 }
 .map-legend {
   position: absolute;
@@ -283,18 +277,61 @@ li.alt .pin-l {
   }
 }
 
-/* Таблет (761–1100px): өртөөний мөр хоёр дахь эгнээнд — баруун талын товчнууд дэлгэцээс гарахгүй */
+/* Утас: тэмдэг арай жижиг (товшилтын талбай 44 px хэвээр) — нэрс хилийн дотор багтана */
+@media (max-width: 480px), (max-height: 520px) {
+  .map-head p {
+    display: none;
+  }
+  .pin.cur .pin-dot {
+    transform: none;
+    box-shadow:
+      0 0 0 3px rgba(179, 38, 45, 0.95),
+      0 0 0 4.5px var(--c-felt-50);
+  }
+  .map-legend {
+    gap: 2px var(--sp-3);
+    line-height: 1.2;
+  }
+  .map-legend small {
+    flex-basis: auto;
+  }
+  .pin-dot {
+    width: 28px;
+    height: 28px;
+    font-size: var(--fs-14);
+  }
+  .pin-l {
+    padding: 1px 5px;
+  }
+}
+/* Таблет, жижиг цонх (761–1100px): дээд мөр нэг эгнээнд. Эхлээд нэр, дараа нь нээлтийн тоо, зургийн товч (цэсэнд бий), тэмдэг нуугдана */
 @media (min-width: 761px) and (max-width: 1100px) {
+  #hud .logo {
+    display: none;
+  }
+  #hud .brand {
+    padding: 0 var(--sp-4);
+  }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  #hud .found-total {
+    display: none;
+  }
+}
+@media (min-width: 761px) and (max-width: 880px) {
   #hud {
-    flex-wrap: wrap;
-    row-gap: var(--sp-2);
+    gap: var(--sp-2);
+    padding-inline: var(--sp-3);
+  }
+  #hud .brand,
+  #hud #btn-photo {
+    display: none;
+  }
+  #hud #progress {
+    justify-content: flex-start;
   }
   #hud .hud-right {
     margin-left: auto;
-  }
-  #hud #progress {
-    order: 3;
-    flex: 1 0 100%;
   }
 }
 

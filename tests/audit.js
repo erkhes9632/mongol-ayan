@@ -26,6 +26,15 @@ function scan() {
     return r.bottom > q.top + 4 && r.top < q.bottom - 4 && r.right > q.left + 4 && r.left < q.right - 4;
   };
 
+  // Орчуулагдаагүй түлхүүр («world.shagai» г.м.) текст, шинжийн аль алинд нь үлдээгүй — нуугдсан хэсэгт ч
+  const KEY = /(?:^|[^\w./])((?:ui|webgl|env|quality|cert|act|world|ger|season|icon|gloss|journey|read)\.[a-z][a-zA-Z0-9]*)/;
+  const words = [document.title];
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) if (!texts.currentNode.parentElement.closest('script, style')) words.push(texts.currentNode.nodeValue);
+  for (const e of document.body.querySelectorAll('*'))
+    for (const a of ['aria-label', 'aria-valuetext', 'title', 'alt', 'placeholder', 'data-tip']) words.push(e.getAttribute(a) || '');
+  for (const k of new Set(words.map((w) => w.match(KEY)?.[1]).filter(Boolean))) out.push(`орчуулагдаагүй түлхүүр: ${k}`);
+
   if (document.documentElement.scrollWidth > W) out.push(`хуудас хажуу тийш хальсан: ${document.documentElement.scrollWidth} > ${W}`);
   const all = [...root.querySelectorAll('*')].filter((e) => shown(e) && !e.closest('[aria-hidden=true]') && !e.closest('.sr-only'));
   // .term — өгүүлбэр доторх үг: ::after-ээр 44 px болгосон тул хэмжээг доор тусад нь шалгана

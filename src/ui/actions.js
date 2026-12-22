@@ -183,7 +183,7 @@ const ACTIONS = {
     run(stage, done) {
       const A = ['act.horse', 'act.cattle', 'act.camel', 'act.sheep', 'act.goat'].map((n) => [n, ANIMAL_ICONS[n]]);
       stage.innerHTML = `<div class="a-match"><div class="a-col">${shuffle([...A])
-        .map(([n]) => `<button class="a-name" data-n="${n}">${n}</button>`)
+        .map(([n]) => `<button class="a-name" data-n="${n}">${tr(n)}</button>`)
         .join('')}</div><div class="a-col">${shuffle([...A])
         .map(([n, e], k) => `<button class="a-ico" data-n="${n}" aria-label="${tr('act.livestock')} ${k + 1}">${e}</button>`)
         .join('')}</div></div><p class="a-msg" aria-live="polite"></p>`;
@@ -200,7 +200,7 @@ const ACTIONS = {
       stage.querySelectorAll('.a-ico').forEach((b) =>
         b.addEventListener('click', () => {
           if (!sel) {
-            stage.querySelector('.a-msg').textContent = 'act.pickANameFirst';
+            stage.querySelector('.a-msg').textContent = tr('act.pickANameFirst');
             return;
           }
           if (sel.dataset.n === b.dataset.n) {

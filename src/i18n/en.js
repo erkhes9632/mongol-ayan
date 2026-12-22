@@ -3,7 +3,7 @@ export default {
   // ui
   'ui.mongolAyanAJourneyThrough': 'Mongol Ayan — A journey through Mongolian culture',
   'ui.aJourneyThroughMongolianCulture': 'A journey through Mongolian culture',
-  'ui.mongol': 'Mongol',
+  'ui.mongol': 'Mongolian',
   'ui.ayan': 'Ayan',
   'ui.beginTheJourney': 'Begin the journey',
   'ui.loading': 'Loading…',
@@ -22,7 +22,7 @@ export default {
   'ui.visited': 'Visited',
   'ui.shagaiEarned': 'Shagai earned',
   'ui.activityDone': 'Activity done',
-  'ui.pinsShowTheOrderOf': 'Pins show the order of the journey, not real locations.',
+  'ui.pinsShowTheOrderOf': 'Pins show the order, not real locations.',
   'ui.tryIt': 'Try it',
   'ui.quiz': 'Quiz',
   'ui.insideTheGer': 'Inside the ger',

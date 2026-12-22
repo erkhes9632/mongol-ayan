@@ -195,3 +195,60 @@ test('дэлгэцийн хэмжээ солигдоход байрлал эвд
   await page.setViewportSize({ width: 360, height: 640 });
   await audit(page, '360×640', { axe: false });
 });
+
+for (const lang of ['mn', 'en']) {
+  test(`тойм зураг: бүх нэр хилийн дотор, дээд мөр нэг эгнээнд, өргөн бүрд (${lang})`, async ({ page, tour }) => {
+    await tour.start({ lang, seed: { 'mongol-ayan-station': lang === 'en' ? 'games' : 'symbols' } });
+    await page.click('#btn-map');
+    for (const [width, height] of [
+      [360, 640],
+      [360, 740],
+      [375, 667],
+      [375, 812],
+      [812, 375],
+      [430, 932],
+      [600, 900],
+      [768, 1024],
+      [820, 1180],
+      [900, 800],
+      [1000, 800],
+      [1100, 800],
+      [1280, 800],
+      [1920, 1080],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(150);
+      const bad = await page.evaluate(() => {
+        const land = document.getElementById('map-land'); // SVG нь дэлгэцийн px-ээр зурагддаг
+        const out = [];
+        const boxes = [...document.querySelectorAll('.pin-l')].map((e) => ({
+          name: e.textContent.trim(),
+          r: e.getBoundingClientRect(),
+          on: e.checkVisibility({ visibilityProperty: true }),
+        }));
+        boxes.forEach(({ name, r, on }, i) => {
+          if (!on) return out.push(`${name}: харагдахгүй`);
+          for (const [x, y] of [
+            [r.left, r.top],
+            [r.right, r.top],
+            [r.left, r.bottom],
+            [r.right, r.bottom],
+          ])
+            if (!land.isPointInFill(new DOMPoint(x, y))) return out.push(`${name}: хилээс гарсан`);
+          for (const b of boxes.slice(i + 1))
+            if (r.left < b.r.right && b.r.left < r.right && r.top < b.r.bottom && b.r.top < r.bottom) out.push(`${name} × ${b.name}`);
+        });
+        const parts = ['.brand', '#progress .track', '.hud-right']
+          .map((s) => document.querySelector(`#hud ${s}`))
+          .filter((e) => e?.checkVisibility())
+          .map((e) => e.getBoundingClientRect());
+        parts.forEach((r, i) => {
+          if (r.top > 24 || r.right > innerWidth || (i && r.left < parts[i - 1].right))
+            out.push(`дээд мөр: ${Math.round(r.left)}–${Math.round(r.right)}, y ${Math.round(r.top)}`);
+        });
+        return out;
+      });
+      expect.soft(bad, `${width}×${height}`).toEqual([]);
+    }
+  });
+}

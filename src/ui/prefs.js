@@ -43,7 +43,7 @@ export function setupPrefs(app) {
     segment(
       $('lang-seg'),
       [
-        ['mn', 'ui.mongol'],
+        ['mn', tr('ui.mongol')],
         ['en', 'English'],
       ],
       LANG,

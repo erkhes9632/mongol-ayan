@@ -77,6 +77,7 @@
 
 ## Програм
 - [three.js](https://threejs.org) — MIT. Basis Universal transcoder (`public/basis/`) — Apache-2.0.
+- Монгол Улсын хилийн хэлбэр (`src/geo.js`): [Natural Earth](https://www.naturalearthdata.com/) 1:50m — public domain, хялбарчилсан.
 - Фонт: Onest, Yeseva One, Noto Sans Mongolian — SIL Open Font License (`@fontsource`).
 
 ## Код дээр загварчилсан (гадны материал биш)

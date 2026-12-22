@@ -203,8 +203,25 @@
     width: 26vmin;
     height: 26vmin;
   }
+  /* Нарийн дэлгэцэд гэрүүд, морьтон баруун ирмэгээс гадуур үлддэг: товч ба холбоосын хоорондох зайд (SVG нэгжээр) */
+  .intro-camp {
+    transform: translate(-330px, -56px);
+  }
+  /* Утсанд 3D-ийн мэдэгдэл жижиг товч: гэрүүд, морьтонг халхлахгүй. Дарвал тайлбар нээгдэнэ */
+  .webgl-msg {
+    width: fit-content;
+    margin-top: var(--sp-2);
+    padding: var(--sp-3);
+  }
+  .webgl-msg:not([open]) {
+    background: var(--glass);
+    border-radius: var(--r-pill);
+  }
+  .webgl-msg:not([open]) summary {
+    color: var(--c-felt-100);
+  }
   #start-2d {
-    font-size: var(--fs-16);
+    font-size: 0.9375rem; /* 360 px дээр нэг мөрөнд */
   }
 
   .finale-grid {

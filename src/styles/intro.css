@@ -331,11 +331,22 @@ html.no-intro-anim .intro .mongol-v {
   color: var(--text);
   font-size: var(--fs-14);
 }
-.webgl-msg b {
+.webgl-msg summary {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
+  min-height: var(--tap);
+  margin: calc(var(--sp-3) * -1) 0;
+  font-weight: 700;
   color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+}
+.webgl-msg summary::-webkit-details-marker {
+  display: none;
+}
+.webgl-msg p {
+  margin: var(--sp-3) 0 0;
 }
 #start-2d {
   margin-left: calc(var(--sp-2) * -1);
