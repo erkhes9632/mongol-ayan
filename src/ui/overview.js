@@ -1,6 +1,7 @@
 // Тойм зургийг аялалтай холбоно: нээх, хаах, 3D камерыг дээр гаргах (зураг нь map.js).
 import { done, visited, acts } from '../store.js';
 import { $ } from './dom.js';
+import { ui } from './effects.js';
 import { createMap } from './map.js';
 
 export function setupOverview(app) {
@@ -22,6 +23,7 @@ export function setupOverview(app) {
     if (app.view.inside || !$('inside').classList.contains('hidden')) app.exitGer(true);
     app.card.classList.add('hidden');
     document.body.classList.add('map-open');
+    ui.hideToast();
     $('btn-map').setAttribute('aria-pressed', 'true');
     if (app.view.mode === '3d') {
       $('map').classList.add('flying'); // нисэж очтол тэмдгүүдийг нууна

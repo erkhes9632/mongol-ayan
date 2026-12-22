@@ -22,6 +22,9 @@ export const ui = {
     // Урт текстийг уншиж амжихуйц хугацаа
     toastTimer = setTimeout(() => t.classList.add('hidden'), ms || Math.min(9000, 3000 + text.length * 45));
   },
+  hideToast() {
+    $('toast').classList.add('hidden');
+  },
 };
 
 export function floatText(html, x, y) {

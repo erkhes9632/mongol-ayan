@@ -4,13 +4,27 @@ import { done, acts, visited, moments, awards, saveMoments, saveAwards } from '.
 import { achievements } from '../journey.js';
 import { SHAGAI, UI } from '../icons.js';
 import { tr, fmt } from '../i18n.js';
-import { $ } from './dom.js';
+import { $, isOpen } from './dom.js';
 import { ui } from './effects.js';
 import { openOverlay, closeOverlay } from './overlays.js';
 
 export function setupJourney(app) {
   const list = () => achievements(app.view.totalItems);
   let timer;
+  let waiting = [];
+  /** Сорил, зураг, цонх нээлттэй үед таслахгүй: дэлгэц чөлөөлөгдтөл хүлээнэ */
+  const busy = () =>
+    app.card.classList.contains('quiz-mode') ||
+    document.body.matches('.map-open, .photo-mode, .in-ger') ||
+    ['menu', 'prefs', 'cert', 'journey', 'glossary', 'act', 'gloss-pop'].some(isOpen);
+  function announce() {
+    if (busy()) {
+      timer = setTimeout(announce, 1000);
+      return;
+    }
+    ui.toast('journey.newAchievement', waiting.join(' · '), UI.medal);
+    waiting = [];
+  }
   /** Явц өөрчлөгдөх бүрд: улирал/шөнийг тэмдэглэж, шинэ амжилтыг хэлнэ */
   app.track = () => {
     if (!app.started) return;
@@ -23,9 +37,9 @@ export function setupJourney(app) {
     if (!fresh.length) return;
     fresh.forEach((a) => awards.add(a.id));
     saveAwards();
+    waiting.push(...fresh.map((a) => tr(a.title)));
     clearTimeout(timer);
-    // Сорил, нээлтийн өөрийн мэдэгдлийн дараа
-    timer = setTimeout(() => ui.toast('journey.newAchievement', fresh.map((a) => tr(a.title)).join(' · '), UI.medal), 2600);
+    timer = setTimeout(announce, 2600); // сорил, нээлтийн өөрийн мэдэгдлийн дараа
   };
 
   app.openJourney = (from) => {

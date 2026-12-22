@@ -6,7 +6,7 @@ import { UI, SHAGAI } from '../icons.js';
 import { tr, fmt, isEN } from '../i18n.js';
 import { reduced } from '../motion.js';
 import { $ } from './dom.js';
-import { confetti, flyShagai } from './effects.js';
+import { ui, confetti, flyShagai } from './effects.js';
 
 // Хариултуудыг холих (эхнийх нь зөв гэж content.js-д бичсэн)
 const shuffle = (arr) => {
@@ -30,6 +30,7 @@ export function setupQuiz(app) {
     const body = $('c-body');
     $('quiz-btn').classList.add('hidden');
     app.stopReading();
+    ui.hideToast();
     app.card.classList.add('quiz-mode');
     app.sheet.fit();
 

@@ -30,7 +30,7 @@ export function setupPhoto(app) {
       renderPhotoBar();
       $('pb-save').focus({ preventScroll: true });
       ui.toast('ui.photoMode', app.view.mode === '3d' ? 'ui.dragToChooseTheAngle' : 'ui.chooseATimeAndSeason', UI.camera, 4000);
-    } else $('toast').classList.add('hidden');
+    } else ui.hideToast();
     app.view.relayout();
   };
   $('btn-photo').onclick = () => app.photo(true);
@@ -48,7 +48,7 @@ export function setupPhoto(app) {
     const b = $('pb-save');
     b.disabled = true;
     try {
-      $('toast').classList.add('hidden');
+      ui.hideToast();
       const shot = app.view.snapshot ? await app.view.snapshot() : null;
       if (!shot) return;
       const where = app.view.inside ? tr('ui.insideTheGer') : stations[app.current].title;

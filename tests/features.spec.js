@@ -46,6 +46,16 @@ for (const lang of ['mn', 'en']) {
   });
 }
 
+test('амжилтын мэдэгдэл сорилыг таслахгүй, дуусахыг хүлээнэ', async ({ page, tour }) => {
+  await tour.start({ seed: { 'mongol-ayan-visited': IDS } });
+  await page.click('#quiz-btn');
+  await page.waitForTimeout(3500);
+  await expect(page.locator('#toast')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await page.click('#next');
+  await expect(page.locator('#toast')).toContainText('Арван өртөө');
+});
+
 test('дөрвөн улирал ба шөнийн амжилт', async ({ page, tour }) => {
   await tour.start();
   await page.click('#btn-settings');
