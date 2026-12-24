@@ -2,7 +2,7 @@
 
 Монгол соёлын 10 өртөөгөөр (төрийн бэлгэ тэмдэг, хөгжим, гэр, хувцас, мал, идээ, наадам, ястан, тоглоом, бичиг ба түүх) хөтөчтэй аялж, гар оролцоо хийж, асуултад хариулан 10 шагай цуглуулдаг вэбсайт. Компьютер, таблет, утсан дээр; **3D** ба хөнгөн **2D** горимтой; монгол, англи хэлтэй.
 
-**Сайт:** https://mongol-ayan.erkhes-labs.workers.dev
+**Сайт:** https://mongolayan.xyz
 
 *In English: an interactive 3D/2D journey through ten stations of Mongolian culture, in Mongolian and English. Vite + three.js, no framework, no tracking.*
 
@@ -67,6 +67,7 @@ Production-д гаргахгүйгээр урьдчилж үзэх: `npm run bui
 | `src/store.js` | Явцыг localStorage-д хадгалах |
 | `src/journey.js` | Амжилтуудын дүрэм |
 | `src/sw.js` | Service worker: офлайн ажиллагаа (`vite.config.js` бүтээнэ) |
+| `worker/index.js` | Cloudflare Worker: www → `https://mongolayan.xyz` шилжүүлэг (`wrangler.jsonc`) |
 | `404.html` | Байхгүй хаягийн хуудас |
 | `tools/build-share.mjs` | Хуваалцах зураг, апп-ын дүрс үүсгэх |
 | `src/styles/` | Загвар; `tokens.css` — өнгө, фонт, зайн утгууд |

@@ -16,7 +16,7 @@ export default defineConfig([
       eqeqeq: ['error', 'always', { null: 'ignore' }],
     },
   },
-  { files: ['src/**/*.js'], languageOptions: { globals: { ...globals.browser, scheduler: 'readonly' } } },
+  { files: ['src/**/*.js', 'worker/**/*.js'], languageOptions: { globals: { ...globals.browser, scheduler: 'readonly' } } },
   {
     files: ['src/sw.js'],
     languageOptions: {

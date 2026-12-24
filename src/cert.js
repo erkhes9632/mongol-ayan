@@ -1,6 +1,7 @@
 // Гэрчилгээ — canvas дээр зурж PNG болгоно (татах, хуваалцах).
 import { tr } from './i18n.js';
 import { drawSoyombo } from './soyombo-draw.js';
+import { SITE_HOST } from './site.js';
 
 const W = 1600,
   H = 1130;
@@ -154,7 +155,7 @@ export function drawCert(canvas, { name, shagai, found, total, date }) {
   g.font = `400 22px ${BODY}`;
   g.fillText(date, 300, H - 110);
   g.textAlign = 'right';
-  g.fillText('mongol-ayan.erkhes-labs.workers.dev', W - 110, H - 110);
+  g.fillText(SITE_HOST, W - 110, H - 110);
 }
 
 /**
@@ -218,6 +219,6 @@ export async function drawPostcard(photo, { place, when, date }) {
   g.fillStyle = MUTED;
   g.font = `400 22px ${BODY}`;
   g.fillText(date, PW - pad, y0 + 132);
-  g.fillText('mongol-ayan.erkhes-labs.workers.dev', PW - pad, y0 + 164);
+  g.fillText(SITE_HOST, PW - pad, y0 + 164);
   return c;
 }

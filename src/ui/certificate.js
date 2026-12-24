@@ -5,6 +5,7 @@ import * as sfx from '../audio.js';
 import { UI, SHAGAI } from '../icons.js';
 import { drawCert, ensureCertFonts } from '../cert.js';
 import { tr, fmt, isEN } from '../i18n.js';
+import { SITE_URL } from '../site.js';
 import { $, download } from './dom.js';
 import { ui, confetti } from './effects.js';
 import { openOverlay, closeOverlay, confirmButton } from './overlays.js';
@@ -56,7 +57,7 @@ export function setupCertificate(app) {
     download(blob, 'mongol-ayan-gerchilgee.png');
   };
   $('cert-share').onclick = async () => {
-    const url = location.origin + location.pathname;
+    const url = SITE_URL;
     const text = tr('ui.iTravelledAll10Stations');
     try {
       const file = new File([await certBlob()], 'mongol-ayan-gerchilgee.png', { type: 'image/png' });

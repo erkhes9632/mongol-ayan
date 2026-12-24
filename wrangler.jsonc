@@ -1,9 +1,19 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mongol-ayan",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-17",
+  "routes": [
+    { "pattern": "mongolayan.xyz", "custom_domain": true },
+    { "pattern": "www.mongolayan.xyz", "custom_domain": true },
+  ],
+  // Хуучин workers.dev хаяг, preview хаягууд хэвээр ажиллана
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
+    "run_worker_first": ["/*", "!/assets/*", "!/sfx/*", "!/tex/*", "!/models/*", "!/basis/*", "!/icons/*"],
   },
 }
