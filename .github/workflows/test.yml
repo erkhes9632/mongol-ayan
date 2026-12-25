@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  lint:
     if: ${{ github.event_name == 'push' || inputs.task == 'test' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -37,17 +37,36 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  # Хэсгүүд тусдаа сервер дээр зэрэг ажиллана; хэсэг бүр 1 worker
+  test:
+    if: ${{ github.event_name == 'push' || inputs.task == 'test' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        run:
+          - --project=chromium-laptop-full --shard=1/4
+          - --project=chromium-laptop-full --shard=2/4
+          - --project=chromium-laptop-full --shard=3/4
+          - --project=chromium-laptop-full --shard=4/4
+          - landing tour ui --project=chromium-phone-calm --project=chromium-android-calm
+          - --project=cloud-3d
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Playwright (зөөврийн компьютер, бүх тест)
-        run: npx playwright test --workers=1 --project=chromium-laptop-full
-      - name: Playwright (утас, үндсэн замууд)
-        run: npx playwright test landing tour ui --workers=1 --project=chromium-phone-calm --project=chromium-android-calm
-      - name: Playwright (3D, программ хангамжаар)
-        run: npx playwright test --workers=1 --project=cloud-3d
+      - run: npx playwright test --workers=1 ${{ matrix.run }}
       - uses: actions/upload-artifact@v5
         if: ${{ failure() }}
         with:
-          name: playwright-report
+          name: report-${{ strategy.job-index }}
           path: |
             playwright-report
             test-results
@@ -56,11 +75,12 @@ jobs:
   devices:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'devices' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         project: [webkit-phone-full, webkit-tablet-calm, chromium-tablet-full]
+        shard: [1/3, 2/3, 3/3]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -70,11 +90,11 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps ${{ startsWith(matrix.project, 'webkit') && 'webkit' || 'chromium' }}
-      - run: npx playwright test --workers=1 --project=${{ matrix.project }}
+      - run: npx playwright test --workers=1 --project=${{ matrix.project }} --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@v5
         if: ${{ failure() }}
         with:
-          name: report-${{ matrix.project }}
+          name: report-${{ strategy.job-index }}
           path: |
             playwright-report
             test-results
