@@ -11,6 +11,7 @@ test('3D: 10 өртөөг дахин дахин тойроход санах ой
   await expect(page.locator('#start')).toBeEnabled({ timeout: 180_000 });
   expect(await page.evaluate(() => document.body.classList.contains('mode-2d')), '3D горимд нээгдэнэ').toBe(false);
   await page.click('#start');
+  await expect(page.locator('#intro')).toBeHidden({ timeout: 60_000 }); // түүнээс өмнө товчлуур ажиллахгүй
   await expect(page.locator('#card')).toBeVisible({ timeout: 60_000 });
 
   const frames = (n) =>
@@ -66,8 +67,10 @@ test('3D: чанарын гурван түвшин, тойм зураг, зур�
   await page.goto('/?3d&debug&lang=en&season=winter&hour=14&weather=snow');
   await expect(page.locator('#start')).toBeEnabled({ timeout: 180_000 });
   await page.click('#start');
+  await expect(page.locator('#intro')).toBeHidden({ timeout: 60_000 }); // түүнээс өмнө товчлуур ажиллахгүй
   await expect(page.locator('#card')).toBeVisible({ timeout: 60_000 });
   await page.keyboard.press('m');
+  await expect(page.locator('#map')).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('#map')).not.toHaveClass(/flying/, { timeout: 60_000 });
   await page.locator('.pin').nth(4).click();
   await expect(page.locator('#c-num')).toHaveText('05');
