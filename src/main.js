@@ -10,6 +10,7 @@ import { UI } from './icons.js';
 import { introLayers, introGlowLayer } from './landscape.js';
 import { soyomboMarkup } from './soyombo-draw.js';
 import { resolveEnv } from './env.js';
+import { reduced as isReduced } from './motion.js';
 import { tr, fmt, translateDOM, takeResume, takeNoIntro, isEN, setLang } from './i18n.js';
 
 let label = tr('ui.beginTheJourney');
@@ -20,7 +21,6 @@ const startLabel = (txt) => {
   startBtn.innerHTML = UI.play;
   startBtn.append(txt);
 };
-import { reduced as isReduced } from './motion.js';
 const reduced = isReduced();
 
 // Нүүр хуудас ч одоогийн улирал, цагийг дагана (өвөл цастай, шөнө одтой) — 2D тайзтай ижил CSS хувьсагч

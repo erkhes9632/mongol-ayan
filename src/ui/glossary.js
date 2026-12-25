@@ -63,7 +63,7 @@ function show(button) {
   pop.style.top = y + 'px';
   $('gloss-close').focus({ preventScroll: true });
 }
-export function hideTerm(refocus = true) {
+function hideTerm(refocus = true) {
   if (!isOpen('gloss-pop')) return;
   $('gloss-pop').classList.add('hidden');
   if (refocus && from?.isConnected) from.focus({ preventScroll: true });

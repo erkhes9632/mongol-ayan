@@ -68,11 +68,3 @@ export function flagMarkup(cls = 'flag-svg') {
   const sy = soyomboMarkup(FLAG.gold, '').replace(/^<svg[^>]*>/, '<svg x="86" y="56" width="228" height="458" viewBox="86 56 228 458">');
   return `<svg class="${cls}" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="1200" height="600" fill="${FLAG.red}"/><rect x="400" width="400" height="600" fill="${FLAG.blue}"/>${sy}</svg>`;
 }
-
-export function soyomboSVG(color = '#f5c518') {
-  const c = document.createElement('canvas');
-  c.width = 240;
-  c.height = 470;
-  drawSoyombo(c.getContext('2d'), 10, 10, 450, color);
-  return c.toDataURL();
-}

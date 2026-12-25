@@ -49,7 +49,7 @@ const SEASON_DOY = { spring: 105, summer: 196, autumn: 288, winter: 15 };
  * Нарны байрлал (NOAA-ийн хялбаршуулсан томьёо), Улаанбаатарт.
  * Буцаана: { elevation, azimuth } градусаар; azimuth: 0 = хойд, 90 = зүүн, 180 = өмнөд.
  */
-export function sunPosition(doy, hour) {
+function sunPosition(doy, hour) {
   const rad = Math.PI / 180;
   const g = ((2 * Math.PI) / 365) * (doy - 1 + (hour - 12) / 24);
   const eqt =

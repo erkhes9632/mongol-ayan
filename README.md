@@ -40,7 +40,16 @@ BASE_URL=https://… npx playwright test               # байршуулсан 
 
 - 4 дэлгэц (375, 768, 1280, 1920) × Chromium, WebKit × `full` (дуутай) / `calm` (дуугүй, багасгасан хөдөлгөөн).
 - Тест бүр консолын алдаа/анхааруулга, бүтэлгүй хүсэлт гарвал унана (`tests/fixtures.js`). Дэлгэц бүрийг хальсалт, давхцал, 44 px-ээс жижиг товч, 14 px-ээс жижиг текст, axe хүртээмжээр шалгана (`tests/audit.js`).
-- GitHub Actions (`.github/workflows/ci.yml`) push бүрт lint, build, 2D тестүүдийг ажиллуулна. **3D тестүүд CI-д ажиллахгүй** (GPU байхгүй) — гаргахаас өмнө локалд ажиллуулна.
+
+### GitHub Actions (`.github/workflows/test.yml`)
+
+Хүнд тестийг компьютер дээрээ биш, GitHub дээр ажиллуулна.
+
+| Ажил | Хэзээ | Юу |
+|---|---|---|
+| `test` | `cleanup/**` руу push бүрт, эсвэл гараар | lint, build, Playwright (Chromium) |
+| `devices` | Гараар: `gh workflow run test.yml --ref <салбар> -f task=devices` | WebKit (iPhone Safari), таблет — гаргахын өмнө |
+| `lighthouse` | Гараар: `… -f task=lighthouse` | Lighthouse (утас) |
 
 ## Байршуулах
 
@@ -50,6 +59,8 @@ npm run deploy
 ```
 
 Production-д гаргахгүйгээр урьдчилж үзэх: `npm run build && npx wrangler versions upload` — preview хаяг өгнө.
+
+**Буцаах:** `npx wrangler versions list`-ээс өмнөх хувилбарын ID-г олоод `npx wrangler rollback <ID>`.
 
 ## Бүтэц
 

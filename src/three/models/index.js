@@ -4,4 +4,3 @@ export * from './animals.js';
 export * from './person.js';
 export * from './dwellings.js';
 export * from './objects.js';
-export { withKit } from '../matkit.js';
