@@ -15,7 +15,9 @@ const lerp = THREE.MathUtils.lerp,
   sstep = THREE.MathUtils.smoothstep;
 const lerpAngle = (a, b, t) => a + (((((b - a) % 360) + 540) % 360) - 180) * t;
 const SNOW_COL = new THREE.Color(0.86, 0.89, 0.95);
-const DUST = new THREE.Color(0.42, 0.33, 0.22);
+const DUST = new THREE.Color(0.42, 0.33, 0.22),
+  DUST_SUN = new THREE.Color('#d9a06a'),
+  DUST_SKY = new THREE.Color('#b08a62');
 
 // Объект дээрх цас ба бодит текстур: matkit.js (нэг onBeforeCompile)
 
@@ -78,19 +80,18 @@ export function createAtmos({ renderer, scene, sky, world, seasonal, weather, pr
   let lastEnv = null;
   const haze = new THREE.Color();
 
-  // Цэвэр туслах: a, b хоёр параметрийн багцын хооронд k-аар
-  function mix(a, b, k) {
-    const o = {};
+  /** a, b багцын хооронд k-аар, o-д бичнэ (кадр бүр шинэ объект үүсгэхгүй) */
+  function mix(o, a, b, k) {
     for (const key in b) {
       const x = a[key],
         y = b[key];
       if (typeof y === 'number') o[key] = key === 'az' ? lerpAngle(x, y, k) : lerp(x, y, k);
-      else if (y?.isColor) o[key] = x.clone().lerp(y, k);
-      else if (y?.isVector3) o[key] = x.clone().lerp(y, k).normalize();
+      else if (y?.isColor) o[key].lerpColors(x, y, k);
+      else if (y?.isVector3) o[key].lerpVectors(x, y, k).normalize();
       else o[key] = k < 0.5 ? x : y;
     }
-    return o;
   }
+  const copyOf = (p) => Object.fromEntries(Object.entries(p).map(([key, v]) => [key, v?.clone ? v.clone() : v]));
 
   function applyParams(p) {
     sky.apply({
@@ -106,9 +107,9 @@ export function createAtmos({ renderer, scene, sky, world, seasonal, weather, pr
     renderer.toneMappingExposure = p.exposure;
     if (p.dust > 0.001) {
       // Шороон шуурга: нар бүдэг, шаргал
-      sky.sun.color.lerp(new THREE.Color('#d9a06a'), 0.6 * p.dust);
+      sky.sun.color.lerp(DUST_SUN, 0.6 * p.dust);
       sky.sun.intensity *= 1 - 0.45 * p.dust;
-      sky.hemi.color.lerp(new THREE.Color('#b08a62'), 0.5 * p.dust);
+      sky.hemi.color.lerp(DUST_SKY, 0.5 * p.dust);
     }
     const post = getPost();
     if (post) post.grade.uniforms.uExposure.value = p.exposure;
@@ -194,6 +195,7 @@ export function createAtmos({ renderer, scene, sky, world, seasonal, weather, pr
       to.prevWeather = from.weather;
     }
     t = 0;
+    cur = copyOf(from);
     applyParams(cur);
   }
 
@@ -201,7 +203,7 @@ export function createAtmos({ renderer, scene, sky, world, seasonal, weather, pr
     if (t >= 1 || !to) return;
     t = Math.min(1, t + dt / DUR);
     const k = t * t * (3 - 2 * t);
-    cur = mix(from, to, k);
+    mix(cur, from, to, k);
     if (to.prevWeather && to.prevWeather !== to.weather) {
       // Эхний хагаст хуучин нь алга болж, хоёр дахь хагаст шинэ нь гарна
       cur.weather = k < 0.5 ? to.prevWeather : to.weather;

@@ -4,6 +4,9 @@ import * as sfx from '../../audio.js';
 import { updaters } from '../effects.js';
 import { M, animal, box, cone, cyl, info, mesh, person } from '../models/index.js';
 
+const FROM = new THREE.Vector3(0, 2, 7); // сум тавих цэг
+const wp = new THREE.Vector3();
+
 export function build(g) {
   // Тойрог зам ба уралдаж буй морьд
   const riders = [];
@@ -55,11 +58,9 @@ export function build(g) {
   updaters.push((dt) => {
     if (!flying) return;
     flying.t += dt * 1.6;
-    const wp = new THREE.Vector3();
     flying.tg.getWorldPosition(wp);
     g.worldToLocal(wp);
-    const s = new THREE.Vector3(0, 2, 7);
-    arrow.position.lerpVectors(s, wp, flying.t);
+    arrow.position.lerpVectors(FROM, wp, flying.t);
     arrow.position.y += Math.sin(flying.t * Math.PI) * 1.5;
     arrow.rotation.y = Math.PI / 2;
     if (flying.t >= 1) {

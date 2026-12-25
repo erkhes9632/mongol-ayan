@@ -307,9 +307,10 @@ html.no-intro-anim .intro .mongol-v {
 .load-bar i {
   display: block;
   height: 100%;
-  width: 0;
   background: var(--c-gold-500);
-  transition: width var(--dur-2) var(--ease);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--dur-2) var(--ease);
 }
 .hint {
   font-size: var(--fs-16);

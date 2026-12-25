@@ -9,6 +9,11 @@
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 
+const WHITE = new THREE.Color(1, 1, 1),
+  CLOUD_NIGHT = new THREE.Color(0.1, 0.12, 0.17),
+  HEMI_SKY = new THREE.Color('#a8c0dc'),
+  HEMI_NIGHT = new THREE.Color('#1c2230');
+
 const SKY_GLSL = /* glsl */ `
 uniform float uTime, uCloud, uHazeAmt, uNight, uOvercast, uRainbow, uStarRot;
 uniform vec3 uHaze, uCloudLit, uCloudShade, uMoonDir, uNightSky;
@@ -228,12 +233,12 @@ export function createSky(renderer, scene) {
     // Үүлний өнгө: өдөр нарны гэрлээр, шөнө сарны бүдэг хөхөөр
     tmp
       .copy(sun.color)
-      .lerp(new THREE.Color(1, 1, 1), 0.35)
+      .lerp(WHITE, 0.35)
       .multiplyScalar((0.55 + t * 0.5) * sunK);
-    u.uCloudLit.value.copy(tmp).lerp(new THREE.Color(0.1, 0.12, 0.17), Math.max(s.night, s.overcast * 0.6));
+    u.uCloudLit.value.copy(tmp).lerp(CLOUD_NIGHT, Math.max(s.night, s.overcast * 0.6));
     u.uCloudShade.value.copy(s.haze).multiplyScalar(0.85 - s.overcast * 0.25);
-    hemi.color.copy(s.haze).lerp(new THREE.Color('#a8c0dc'), 0.5);
-    hemi.groundColor.set('#6b5f45').lerp(new THREE.Color('#1c2230'), s.night);
+    hemi.color.copy(s.haze).lerp(HEMI_SKY, 0.5);
+    hemi.groundColor.set('#6b5f45').lerp(HEMI_NIGHT, s.night);
     // Бүрэнхий: нар тэнгэрийн хаяанд ойр үед тэнгэрийн гэрэл (hemi) хүчтэй — үүр, нар жаргах үе харанхуй биш
     const twilight = THREE.MathUtils.smoothstep(-s.elevation, -14, 0) * (1 - s.night * 0.6);
     hemi.intensity = THREE.MathUtils.lerp(0.25, 0.55, s.night) + s.overcast * 0.25 + twilight * 0.55;

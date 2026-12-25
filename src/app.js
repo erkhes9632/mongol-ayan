@@ -5,7 +5,7 @@ import { found, visited, saveVisited, loadLast, saveLast } from './store.js';
 import * as sfx from './audio.js';
 import { fmt } from './i18n.js';
 import { reduced } from './motion.js';
-import { $, fillIcons } from './ui/dom.js';
+import { $, fillIcons, isOpen } from './ui/dom.js';
 import { ui, confetti } from './ui/effects.js';
 import { createSheet } from './ui/sheet.js';
 import { createActions } from './ui/actions.js';
@@ -151,6 +151,13 @@ export function attachApp(view) {
   document.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.btn, .icon-btn, .slot, #menu-list button, .pin, .seg button')) sfx.playTap();
   });
+
+  // Цонх тайзыг халхлахад 3D зурахаа зогсооно. Тохиргоо орохгүй: цаг, улирлыг солиход ард нь шууд харагдана
+  if (view.setPaused) {
+    const covers = ['menu', 'act', 'cert', 'journey', 'glossary'];
+    const watch = new MutationObserver(() => view.setPaused(covers.some(isOpen)));
+    for (const id of covers) watch.observe($(id), { attributes: true, attributeFilter: ['class'] });
+  }
 
   view.syncStars(found);
   app.renderCounters();

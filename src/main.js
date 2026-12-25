@@ -97,7 +97,7 @@ let shown = 0;
 let creep = null;
 function setProgress(pct, text) {
   shown = Math.max(shown, pct);
-  $('load-fill').style.width = shown + '%';
+  $('load-fill').style.transform = `scaleX(${shown / 100})`;
   $('load').setAttribute('aria-valuenow', String(Math.round(shown)));
   if (text) $('load-text').textContent = text;
 }

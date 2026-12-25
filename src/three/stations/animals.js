@@ -23,12 +23,12 @@ export function build(g) {
       a.userData.jump = 0.5;
       sfx.playAnimal(type, a.getWorldPosition(new THREE.Vector3()));
     });
+    const neck = a.children.find((c) => c.isGroup);
     updaters.push((dt, t) => {
       if (a.userData.jump > 0) {
         a.userData.jump -= dt;
         a.position.y = 0.2 + Math.sin((0.5 - a.userData.jump) * Math.PI * 2) * 0.8;
       } else a.position.y = 0.2;
-      const neck = a.children.find((c) => c.isGroup);
       if (neck) neck.rotation.x = Math.sin(t * 1.5 + i) * 0.08;
     });
     g.add(a);
