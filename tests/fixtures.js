@@ -12,6 +12,7 @@ const NOISE = [
   /Service Worker registration blocked by Playwright/i,
   /GPU stall due to ReadPixels/i,
   /GL Driver Message/i,
+  /KHR_parallel_shader_compile extension not supported/, // GitHub-ийн GPU-гүй сервер (SwiftShader)
 ];
 
 export const test = base.extend({

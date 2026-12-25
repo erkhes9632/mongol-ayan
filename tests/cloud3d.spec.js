@@ -2,7 +2,7 @@
 // Шалгах зүйл: консолын алдаа, шейдер, өртөө бүр, гэрийн дотор, улирал, чанар солих, санах ой тогтвортой эсэх.
 import { test, expect, IDS } from './fixtures.js';
 
-test('3D: 10 өртөөг хоёр тойроход санах ой өсөхгүй, консол цэвэр', async ({ page }) => {
+test('3D: 10 өртөөг дахин дахин тойроход санах ой өсөхгүй, консол цэвэр', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('mongol-ayan-quality', 'low');
     localStorage.setItem('mongol-ayan-sound', '0');
@@ -50,11 +50,12 @@ test('3D: 10 өртөөг хоёр тойроход санах ой өсөхгү
     }
     return page.evaluate(() => ({ ...window.__ayan.renderer.info.memory }));
   };
-  const first = await lap();
-  const second = await lap();
-  console.log('renderer.info.memory', JSON.stringify({ first, second }));
-  expect(second.geometries, 'geometry').toBeLessThanOrEqual(first.geometries);
-  expect(second.textures, 'texture').toBeLessThanOrEqual(first.textures);
+  // Эхний тойрогт бүх зүйл GPU-д анх ачаалагдана: камерын хүрээнд хожуу орж ирсэн (сүрэг, морьтон) объект дараагийн
+  // тойрогт нэмэгдэж болно. Алдагдал бол тойрог бүрд өснө — тиймээс 2 ба 3-р тойргийг харьцуулна.
+  const laps = [await lap(), await lap(), await lap()];
+  console.log('renderer.info.memory', JSON.stringify(laps));
+  expect(laps[2].geometries, 'geometry').toBeLessThanOrEqual(laps[1].geometries);
+  expect(laps[2].textures, 'texture').toBeLessThanOrEqual(laps[1].textures);
 });
 
 test('3D: чанарын гурван түвшин, тойм зураг, зургийн горим', async ({ page }) => {
