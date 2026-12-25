@@ -1,5 +1,6 @@
 # Бүх хөтчийн тест энд (GitHub-ийн сервер дээр) ажиллана, хөгжүүлэгчийн компьютерт биш.
 #   cleanup/** руу push, эсвэл гараар (task = test)  → lint, build, Playwright (chromium, 1 worker)
+#   гараар (task = devices)                          → WebKit (iPhone Safari) ба таблет, гаргахын өмнө нэг удаа
 #   гараар (task = lighthouse)                       → Lighthouse, зөвхөн гараар
 name: Test
 on:
@@ -10,7 +11,7 @@ on:
       task:
         description: Юу ажиллуулах
         type: choice
-        options: [test, lighthouse]
+        options: [test, devices, lighthouse]
         default: test
 permissions:
   contents: read
@@ -20,7 +21,7 @@ concurrency:
 
 jobs:
   test:
-    if: ${{ inputs.task != 'lighthouse' }}
+    if: ${{ github.event_name == 'push' || inputs.task == 'test' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -41,6 +42,33 @@ jobs:
         if: ${{ failure() }}
         with:
           name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  devices:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'devices' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [webkit-phone-full, webkit-tablet-calm, chromium-tablet-full]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ startsWith(matrix.project, 'webkit') && 'webkit' || 'chromium' }}
+      - run: npx playwright test --workers=1 --project=${{ matrix.project }}
+      - uses: actions/upload-artifact@v5
+        if: ${{ failure() }}
+        with:
+          name: report-${{ matrix.project }}
           path: |
             playwright-report
             test-results
