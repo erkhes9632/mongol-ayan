@@ -8,7 +8,7 @@ import { isMobile } from './ui/dom.js';
 import { webglSupport, REASON_TEXT } from './webgl.js';
 import { UI } from './icons.js';
 import { introLayers, introGlowLayer } from './landscape.js';
-import { soyomboMarkup } from './soyombo-draw.js';
+import { markDark, wordmark } from './brand.js';
 import { resolveEnv } from './env.js';
 import { reduced as isReduced } from './motion.js';
 import { tr, fmt, translateDOM, takeResume, takeNoIntro, isEN, setLang } from './i18n.js';
@@ -44,8 +44,9 @@ if (takeNoIntro()) document.documentElement.classList.add('no-intro-anim');
 
 // ---------- Эхлэл: кино шиг нээлт ----------
 (function setupIntro() {
-  $('intro-soyombo').innerHTML = soyomboMarkup();
-  $('hud-soyombo').innerHTML = soyomboMarkup();
+  $('intro-brand').innerHTML = markDark;
+  $('hud-brand').innerHTML = markDark;
+  $('hud-logo').innerHTML = wordmark();
   // Тал хээрийн давхаргууд (хол → ойр), тус бүр өөр гүнтэй
   const land = $('intro-land');
   land.innerHTML = introLayers()

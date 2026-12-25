@@ -18,7 +18,7 @@ function serviceWorker() {
       const media = ['sfx', 'tex', 'models', 'basis'].flatMap((d) =>
         fs.readdirSync(path.join(dir, d)).map((f) => `${d}/${f}:${hash(fs.readFileSync(path.join(dir, d, f)))}`),
       );
-      const files = ['/', '/manifest.webmanifest', '/favicon.svg', ...shell];
+      const files = ['/', '/manifest.webmanifest', '/brand/favicon.svg', ...shell];
       const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
       const code = fs
         .readFileSync('src/sw.js', 'utf8')

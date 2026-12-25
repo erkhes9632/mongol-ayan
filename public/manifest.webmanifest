@@ -1,13 +1,13 @@
 {
-  "name": "Монгол Аян — Монгол соёлын аялал",
+  "name": "Монгол Аян",
   "short_name": "Монгол Аян",
   "description": "Монгол соёлын 10 өртөөгөөр аялж, асуултад хариулан 10 шагай цуглуулах интерактив аялал.",
   "lang": "mn",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b2747",
-  "theme_color": "#0b2747",
+  "background_color": "#EFE5CF",
+  "theme_color": "#22365C",
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -20,7 +20,7 @@
       "type": "image/png"
     },
     {
-      "src": "/icons/maskable-512.png",
+      "src": "/icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

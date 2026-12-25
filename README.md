@@ -25,6 +25,7 @@ npm run dev
 | `npm run lint` | ESLint, Prettier, орчуулгын шалгалт |
 | `npm run format` | Кодыг автоматаар засаж, жигдэлнэ |
 | `npm test` | Бүтээгээд Playwright тестүүдийг ажиллуулна |
+| `npm run icons` | `public/brand/*.svg`-ээс favicon, апп-ын дүрсүүдийг үүсгэнэ |
 | `npm run deploy` | Бүтээгээд **production**-д байршуулна (Cloudflare) |
 
 ## Тест
@@ -80,7 +81,8 @@ Production-д гаргахгүйгээр урьдчилж үзэх: `npm run bui
 | `src/sw.js` | Service worker: офлайн ажиллагаа (`vite.config.js` бүтээнэ) |
 | `worker/index.js` | Cloudflare Worker: www → `https://mongolayan.xyz` шилжүүлэг (`wrangler.jsonc`) |
 | `404.html` | Байхгүй хаягийн хуудас |
-| `tools/build-share.mjs` | Хуваалцах зураг, апп-ын дүрс үүсгэх |
+| `public/brand/` | Лого «Гэр»: `mark.svg` (цайвар дэвсгэр), `mark-dark.svg` (бараан), `favicon.svg` |
+| `src/brand.js` | Логог толгой, гэрчилгээнд оруулах |
 | `src/styles/` | Загвар; `tokens.css` — өнгө, фонт, зайн утгууд |
 | `public/` | Дуу, 3D загвар, текстур, фавикон |
 | `tests/` | Playwright тест |

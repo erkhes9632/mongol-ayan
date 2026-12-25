@@ -10,6 +10,7 @@
     "lint": "eslint . --max-warnings 0 && prettier --check . && node tools/check-i18n.mjs",
     "format": "eslint . --fix && prettier --write .",
     "test": "vite build && playwright test",
+    "icons": "node tools/build-icons.mjs",
     "deploy": "vite build && wrangler deploy"
   },
   "dependencies": {

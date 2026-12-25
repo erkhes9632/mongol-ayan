@@ -1,6 +1,6 @@
 // Гэрчилгээ — canvas дээр зурж PNG болгоно (татах, хуваалцах).
 import { tr } from './i18n.js';
-import { drawSoyombo } from './soyombo-draw.js';
+import { loadMark } from './brand.js';
 import { SITE_HOST } from './site.js';
 
 const W = 1600,
@@ -15,7 +15,11 @@ const DISPLAY = '"Yeseva One", Georgia, serif';
 const BODY = '"Onest Variable", Onest, system-ui, sans-serif';
 const MONGOL = '"Noto Sans Mongolian", "Mongolian Baiti", serif';
 
-export async function ensureCertFonts() {
+let mark = null; // брэнд тэмдэг, ensureCertAssets-д бэлдэнэ
+
+/** Фонт, брэнд тэмдгийг зурахаас өмнө ачаална */
+export async function ensureCertAssets() {
+  mark = await loadMark();
   try {
     await Promise.race([
       Promise.all([
@@ -102,7 +106,7 @@ export function drawCert(canvas, { name, shagai, found, total, date }) {
   g.fillRect(250, 170, 2, H - 340);
 
   const cx = W / 2 + 70;
-  drawSoyombo(g, cx - 40, 120, 164, GOLD);
+  if (mark) g.drawImage(mark, cx - 105, 90, 210, 210);
   g.textAlign = 'center';
   g.textBaseline = 'alphabetic';
   if ('letterSpacing' in g) g.letterSpacing = '10px';
@@ -163,7 +167,7 @@ export function drawCert(canvas, { name, shagai, found, total, date }) {
  * caption: { place, when, date }
  */
 export async function drawPostcard(photo, { place, when, date }) {
-  await ensureCertFonts();
+  await ensureCertAssets();
   const img = await new Promise((res, rej) => {
     const i = new Image();
     i.onload = () => res(i);
@@ -201,15 +205,18 @@ export async function drawPostcard(photo, { place, when, date }) {
   g.strokeRect(pad, pad, iw, ih);
   // Гарчиг
   const y0 = pad + ih;
-  drawSoyombo(g, pad + 6, y0 + 34, 120, GOLD);
+  if (mark) g.drawImage(mark, pad - 6, y0 + 14, 150, 150);
   g.textAlign = 'left';
   g.textBaseline = 'alphabetic';
-  g.fillStyle = BLUE;
   g.font = `58px ${DISPLAY}`;
-  g.fillText(tr('ui.mongolAyan'), pad + 92, y0 + 92);
+  const [first, second] = tr('ui.mongolAyan').split(' ');
+  g.fillStyle = BLUE;
+  g.fillText(first + ' ', pad + 158, y0 + 92);
+  g.fillStyle = RED;
+  g.fillText(second, pad + 158 + g.measureText(first + ' ').width, y0 + 92);
   g.fillStyle = MUTED;
   g.font = `400 28px ${BODY}`;
-  g.fillText(`${place} · ${when}`, pad + 94, y0 + 140);
+  g.fillText(`${place} · ${when}`, pad + 160, y0 + 140);
   g.textAlign = 'right';
   g.fillStyle = RED;
   g.font = `600 22px ${BODY}`;
