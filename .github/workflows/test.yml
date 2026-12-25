@@ -1,0 +1,73 @@
+# Бүх хөтчийн тест энд (GitHub-ийн сервер дээр) ажиллана, хөгжүүлэгчийн компьютерт биш.
+#   cleanup/** руу push, эсвэл гараар (task = test)  → lint, build, Playwright (chromium, 1 worker)
+#   гараар (task = lighthouse)                       → Lighthouse, зөвхөн гараар
+name: Test
+on:
+  push:
+    branches: ['cleanup/**']
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Юу ажиллуулах
+        type: choice
+        options: [test, lighthouse]
+        default: test
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}-${{ inputs.task || 'test' }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    if: ${{ inputs.task != 'lighthouse' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Playwright (зөөврийн компьютер, бүх тест)
+        run: npx playwright test --workers=1 --project=chromium-laptop-full
+      - name: Playwright (утас, үндсэн замууд)
+        run: npx playwright test landing tour ui --workers=1 --project=chromium-phone-calm
+      - uses: actions/upload-artifact@v5
+        if: ${{ failure() }}
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  lighthouse:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'lighthouse' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Lighthouse (утас)
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          curl --silent --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://localhost:4173/
+          npx lighthouse http://localhost:4173/ --quiet --chrome-flags='--headless=new --no-sandbox' \
+            --output=json --output=html --output-path=./lighthouse
+          node -e "for (const c of Object.values(require('./lighthouse.report.json').categories)) console.log(c.title, Math.round(c.score * 100))" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: lighthouse
+          path: lighthouse.report.*
+          retention-days: 14
