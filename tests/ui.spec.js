@@ -217,38 +217,40 @@ for (const lang of ['mn', 'en']) {
       [1920, 1080],
     ]) {
       await page.setViewportSize({ width, height });
+      const problems = () =>
+        page.evaluate(() => {
+          const land = document.getElementById('map-land'); // SVG нь дэлгэцийн px-ээр зурагддаг
+          const out = [];
+          const boxes = [...document.querySelectorAll('.pin-l')].map((e) => ({
+            name: e.textContent.trim(),
+            r: e.getBoundingClientRect(),
+            on: e.checkVisibility({ visibilityProperty: true }),
+          }));
+          boxes.forEach(({ name, r, on }, i) => {
+            if (!on) return out.push(`${name}: харагдахгүй`);
+            for (const [x, y] of [
+              [r.left, r.top],
+              [r.right, r.top],
+              [r.left, r.bottom],
+              [r.right, r.bottom],
+            ])
+              if (!land.isPointInFill(new DOMPoint(x, y))) return out.push(`${name}: хилээс гарсан`);
+            for (const b of boxes.slice(i + 1))
+              if (r.left < b.r.right && b.r.left < r.right && r.top < b.r.bottom && b.r.top < r.bottom) out.push(`${name} × ${b.name}`);
+          });
+          const parts = ['.brand', '#progress .track', '.hud-right']
+            .map((s) => document.querySelector(`#hud ${s}`))
+            .filter((e) => e?.checkVisibility())
+            .map((e) => e.getBoundingClientRect());
+          parts.forEach((r, i) => {
+            if (r.top > 24 || r.right > innerWidth || (i && r.left < parts[i - 1].right))
+              out.push(`дээд мөр: ${Math.round(r.left)}–${Math.round(r.right)}, y ${Math.round(r.top)}`);
+          });
+          return out;
+        });
       await page.waitForTimeout(150);
-      const bad = await page.evaluate(() => {
-        const land = document.getElementById('map-land'); // SVG нь дэлгэцийн px-ээр зурагддаг
-        const out = [];
-        const boxes = [...document.querySelectorAll('.pin-l')].map((e) => ({
-          name: e.textContent.trim(),
-          r: e.getBoundingClientRect(),
-          on: e.checkVisibility({ visibilityProperty: true }),
-        }));
-        boxes.forEach(({ name, r, on }, i) => {
-          if (!on) return out.push(`${name}: харагдахгүй`);
-          for (const [x, y] of [
-            [r.left, r.top],
-            [r.right, r.top],
-            [r.left, r.bottom],
-            [r.right, r.bottom],
-          ])
-            if (!land.isPointInFill(new DOMPoint(x, y))) return out.push(`${name}: хилээс гарсан`);
-          for (const b of boxes.slice(i + 1))
-            if (r.left < b.r.right && b.r.left < r.right && r.top < b.r.bottom && b.r.top < r.bottom) out.push(`${name} × ${b.name}`);
-        });
-        const parts = ['.brand', '#progress .track', '.hud-right']
-          .map((s) => document.querySelector(`#hud ${s}`))
-          .filter((e) => e?.checkVisibility())
-          .map((e) => e.getBoundingClientRect());
-        parts.forEach((r, i) => {
-          if (r.top > 24 || r.right > innerWidth || (i && r.left < parts[i - 1].right))
-            out.push(`дээд мөр: ${Math.round(r.left)}–${Math.round(r.right)}, y ${Math.round(r.top)}`);
-        });
-        return out;
-      });
-      expect.soft(bad, `${width}×${height}`).toEqual([]);
+      // Удаан серверт байрлуулалт хоцорч болно: тогтохыг хүлээнэ, тогтсон төлөв нь зөв байх ёстой
+      await expect.soft.poll(problems, { message: `${width}×${height}`, timeout: 4000 }).toEqual([]);
     }
   });
 }

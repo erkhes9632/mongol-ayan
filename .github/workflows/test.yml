@@ -13,14 +13,14 @@ on:
         type: choice
         options: [test, devices, lighthouse]
         default: test
-      code:
-        description: Lighthouse-д өөр commit/tag хэмжих (хоосон бол энэ салбар)
+      compare:
+        description: Lighthouse-д харьцуулах commit/tag (заавал биш)
         type: string
         default: ''
 permissions:
   contents: read
 concurrency:
-  group: test-${{ github.ref }}-${{ inputs.task || 'test' }}-${{ inputs.code }}
+  group: test-${{ github.ref }}-${{ inputs.task || 'test' }}
   cancel-in-progress: true
 
 jobs:
@@ -83,27 +83,29 @@ jobs:
   lighthouse:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'lighthouse' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.code || github.ref }}
+          fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: lts/*
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Lighthouse (утас)
+      - name: Харьцуулах хувилбарыг бүтээх
+        if: ${{ inputs.compare }}
+        env:
+          REF: ${{ inputs.compare }}
         run: |
-          npx vite preview --port 4173 --strictPort &
-          curl --silent --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://localhost:4173/
-          npx lighthouse http://localhost:4173/ --quiet --chrome-flags='--headless=new --no-sandbox' \
-            --output=json --output=html --output-path=./lighthouse
-          node -e "for (const c of Object.values(require('./lighthouse.report.json').categories)) console.log(c.title, Math.round(c.score * 100))" \
-            | tee -a "$GITHUB_STEP_SUMMARY"
+          git worktree add ../base "$REF"
+          ln -s "$PWD/node_modules" ../base/node_modules
+          cd ../base && npm run build
+      - name: Lighthouse (утас, 5 удаагийн медиан)
+        run: node tools/lighthouse.mjs dist ../base/dist | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v5
         with:
           name: lighthouse
-          path: lighthouse.report.*
+          path: lighthouse-reports
           retention-days: 14

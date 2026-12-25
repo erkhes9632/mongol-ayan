@@ -50,7 +50,7 @@ BASE_URL=https://… npx playwright test               # байршуулсан 
 |---|---|---|
 | `test` | `cleanup/**` руу push бүрт, эсвэл гараар | lint, build, Playwright (Chromium) |
 | `devices` | Гараар: `gh workflow run test.yml --ref <салбар> -f task=devices` | WebKit (iPhone Safari), таблет — гаргахын өмнө |
-| `lighthouse` | Гараар: `… -f task=lighthouse` | Lighthouse (утас) |
+| `lighthouse` | Гараар: `… -f task=lighthouse -f compare=<commit>` | Lighthouse (утас), 5 удаагийн медиан; `compare`-ийг ижил сервер дээр зэрэгцүүлнэ |
 
 ## Байршуулах
 

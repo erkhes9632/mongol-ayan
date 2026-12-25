@@ -3,7 +3,7 @@ dist/
 .wrangler/
 playwright-report/
 test-results/
-lighthouse.report.*
+lighthouse-reports/
 .DS_Store
 *.log
 .env*
