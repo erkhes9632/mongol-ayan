@@ -1,17 +1,17 @@
-// Playwright тохиргоо. Матриц: 4 дэлгэц × (Chromium, WebKit) × 2 горим = 16 төсөл (2D) + 3D төслүүд.
+// Playwright тохиргоо. Матриц: 5 дэлгэц × (Chromium, WebKit) × 2 горим = 20 төсөл (2D) + 3D төслүүд.
 //   full  — дуутай, бүтэн хөдөлгөөнтэй      calm — дуугүй, хөдөлгөөн багасгасан
 // BASE_URL өгвөл тэр хаягийг (preview, production) шалгана; үгүй бол dist/-ийг vite preview-ээр асаана.
-// 3D төслүүдэд GPU хэрэгтэй тул CI дээр ажиллахгүй (README — «Тест»).
+// 3d-* төслүүдэд GPU хэрэгтэй тул CI дээр ажиллахгүй; оронд нь cloud-3d (программ хангамжаар зурна, удаан) — README «Тест».
 import { defineConfig } from '@playwright/test';
 
 const BASE_URL = process.env.BASE_URL;
 const PORT = 4173;
-const SIZES = { phone: [375, 812], tablet: [768, 1024], laptop: [1280, 800], desktop: [1920, 1080] };
+const SIZES = { phone: [390, 844], android: [412, 915], tablet: [768, 1024], laptop: [1280, 800], desktop: [1920, 1080] };
 const GPU = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
 
 const projects = [];
 for (const [size, [width, height]] of Object.entries(SIZES)) {
-  const touch = size === 'phone' || size === 'tablet';
+  const touch = ['phone', 'android', 'tablet'].includes(size);
   for (const browserName of ['chromium', 'webkit']) {
     const device = { browserName, viewport: { width, height }, hasTouch: touch, isMobile: touch };
     for (const flavour of ['full', 'calm']) {
@@ -25,12 +25,26 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
     if (!process.env.CI) {
       projects.push({
         name: `3d-${browserName}-${size}`,
-        testMatch: /3d\.spec/,
+        testMatch: /\/3d\.spec/,
         metadata: { sound: true, mode: '3d' },
         use: { ...device, ...(browserName === 'chromium' ? { channel: 'chrome', launchOptions: { args: GPU } } : {}) },
       });
     }
   }
+}
+
+if (process.env.CI) {
+  projects.push({
+    name: 'cloud-3d',
+    testMatch: /cloud3d\.spec/,
+    timeout: 480_000,
+    use: {
+      browserName: 'chromium',
+      viewport: { width: 412, height: 700 },
+      contextOptions: { reducedMotion: 'reduce' },
+      launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
+    },
+  });
 }
 
 export default defineConfig({

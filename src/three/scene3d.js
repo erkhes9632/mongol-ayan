@@ -231,6 +231,12 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     inside = false,
     saved = null,
     fireH = null;
+  let fading = 0; // явж буй бүдгэрэлт; өртөө солигдвол цуцална
+  const cancelFade = () => {
+    clearTimeout(fading);
+    fading = 0;
+    document.getElementById('fade')?.classList.remove('on');
+  };
   const fade = (fn) => {
     const f = document.getElementById('fade') || Object.assign(document.body.appendChild(document.createElement('div')), { id: 'fade' });
     if (motionReduced()) {
@@ -238,7 +244,8 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       return;
     }
     f.classList.add('on');
-    setTimeout(() => {
+    fading = setTimeout(() => {
+      fading = 0;
       fn();
       requestAnimationFrame(() => f.classList.remove('on'));
     }, 380);
@@ -251,7 +258,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     interior.setEnv(dir, (scene.fog?.color || new THREE.Color('#9ec0e0')).clone().multiplyScalar(0.4 + 0.9 * day), wet ? 0 : day);
   }
   function enterGer() {
-    if (inside) return;
+    if (inside || fading) return;
     if (flight) {
       afterFlight = enterGer;
       return;
@@ -286,7 +293,8 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     });
   }
   function exitGer(instant = false) {
-    if (!inside) return;
+    if (instant) cancelFade();
+    if (!inside || fading) return;
     if (!instant) sfx.playDoor();
     (instant ? (f) => f() : fade)(() => {
       inside = false;
@@ -329,7 +337,11 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     e.preventDefault();
     onContextLost?.();
   });
-  canvas.addEventListener('webglcontextrestored', () => ui.toast('3D', 'ui.graphicsRestored'));
+  canvas.addEventListener('webglcontextrestored', () => {
+    renderer.shadowMap.needsUpdate = true;
+    atmos.retier(); // тэнгэрийн гэрэл (PMREM) render target дотор байсан тул дахин бодно
+    ui.toast('3D', 'ui.graphicsRestored');
+  });
 
   // ---------- Хэмжээ ба дэлгэцийн шилжилт ----------
   // Тойм зураг: яг дээрээс харах камер. Газрын зургийг чөлөөт талбайд (area, px) яг багтаана — 2D-ийн flatProjector-той ижил.

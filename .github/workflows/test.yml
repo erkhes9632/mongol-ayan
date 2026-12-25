@@ -37,7 +37,9 @@ jobs:
       - name: Playwright (зөөврийн компьютер, бүх тест)
         run: npx playwright test --workers=1 --project=chromium-laptop-full
       - name: Playwright (утас, үндсэн замууд)
-        run: npx playwright test landing tour ui --workers=1 --project=chromium-phone-calm
+        run: npx playwright test landing tour ui --workers=1 --project=chromium-phone-calm --project=chromium-android-calm
+      - name: Playwright (3D, программ хангамжаар)
+        run: npx playwright test --workers=1 --project=cloud-3d
       - uses: actions/upload-artifact@v5
         if: ${{ failure() }}
         with:
