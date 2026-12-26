@@ -18,7 +18,7 @@ function pickHero(facts) {
 function heroHTML(f) {
   const m = f.t.match(/(\d{3,4})(\s*(?:онд|он|оны))?/);
   const num = m ? `<div class="hero-num">${m[1]}${m[2] ? ` <small>${esc(m[2].trim())}</small>` : ''}</div>` : '';
-  return `<div class="hero${m ? '' : ' quote'}">${num}<h3>${esc(f.h)}</h3><p>${esc(f.t)}</p></div>`;
+  return `<div class="hero${m ? '' : ' quote'}">${num}<div class="hero-top"><h3>${esc(f.h)}</h3></div><p>${esc(f.t)}</p></div>`;
 }
 function factHTML(f, kind, motif) {
   const ic = kind === 'row' ? `<span class="fact-ic">${motif}</span>` : '';

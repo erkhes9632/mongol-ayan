@@ -38,8 +38,15 @@ export function linkTerms(root) {
       b.dataset.term = id;
       b.setAttribute('aria-haspopup', 'dialog');
       b.textContent = m[0];
-      parts.push(text.slice(at, m.index), b);
-      at = m.index + m[0].length;
+      // Хаалт, цэг таслал үгтэйгээ нэг мөрөнд үлдэнэ: «(хийморь)» дундуураа тасрахгүй
+      const end = m.index + m[0].length;
+      const open = text.slice(at, m.index).match(/[([«“‘]+$/)?.[0] ?? '';
+      const close = text.slice(end).match(/^[)\]»”’.,:;!?…]+/)?.[0] ?? '';
+      const unit = document.createElement('span');
+      unit.className = 'term-unit';
+      unit.append(open, b, close);
+      parts.push(text.slice(at, m.index - open.length), unit);
+      at = end + close.length;
     }
     if (parts.length) node.replaceWith(...parts, text.slice(at));
   }

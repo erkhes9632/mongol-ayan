@@ -139,6 +139,9 @@
 }
 
 /* Текст доторх нэр томьёо: мөрийн өндөр өөрчлөгдөхгүй, харин товшилтын талбай нь 44 px */
+.term-unit {
+  white-space: nowrap;
+}
 .term {
   position: relative;
   display: inline;
@@ -192,12 +195,11 @@
 }
 
 .listen {
-  float: right;
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  margin: 0 0 var(--sp-2) var(--sp-3);
   padding: 0 var(--sp-4) 0 var(--sp-3);
   border: 1px solid var(--line);
   border-radius: var(--r-pill);

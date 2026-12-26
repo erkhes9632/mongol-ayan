@@ -82,7 +82,7 @@ export function setupSpeak(app) {
     const note = document.createElement('p');
     note.className = 'listen-note';
     note.setAttribute('role', 'status');
-    body.querySelector('.hero').prepend(b);
+    body.querySelector('.hero-top').append(b);
     body.querySelector('.hero').after(note);
     render();
   };

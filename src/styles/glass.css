@@ -73,9 +73,9 @@
   border-radius: 0 var(--r-pill) var(--r-pill) 0;
 }
 
-/* Карт: эсгий — бараг тунгалаг биш. Том талбайд blur хийхгүй: хөдөлгөөнт 3D дээр кадр бүр дахин бодогдож GPU халаадаг */
+/* Карт: бүрэн тунгалаг биш — ард нь байгаа бичиг нэвт харагдахгүй. Том талбайд blur хийхгүй: хөдөлгөөнт 3D дээр кадр бүр дахин бодогдож GPU халаадаг */
 #card {
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  background: var(--surface);
   border: 1px solid rgba(255, 255, 255, 0.55);
   box-shadow:
     0 30px 70px -30px rgba(8, 29, 54, 0.6),
