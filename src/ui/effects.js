@@ -7,13 +7,14 @@ import * as sfx from '../audio.js';
 
 let toastTimer;
 export const ui = {
-  /** ms — тогтмол хугацаа; өгөөгүй бол текстийн уртаас хамаарна */
-  toast(title, text, icon = '', ms = 0) {
+  /** ms — тогтмол хугацаа; өгөөгүй бол текстийн уртаас хамаарна. award — буланд, тайзыг халхлахгүй */
+  toast(title, text, icon = '', { ms = 0, award = false } = {}) {
     $('t-title').innerHTML = icon;
     $('t-title').append(tr(title));
     text = tr(text);
     $('t-text').textContent = text;
     const t = $('toast');
+    t.classList.toggle('award', award);
     t.classList.remove('hidden');
     t.style.animation = 'none';
     void t.offsetWidth;

@@ -22,6 +22,7 @@ const startLabel = (txt) => {
   startBtn.append(txt);
 };
 const reduced = isReduced();
+const roomy = () => !isMobile() && innerHeight > 520;
 
 // Нүүр хуудас ч одоогийн улирал, цагийг дагана (өвөл цастай, шөнө одтой) — 2D тайзтай ижил CSS хувьсагч
 {
@@ -135,7 +136,7 @@ async function start2D(reason) {
   $('intro-hint').textContent = tr('ui.readAboutEachStationTake');
   $('intro-lead').innerHTML = tr('ui.travelThrough10StationsOf2');
   $('webgl-msg').classList.toggle('hidden', reason === 'forced');
-  $('webgl-msg').open = !isMobile(); // утсанд жижиг товч: тайзыг халхлахгүй, дарвал тайлбар
+  $('webgl-msg').open = roomy(); // утсанд жижиг товч: тайзыг халхлахгүй, дарвал тайлбар
   $('webgl-reason').textContent = tr(REASON_TEXT[reason] || REASON_TEXT.error);
   if (reason === 'software') {
     const b = $('start-2d');
@@ -178,7 +179,7 @@ async function start3D(support) {
   }
   if (support.slow) {
     $('webgl-msg').classList.remove('hidden');
-    $('webgl-msg').open = !isMobile();
+    $('webgl-msg').open = roomy();
     $('webgl-reason').textContent = tr('ui.n3dMayRunSlowlyOn');
   }
   ready(app);

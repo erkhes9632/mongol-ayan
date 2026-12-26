@@ -12,8 +12,15 @@ export function setupJourney(app) {
   const list = () => achievements(app.view.totalItems);
   let timer;
   let waiting = [];
+  // Аялалд ороод хараахан юу ч хийгээгүй байхад мэдэгдэл гаргахгүй: эхлээд тайзаа харна
+  let acted = false;
+  const act = (e) => {
+    if (app.started && !e.target.closest?.('#intro')) acted = true;
+  };
+  for (const type of ['click', 'keydown']) document.addEventListener(type, act, true);
   /** Сорил, зураг, цонх нээлттэй үед таслахгүй: дэлгэц чөлөөлөгдтөл хүлээнэ */
   const busy = () =>
+    !acted ||
     app.card.classList.contains('quiz-mode') ||
     document.body.matches('.map-open, .photo-mode, .in-ger') ||
     ['menu', 'prefs', 'cert', 'journey', 'glossary', 'act', 'gloss-pop'].some(isOpen);
@@ -22,7 +29,7 @@ export function setupJourney(app) {
       timer = setTimeout(announce, 1000);
       return;
     }
-    ui.toast('journey.newAchievement', waiting.join(' · '), UI.medal);
+    ui.toast('journey.newAchievement', waiting.join(' · '), UI.medal, { award: true });
     waiting = [];
   }
   /** Явц өөрчлөгдөх бүрд: улирал/шөнийг тэмдэглэж, шинэ амжилтыг хэлнэ */

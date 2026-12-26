@@ -29,7 +29,7 @@ export function setupPhoto(app) {
       closeOverlay('menu', false);
       renderPhotoBar();
       $('pb-save').focus({ preventScroll: true });
-      ui.toast('ui.photoMode', app.view.mode === '3d' ? 'ui.dragToChooseTheAngle' : 'ui.chooseATimeAndSeason', UI.camera, 4000);
+      ui.toast('ui.photoMode', app.view.mode === '3d' ? 'ui.dragToChooseTheAngle' : 'ui.chooseATimeAndSeason', UI.camera, { ms: 4000 });
     } else ui.hideToast();
     app.view.relayout();
   };
