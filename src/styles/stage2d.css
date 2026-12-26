@@ -200,20 +200,56 @@
   background-size: 120px 120px;
   animation: s2rain 0.5s linear infinite;
 }
+/* Цас: гурван давхарга (хол → ойр), байрлал, хэмжээ нь жигд бус. Хавтан бүр өөр хэмжээтэй тул давтагдал нь анзаарагдахгүй.
+   transform-оор хөдөлнө (дахин зурахгүй); текст үргэлж энэ давхаргын өмнө байна. */
 :root[data-weather='snow'] .s2-wx,
 :root[data-weather='storm'] .s2-wx {
+  --snow-far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='251' height='293' fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cpath stroke-width='1.4' opacity='0.45' d='M140 149h0M129 50h0M79 287h0M9 88h0M181 261h0M218 80h0M238 18h0'/%3E%3Cpath stroke-width='1.9' opacity='0.6' d='M2 268h0M74 63h0M145 265h0M219 34h0M222 258h0M61 257h0M15 224h0M191 123h0M100 122h0M80 3h0M194 205h0'/%3E%3Cpath stroke-width='2.4' opacity='0.4' d='M134 97h0M136 200h0M94 207h0M230 235h0M76 126h0M115 251h0'/%3E%3C/svg%3E");
+  --snow-mid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='337' height='409' fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cpath stroke-width='2.6' opacity='0.75' d='M267 8h0M102 105h0M18 288h0M314 233h0M27 152h0'/%3E%3Cpath stroke-width='3.3' opacity='0.6' d='M280 353h0M57 344h0M168 102h0M108 245h0M154 43h0M166 352h0M82 218h0M16 399h0'/%3E%3Cpath stroke-width='4' opacity='0.8' d='M20 4h0M257 131h0M145 16h0M272 87h0M216 160h0M12 342h0'/%3E%3C/svg%3E");
+  --snow-near: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='433' height='521' fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cpath stroke-width='4.4' opacity='0.85' d='M94 39h0M358 15h0M109 371h0'/%3E%3Cpath stroke-width='5.6' opacity='0.7' d='M10 282h0M42 34h0M256 213h0'/%3E%3Cpath stroke-width='7' opacity='0.5' d='M427 282h0M59 250h0M294 435h0M106 496h0'/%3E%3C/svg%3E");
   opacity: 0.9;
-  background-image:
-    radial-gradient(2px 2px at 20% 30%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 70% 60%, #fff 50%, transparent 51%),
-    radial-gradient(2.5px 2.5px at 45% 85%, #fff 50%, transparent 51%);
-  background-size:
-    90px 90px,
-    130px 130px,
-    170px 170px;
-  animation: s2snow 6s linear infinite;
+  overflow: hidden;
 }
-:root[data-weather='storm'] .s2-wx {
-  animation-duration: 1.4s;
+:root:is([data-weather='snow'], [data-weather='storm']) .s2-wx i,
+:root:is([data-weather='snow'], [data-weather='storm']) .s2-wx::before,
+:root:is([data-weather='snow'], [data-weather='storm']) .s2-wx::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--h) * -1) 0 0 calc(var(--w) * var(--drift) * -1);
+  background: var(--img);
+  animation: s2snow var(--t) linear infinite;
+}
+.s2-wx::before {
+  --img: var(--snow-far);
+  --w: 251px;
+  --h: 293px;
+  --drift: 0;
+  --t: 26s;
+}
+.s2-wx i {
+  --img: var(--snow-mid);
+  --w: 337px;
+  --h: 409px;
+  --drift: 1;
+  --t: 18s;
+}
+.s2-wx::after {
+  --img: var(--snow-near);
+  --w: 433px;
+  --h: 521px;
+  --drift: 0;
+  --t: 13s;
+}
+:root[data-weather='storm'] .s2-wx::before {
+  --drift: 1;
+  --t: 9s;
+}
+:root[data-weather='storm'] .s2-wx i {
+  --t: 6s;
+}
+:root[data-weather='storm'] .s2-wx::after {
+  --drift: 1;
+  --t: 4s;
 }
 :root[data-weather='dust'] .s2-wx {
   opacity: 0.35;
@@ -226,18 +262,21 @@
 }
 @keyframes s2snow {
   to {
-    background-position:
-      40px 90px,
-      -30px 130px,
-      20px 170px;
+    transform: translate3d(calc(var(--w) * var(--drift)), var(--h), 0);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html:not(.motion-full) .s2-wx {
+  html:not(.motion-full) .s2-wx,
+  html:not(.motion-full) .s2-wx i,
+  html:not(.motion-full) .s2-wx::before,
+  html:not(.motion-full) .s2-wx::after {
     animation: none !important;
   }
 }
-html.reduce-motion .s2-wx {
+html.reduce-motion .s2-wx,
+html.reduce-motion .s2-wx i,
+html.reduce-motion .s2-wx::before,
+html.reduce-motion .s2-wx::after {
   animation: none !important;
 }
 /* Нам нар: жижиг диск + зөөлөн туяа (нүүр хуудастай ижил) */

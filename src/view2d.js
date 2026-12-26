@@ -17,6 +17,7 @@ export function createView2D() {
   stage.querySelector('.s2-hills').innerHTML = landscapeSVG();
   const wx = document.createElement('div');
   wx.className = 's2-wx';
+  wx.innerHTML = '<i></i>';
   stage.querySelector('.s2-hills').after(wx);
   // Нар: өндрөөр нь байрлуулаад, өртөөний дүрс, гарчигтай давхцвал хажуу тийш, эсвэл тэнгэрийн хаяа руу шилжүүлнэ
   const sun = document.createElement('i');
