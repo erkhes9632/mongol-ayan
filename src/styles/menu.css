@@ -295,7 +295,17 @@
 .about-box li + li {
   margin-top: var(--sp-1);
 }
+.about-box .about-links {
+  padding: 0;
+  list-style: none;
+}
+.about-box .about-links li + li {
+  margin: 0;
+}
 .about-box a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 3px;

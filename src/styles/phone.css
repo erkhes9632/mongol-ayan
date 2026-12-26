@@ -242,7 +242,8 @@
   .webgl-msg:not([open]) summary {
     color: var(--c-felt-100);
   }
-  #start-2d {
+  .intro-links .link-btn {
+    text-align: left;
     font-size: 0.9375rem; /* 360 px дээр нэг мөрөнд */
   }
 

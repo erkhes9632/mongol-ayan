@@ -189,6 +189,7 @@ kbd {
 
 /* Нүүр хуудасны хэл солих (шилэн) */
 .lang-toggle {
+  flex: none;
   margin-left: auto;
   min-width: var(--tap);
   height: var(--tap);

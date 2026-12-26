@@ -350,9 +350,6 @@ html.no-intro-anim .intro .mongol-v {
 .webgl-msg p {
   margin: var(--sp-3) 0 0;
 }
-#start-2d {
-  margin-left: calc(var(--sp-2) * -1);
-}
 .intro-script {
   grid-column: 10 / 12;
   grid-row: 2;
@@ -431,6 +428,7 @@ html.no-intro-anim .intro .mongol-v {
 }
 
 .intro-links {
+  margin-left: calc(var(--sp-2) * -1);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
