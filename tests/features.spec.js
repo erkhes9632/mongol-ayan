@@ -154,7 +154,7 @@ test('хуваалцах мета мэдээлэл, manifest, дүрс', async (
   await tour.land();
   const og = (p) => page.locator(`meta[property="og:${p}"]`).getAttribute('content');
   expect(await og('title')).toContain('Монгол Аян');
-  expect((await request.get(new URL(await og('image')).pathname)).headers()['content-type']).toContain('image/jpeg');
+  expect((await request.get(new URL(await og('image')).pathname)).headers()['content-type']).toContain('image/png');
   const m = await (await request.get('/manifest.webmanifest')).json();
   expect(m.display).toBe('standalone');
   for (const i of m.icons) expect((await request.get(i.src)).headers()['content-type']).toContain('image/png');

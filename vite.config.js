@@ -14,11 +14,11 @@ function serviceWorker() {
     writeBundle({ dir }) {
       const assets = fs.readdirSync(path.join(dir, 'assets')).map((f) => `/assets/${f}`);
       // 2D-д хэрэгтэй бүхэн: 3D хэсэг, хуучин .woff, ашигладаггүй бичгийн фонтоос бусад
-      const shell = assets.filter((f) => !/scene3d|\.woff$|vietnamese|latin-ext|math|symbols/.test(f));
+      const shell = assets.filter((f) => !/(scene3d|post|interior)-|\.woff$|vietnamese|latin-ext|math|symbols/.test(f));
       const media = ['sfx', 'tex', 'models', 'basis'].flatMap((d) =>
         fs.readdirSync(path.join(dir, d)).map((f) => `${d}/${f}:${hash(fs.readFileSync(path.join(dir, d, f)))}`),
       );
-      const files = ['/', '/manifest.webmanifest', '/favicon.svg', ...shell];
+      const files = ['/', '/manifest.webmanifest', '/brand/favicon.svg', ...shell];
       const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
       const code = fs
         .readFileSync('src/sw.js', 'utf8')
@@ -52,6 +52,8 @@ function notFoundPage() {
 export default defineConfig({
   appType: 'mpa', // байхгүй хаягт index.html биш, 404
   build: {
+    target: 'es2020',
+    cssTarget: ['chrome87', 'edge88', 'firefox78', 'safari14'],
     // three.js хэсэг (~1 MB) зөвхөн 3D горимд, нүүр хуудас нээгдсэний дараа татагдана
     chunkSizeWarningLimit: 1100,
     rollupOptions: { input: ['index.html', '404.html'] },

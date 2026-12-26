@@ -33,6 +33,44 @@ test('эвдэрсэн localStorage-тэй ч ажиллана', async ({ page, 
   expect(IDS).toHaveLength(10);
 });
 
+test('хадгалах сан хаалттай үед ч аялал, сорил, хэл солих ажиллана', async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const name of ['localStorage', 'sessionStorage'])
+      Object.defineProperty(window, name, {
+        get() {
+          throw new DOMException('denied', 'SecurityError');
+        },
+      });
+  });
+  await page.goto('/?2d&lang=mn');
+  await page.click('#lang-toggle');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.click('#start');
+  await page.click('#quiz-btn');
+  for (let q = 0; q < 3; q++) {
+    await page.locator('.answer[data-ok="1"]').click();
+    await page.locator('.next-q').click();
+  }
+  await expect(page.locator('#shagai-count b')).toHaveText('1');
+});
+
+test('гараар: Tab-аар товч бүрд хүрч, фокус харагдана, Enter-ээр эхэлнэ', async ({ page, tour }) => {
+  await tour.land();
+  for (let n = 0; n < 12; n++) {
+    await page.keyboard.press('Tab');
+    const at = await page.evaluate(() => {
+      const e = document.activeElement,
+        s = getComputedStyle(e);
+      return { id: e.id, ring: (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== 'none' };
+    });
+    if (at.id) expect(at.ring, `#${at.id}: фокус харагдана`).toBe(true);
+    if (at.id === 'start') break;
+  }
+  await expect(page.locator('#start')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await tour.settled();
+});
+
 test('«Эхлүүлэх» товч идэвхжсэнээс хойш байрнаасаа хөдлөхгүй', async ({ page, tour }) => {
   await tour.land();
   const top = () =>

@@ -22,6 +22,7 @@ export function build(g) {
   const base = flagGeo.attributes.position.array.slice();
   let fr = 0;
   updaters.push((dt, t) => {
+    if (g.userData.near === false) return;
     const p = flagGeo.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = base[i * 3];

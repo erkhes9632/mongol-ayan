@@ -29,7 +29,11 @@ export default defineConfig([
       },
     },
   },
-  { files: ['tests/**/*.js'], languageOptions: { globals: { ...globals.browser, ...globals.node } }, rules: { 'no-empty-pattern': 'off' } },
+  {
+    files: ['tests/**/*.js'],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    rules: { 'no-empty-pattern': 'off', 'no-console': ['error', { allow: ['log', 'warn', 'error'] }] },
+  },
   { files: ['tools/**/*.mjs', '*.config.js'], languageOptions: { globals: globals.node }, rules: { 'no-console': 'off' } },
   prettier,
 ]);

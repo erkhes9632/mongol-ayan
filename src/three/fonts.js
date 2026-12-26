@@ -16,7 +16,5 @@ export async function loadFonts() {
   }
 }
 
-/** tier: quality.js-ийн TIERS-ийн нэг. grassMax — өвсний дээд тоо (төхөөрөмжөөр). */
-
 /** Монгол бичгийн фонт ачаалагдсан эсэх (үгүй бол хөшөөнд хээ зурна) */
 export const fontReady = () => mongolFontReady;

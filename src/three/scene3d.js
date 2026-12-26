@@ -23,13 +23,15 @@ import { loadModels } from './assets.js';
 import { buildProps } from './props.js';
 import { buildLife } from './life.js';
 import { setKitTextures, uObjSnow } from './matkit.js';
-import { buildInterior } from './interior.js';
-import { createPost, installCheapGrade } from './post.js';
+import { installCheapGrade } from './grade.js';
+import { createPacer } from './pacer.js';
 import { TIERS, loadQualityPref, saveQualityPref, resolveTier, loadAuto } from '../quality.js';
 
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer: coarse)').matches;
+const HOME = stations.findIndex((s) => s.id === 'home');
 const isNarrow = () => innerWidth <= 760;
+const loadPost = () => import('./post.js');
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 
 /**
@@ -44,13 +46,17 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   // Нягтралын үржүүлэгч (0.7–1): Бага түвшинд ч гацвал pixel ratio-г цааш бууруулна
   let scale = pref === 'auto' ? loadAuto()?.scale || 1 : 1;
 
+  // «Авто» удааширвал сүүдрийг түвшнээс үл хамааран унтраана (autotune.js)
+  let shadows = pref !== 'auto' || loadAuto()?.shadows !== false;
+  const shadowsOn = () => tier.shadows && shadows;
+
   installCheapGrade();
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'default' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMappingExposure = 0.5;
   const applyPixelRatio = () => renderer.setPixelRatio(Math.min(devicePixelRatio, tier.pixelRatio) * scale);
   const applyRendererTier = () => {
-    renderer.shadowMap.enabled = tier.shadows;
+    renderer.shadowMap.enabled = shadowsOn();
     renderer.shadowMap.type = tier.shadowSoft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     renderer.shadowMap.needsUpdate = true;
     // Post-гүй түвшинд grading нь tone mapping дотор (post.js — installCheapGrade)
@@ -111,8 +117,8 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   }
   const applyShadowTier = () => {
     sky.setCloudDetail(tier.cloudOct);
-    sky.sun.castShadow = tier.shadows;
-    if (tier.shadows && sky.sun.shadow.mapSize.x !== tier.shadowMap) {
+    sky.sun.castShadow = shadowsOn();
+    if (shadowsOn() && sky.sun.shadow.mapSize.x !== tier.shadowMap) {
       sky.sun.shadow.mapSize.set(tier.shadowMap, tier.shadowMap);
       sky.sun.shadow.map?.dispose();
       sky.sun.shadow.map = null;
@@ -135,37 +141,48 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
 
   let intro = true;
   let overview = false;
+  let paused = false; // цонх (цэс, оролцоо, гэрчилгээ) тайзыг халхалсан
+  let running = false;
   let flight = null;
 
   // ---------- Post-processing ----------
-  post = createPost(renderer, scene, camera, tier);
+  post = tier.post ? (await loadPost()).createPost(renderer, scene, camera, tier) : null;
 
   /** Чанарыг ажиллаж байхад солино (хуудсыг дахин ачаалахгүй) */
   function setTier(name) {
     if (name === tierName) return;
     tierName = name;
     tier = TIERS[name];
+    world.grass.setDensity(Math.min(1, tier.grass / grassMax));
+    weather.setTier(name);
+    rebuild();
+  }
+  /** Сүүдрийг унтраах/асаах (pixel ratio хангалтгүй бол дараагийн алхам) */
+  function setShadows(on) {
+    if (on === shadows) return;
+    shadows = on;
+    if (tier.shadows) rebuild();
+  }
+  /** Түвшин, сүүдэр солигдсоны дараа shader, post-ыг шинэчилнэ */
+  function rebuild() {
     applyRendererTier(); // pixel ratio-г shader бэлэн болсны дараа (canvas-ын хэмжээ солигдвол цэвэрлэгдэнэ)
     applyShadowTier();
     scene.traverse((o) => {
       if (o.material) [].concat(o.material).forEach((m) => (m.needsUpdate = true));
     });
-    world.grass.setDensity(Math.min(1, tier.grass / grassMax));
-    weather.setTier(name);
     post?.dispose();
-    post = createPost(renderer, scene, camera, tier);
+    post = null;
     // Shader-уудыг ар талд нь бэлдэнэ (KHR_parallel_shader_compile). Бэлэн болтол хуучин кадр үлдэнэ —
     // утсан дээр 0.5–2 секунд гацахаас дээр.
-    const p = renderer
-      .compileAsync(scene, camera)
-      .catch(() => {})
-      .then(() => {
-        if (compiling !== p) return;
-        compiling = null;
-        applyPixelRatio();
-        resize();
-        atmos.retier();
-      });
+    const ready = [renderer.compileAsync(scene, camera).catch(() => {}), tier.post ? loadPost().catch(() => null) : null];
+    const p = Promise.all(ready).then(([, mod]) => {
+      if (compiling !== p) return;
+      compiling = null;
+      post = mod?.createPost(renderer, scene, camera, tier) ?? null;
+      applyPixelRatio();
+      resize();
+      atmos.retier();
+    });
     compiling = p;
   }
   let compiling = null;
@@ -188,8 +205,12 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     get scale() {
       return scale;
     },
+    get shadows() {
+      return shadows;
+    },
     setTier,
     setScale,
+    setShadows,
     changed: () => onQuality?.(),
   });
   if (pref === 'auto') auto.start();
@@ -231,6 +252,12 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     inside = false,
     saved = null,
     fireH = null;
+  let fading = 0; // явж буй бүдгэрэлт; өртөө солигдвол цуцална
+  const cancelFade = () => {
+    clearTimeout(fading);
+    fading = 0;
+    document.getElementById('fade')?.classList.remove('on');
+  };
   const fade = (fn) => {
     const f = document.getElementById('fade') || Object.assign(document.body.appendChild(document.createElement('div')), { id: 'fade' });
     if (motionReduced()) {
@@ -238,7 +265,8 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       return;
     }
     f.classList.add('on');
-    setTimeout(() => {
+    fading = setTimeout(() => {
+      fading = 0;
       fn();
       requestAnimationFrame(() => f.classList.remove('on'));
     }, 380);
@@ -250,15 +278,34 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     const dir = sky.sun.position.clone().sub(sky.sun.target.position).normalize();
     interior.setEnv(dir, (scene.fog?.color || new THREE.Color('#9ec0e0')).clone().multiplyScalar(0.4 + 0.9 * day), wet ? 0 : day);
   }
-  function enterGer() {
-    if (inside) return;
+  // Гэрийн дотор тусдаа файлд: гэрийн өртөө эсвэл хажуугийнх руу очиход татна
+  let interiorMod = null;
+  const loadInterior = () =>
+    (interiorMod ??= import('./interior.js').catch((err) => {
+      interiorMod = null;
+      throw err;
+    }));
+  let visit = 0; // өртөө солигдох бүрд нэмэгдэнэ: хуучин өртөөний «Гэрт орох» хүчингүй болно
+  async function enterGer() {
+    if (inside || fading) return;
     if (flight) {
       afterFlight = enterGer;
       return;
     } // нисэж байхад дарсан бол очмогцоо орно
     if (!interior) {
-      interior = buildInterior();
-      if (texKit) setKitTextures(interior.scene, texKit);
+      const at = visit;
+      let mod;
+      try {
+        mod = await loadInterior();
+      } catch (err) {
+        console.warn(err);
+        return;
+      }
+      if (at !== visit || inside || fading) return;
+      if (!interior) {
+        interior = mod.buildInterior();
+        if (texKit) setKitTextures(interior.scene, texKit);
+      }
     }
     sfx.playDoor();
     fade(() => {
@@ -286,7 +333,8 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     });
   }
   function exitGer(instant = false) {
-    if (!inside) return;
+    if (instant) cancelFade();
+    if (!inside || fading) return;
     if (!instant) sfx.playDoor();
     (instant ? (f) => f() : fade)(() => {
       inside = false;
@@ -329,7 +377,11 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     e.preventDefault();
     onContextLost?.();
   });
-  canvas.addEventListener('webglcontextrestored', () => ui.toast('3D', 'ui.graphicsRestored'));
+  canvas.addEventListener('webglcontextrestored', () => {
+    renderer.shadowMap.needsUpdate = true;
+    atmos.retier(); // тэнгэрийн гэрэл (PMREM) render target дотор байсан тул дахин бодно
+    ui.toast('3D', 'ui.graphicsRestored');
+  });
 
   // ---------- Хэмжээ ба дэлгэцийн шилжилт ----------
   // Тойм зураг: яг дээрээс харах камер. Газрын зургийг чөлөөт талбайд (area, px) яг багтаана — 2D-ийн flatProjector-той ижил.
@@ -385,6 +437,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       controls.target.copy(m.look);
       camera.lookAt(m.look);
     }
+    if (paused) draw(); // хэмжээ солиход canvas цэвэрлэгддэг тул нэг кадр зурна
   }
   addEventListener('resize', resize);
   new ResizeObserver(relayout).observe($('card'));
@@ -415,7 +468,12 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   });
 
   // ---------- Үндсэн давталт ----------
-  const clock = new THREE.Clock();
+  const pacer = createPacer();
+  let time = 0, // тайзны цаг: давталт зогсоход хамт зогсоно, үргэлжлэхэд хөдөлгөөн үсрэхгүй
+    lastNow = 0,
+    drawn = 0;
+  controls.addEventListener('change', () => pacer.wake(300)); // чирсэн, инерцээр эргэж буй
+  for (const type of ['pointerdown', 'wheel']) canvas.addEventListener(type, () => pacer.wake(), { passive: true });
   const slowMs = location.search.includes('debug') ? +new URLSearchParams(location.search).get('slowms') || 0 : 0;
   // Амьсгалын мэт зөөлөн хөдөлгөөн (өртөөн дээр, хөдөлгөөн багасгах тохиргоонд унтарна)
   const sway = new THREE.Vector3();
@@ -424,18 +482,38 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       return motionReduced();
     },
   };
-  function loop() {
+  function loop(now) {
+    if (!pacer.due(now, !!flight || atmos.transitioning || !!auto.calibrating || !!compiling)) return;
+    const rawDt = lastNow ? (now - lastNow) / 1000 : 1 / 60;
+    lastNow = now;
+    auto.watch(rawDt, pacer.idle);
+    tickMeter();
+    draw(Math.min(rawDt, 0.05));
+    drawn++;
+    if (intro) syncLoop();
+  }
+  /** Давталтыг зөвхөн тайз харагдаж байхад ажиллуулна */
+  function syncLoop() {
+    // Нүүр хуудас тайзыг бүтэн халхалдаг: чанарын тохируулга дуусмагц зогсоно
+    const covered = paused || (intro && drawn > 2 && !auto.calibrating && !compiling);
+    const run = !document.hidden && !covered;
+    if (run === running) return;
+    running = run;
+    lastNow = 0;
+    if (run) auto.rest();
+    renderer.setAnimationLoop(run ? loop : null);
+  }
+  document.addEventListener('visibilitychange', syncLoop);
+
+  function draw(dt = 0) {
     camera.position.sub(sway);
     sway.set(0, 0, 0);
-    const rawDt = clock.getDelta();
-    const dt = Math.min(rawDt, 0.05);
-    const t = clock.elapsedTime;
+    time += dt;
+    const t = time;
     for (const u of updaters) u(dt, t);
     sky.update(t);
     atmos.update(dt);
     weather.update(t, camera, atmos.light, renderer.getPixelRatio());
-    auto.watch(rawDt);
-    tickMeter();
     SND.update(dt, flight);
 
     if (flight) {
@@ -467,8 +545,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     } else if (!overview) {
       controls.update();
       if (!reducedMotion.matches && !overview && !inside) {
-        const tt = clock.elapsedTime;
-        sway.set(Math.sin(tt * 0.31) * 0.035 + Math.sin(tt * 0.73) * 0.012, Math.sin(tt * 0.47) * 0.03, Math.cos(tt * 0.29) * 0.025);
+        sway.set(Math.sin(t * 0.31) * 0.035 + Math.sin(t * 0.73) * 0.012, Math.sin(t * 0.47) * 0.03, Math.cos(t * 0.29) * 0.025);
         camera.position.add(sway);
       }
     }
@@ -476,6 +553,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     for (const g of world.stations) {
       const l = g.userData.label;
       const d = camera.position.distanceTo(g.position);
+      g.userData.near = d < 150; // хол өртөөний үнэтэй хөдөлгөөнийг (туг) алгасна
       const h = THREE.MathUtils.clamp(d * 0.05, 2.2, 11);
       l.scale.set(h * l.userData.aspect, h, 1);
       l.position.y = 10 + h * 0.6;
@@ -512,7 +590,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     } else if (post) post.render(t, overview || intro ? 0 : camera.position.distanceTo(controls.target));
     else renderer.render(scene, camera);
   }
-  renderer.setAnimationLoop(loop);
+  syncLoop();
   onProgress(100, tr('ui.ready'));
 
   if (import.meta.env.DEV || location.search.includes('debug')) {
@@ -556,6 +634,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     actionFx(i, title) {
       const o = world.stations[i]?.userData.items.find((it) => it.userData.info?.key === title);
       o?.userData.info.onClick?.();
+      pacer.wake();
     },
     /** Цаг, улирал, цаг агаар (env.js — resolveEnv). Шилжилт 2.5 секунд. */
     setEnv(env, instant) {
@@ -568,6 +647,12 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     },
     start() {
       intro = false;
+      syncLoop();
+    },
+    /** Бүтэн дэлгэцийн цонх нээлттэй үед зурахаа зогсооно (сүүлийн кадр ард нь үлдэнэ) */
+    setPaused(on) {
+      paused = on;
+      syncLoop();
     },
     enterGer,
     exitGer,
@@ -583,13 +668,15 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       const stars = allItems.map((o) => o.userData.star).filter((st) => st?.visible);
       stars.forEach((st) => (st.visible = false));
       if (inside) renderInside();
-      else if (post) post.render(clock.elapsedTime, camera.position.distanceTo(controls.target));
+      else if (post) post.render(time, camera.position.distanceTo(controls.target));
       else renderer.render(scene, camera);
       const url = canvas.toDataURL('image/png');
       stars.forEach((st) => (st.visible = true));
       return url;
     },
     goTo(i) {
+      visit++;
+      if (Math.abs(i - HOME) <= 1) loadInterior().catch(() => {});
       exitGer(true);
       overview = false;
       onMapFrame = null;
@@ -602,6 +689,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     },
     /** Тойм зураг: дээрээс харна. area() — чөлөөт талбай (px); onFrame(arrived) кадр бүр тэмдгүүдийг байрлуулна. */
     overview(area, onFrame) {
+      visit++;
       exitGer(true);
       overview = true;
       onMapFrame = onFrame;
@@ -636,6 +724,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
         saveQualityPref(v);
         if (v === 'auto') {
           scale = loadAuto()?.scale || 1;
+          setShadows(loadAuto()?.shadows !== false);
           setTier(resolveTier(v));
           applyPixelRatio();
           resize();
@@ -643,6 +732,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
         } else {
           auto.stop();
           scale = 1;
+          setShadows(true);
           setTier(v);
           applyPixelRatio();
           resize();

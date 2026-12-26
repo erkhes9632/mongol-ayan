@@ -2,8 +2,6 @@
 import * as THREE from 'three';
 import { drawSoyombo, drawFlag } from '../soyombo-draw.js';
 
-export { drawSoyombo, soyomboSVG } from '../soyombo-draw.js';
-
 export function soyomboTexture(color = '#f5c518') {
   const c = document.createElement('canvas');
   c.width = 256;

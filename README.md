@@ -25,6 +25,7 @@ npm run dev
 | `npm run lint` | ESLint, Prettier, орчуулгын шалгалт |
 | `npm run format` | Кодыг автоматаар засаж, жигдэлнэ |
 | `npm test` | Бүтээгээд Playwright тестүүдийг ажиллуулна |
+| `npm run icons` | `public/brand/*.svg`-ээс favicon, апп-ын дүрсүүдийг үүсгэнэ |
 | `npm run deploy` | Бүтээгээд **production**-д байршуулна (Cloudflare) |
 
 ## Тест
@@ -40,7 +41,16 @@ BASE_URL=https://… npx playwright test               # байршуулсан 
 
 - 4 дэлгэц (375, 768, 1280, 1920) × Chromium, WebKit × `full` (дуутай) / `calm` (дуугүй, багасгасан хөдөлгөөн).
 - Тест бүр консолын алдаа/анхааруулга, бүтэлгүй хүсэлт гарвал унана (`tests/fixtures.js`). Дэлгэц бүрийг хальсалт, давхцал, 44 px-ээс жижиг товч, 14 px-ээс жижиг текст, axe хүртээмжээр шалгана (`tests/audit.js`).
-- GitHub Actions (`.github/workflows/ci.yml`) push бүрт lint, build, 2D тестүүдийг ажиллуулна. **3D тестүүд CI-д ажиллахгүй** (GPU байхгүй) — гаргахаас өмнө локалд ажиллуулна.
+
+### GitHub Actions (`.github/workflows/test.yml`)
+
+Хүнд тестийг компьютер дээрээ биш, GitHub дээр ажиллуулна.
+
+| Ажил | Хэзээ | Юу |
+|---|---|---|
+| `test` | `cleanup/**` руу push бүрт, эсвэл гараар | lint, build, Playwright (Chromium) |
+| `devices` | Гараар: `gh workflow run test.yml --ref <салбар> -f task=devices` | WebKit (iPhone Safari), таблет — гаргахын өмнө |
+| `lighthouse` | Гараар: `… -f task=lighthouse -f compare=<commit>` | Lighthouse (утас), 5 удаагийн медиан; `compare`-ийг ижил сервер дээр зэрэгцүүлнэ |
 
 ## Байршуулах
 
@@ -50,6 +60,8 @@ npm run deploy
 ```
 
 Production-д гаргахгүйгээр урьдчилж үзэх: `npm run build && npx wrangler versions upload` — preview хаяг өгнө.
+
+**Буцаах:** `npx wrangler versions list`-ээс өмнөх хувилбарын ID-г олоод `npx wrangler rollback <ID>`.
 
 ## Бүтэц
 
@@ -69,7 +81,8 @@ Production-д гаргахгүйгээр урьдчилж үзэх: `npm run bui
 | `src/sw.js` | Service worker: офлайн ажиллагаа (`vite.config.js` бүтээнэ) |
 | `worker/index.js` | Cloudflare Worker: www → `https://mongolayan.xyz` шилжүүлэг (`wrangler.jsonc`) |
 | `404.html` | Байхгүй хаягийн хуудас |
-| `tools/build-share.mjs` | Хуваалцах зураг, апп-ын дүрс үүсгэх |
+| `public/brand/` | Лого «Гэр»: `mark.svg` (цайвар дэвсгэр), `mark-dark.svg` (бараан), `favicon.svg` |
+| `src/brand.js` | Логог толгой, гэрчилгээнд оруулах |
 | `src/styles/` | Загвар; `tokens.css` — өнгө, фонт, зайн утгууд |
 | `public/` | Дуу, 3D загвар, текстур, фавикон |
 | `tests/` | Playwright тест |

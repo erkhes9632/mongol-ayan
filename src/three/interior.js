@@ -7,7 +7,7 @@ import { part, roughen, VC, info } from './models/index.js';
 import { patchMaterials } from './matkit.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-export const R = 3.1,
+const R = 3.1,
   WALL = 1.65,
   TOP = 2.95,
   TR = 0.55;

@@ -14,6 +14,7 @@
   --c-red-600: #b3262d; /* УЛААН — гол, үйлдэл */
   --c-gold-700: #7d5500; /* алтан шар — цайвар дэвсгэр дээрх текст */
   --c-gold-500: #d9a23a; /* АЛТАН ШАР — гол, шагнал, хээ */
+  --c-ochre: #c99a45; /* брэнд: «Аян», лого */
   --c-gold-300: #f1d08a;
   --c-gold-100: #fbf1d9;
   --c-felt-50: #fdfbf6;
@@ -37,7 +38,6 @@
   --accent: var(--c-red-600);
   --accent-press: var(--c-red-700);
   --brand: var(--c-sky-700);
-  --reward: var(--c-gold-500);
   --reward-text: var(--c-gold-700);
   --focus: var(--c-gold-500);
 
@@ -96,11 +96,11 @@
   --z-fx: 30;
   --z-top: 40;
 
-  /* ---- Хөдөлгөөн (бүгд 150–400ms, нэг easing) ---- */
+  /* ---- Хөдөлгөөн (бүгд 150–300ms, нэг easing) ---- */
   --dur-1: 150ms;
   --dur-2: 220ms;
-  --dur-3: 300ms;
-  --dur-4: 400ms;
+  --dur-3: 260ms;
+  --dur-4: 300ms;
   --ease: cubic-bezier(0.22, 0.9, 0.24, 1); /* гол: зөөлөн зогсолт */
   --ease-in: cubic-bezier(0.55, 0, 0.75, 0.2);
   --stagger: 60ms;

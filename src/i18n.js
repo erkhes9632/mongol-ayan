@@ -5,16 +5,13 @@ import EN from './i18n/en.js';
 
 const KEY = 'mongol-ayan-lang';
 export const LANG = (() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  const asked = q === 'en' || q === 'mn' ? q : null;
   try {
-    const q = new URLSearchParams(location.search).get('lang');
-    if (q === 'en' || q === 'mn') {
-      localStorage.setItem(KEY, q);
-      return q;
-    }
-    const v = localStorage.getItem(KEY);
-    return v === 'en' ? 'en' : 'mn';
+    if (asked) localStorage.setItem(KEY, asked);
+    return asked || (localStorage.getItem(KEY) === 'en' ? 'en' : 'mn');
   } catch {
-    return 'mn';
+    return asked || 'mn'; // хадгалах боломжгүй ч хаяг дахь хэл ажиллана
   }
 })();
 export const isEN = LANG === 'en';
@@ -25,15 +22,15 @@ export const tr = (key) => TEXT[key] ?? key;
 /** Хувьсагчтай загвар: fmt('ui.shagaiCount', { n: 3 }) */
 export const fmt = (key, vars = {}) => tr(key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 export function setLang(l, resume = true) {
+  const u = new URL(location.href);
+  u.searchParams.delete('lang');
   try {
     localStorage.setItem(KEY, l);
     if (resume) sessionStorage.setItem('mongol-ayan-resume', '1');
     else sessionStorage.setItem('mongol-ayan-nointro', '1');
   } catch {
-    /* */
+    u.searchParams.set('lang', l); // хадгалах боломжгүй: хэлийг хаягаар дамжуулна
   }
-  const u = new URL(location.href);
-  u.searchParams.delete('lang');
   location.replace(u.toString());
 }
 /** Хэл солисны дараа нүүр хуудсыг алгасаж аялал руу шууд орох эсэх */

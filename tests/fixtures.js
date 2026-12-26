@@ -3,7 +3,7 @@
 import { test as base, expect } from '@playwright/test';
 
 export const IDS = ['symbols', 'music', 'home', 'clothes', 'animals', 'food', 'naadam', 'ethnic', 'games', 'history'];
-export const ENV = 'season=summer&hour=14&weather=clear'; // тогтмол нөхцөл: тест өдрөөс хамаарахгүй
+const ENV = 'season=summer&hour=14&weather=clear'; // тогтмол нөхцөл: тест өдрөөс хамаарахгүй
 
 // Сайтын алдаа биш, зөвхөн тест орчны драйверын мэдээ
 const NOISE = [
@@ -12,6 +12,7 @@ const NOISE = [
   /Service Worker registration blocked by Playwright/i,
   /GPU stall due to ReadPixels/i,
   /GL Driver Message/i,
+  /KHR_parallel_shader_compile extension not supported/, // GitHub-ийн GPU-гүй сервер (SwiftShader)
 ];
 
 export const test = base.extend({

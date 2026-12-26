@@ -239,7 +239,7 @@ body.in-ger .s2-center {
   #hud {
     gap: 6px;
   }
-  /* Нарийн дэлгэц: брэнд нь зөвхөн Соёмбо, товч бүр 44 px хэвээр */
+  /* Нарийн дэлгэц: брэнд нь зөвхөн тэмдэг, товч бүр 44 px хэвээр */
   #hud .logo {
     position: absolute;
     width: 1px;
@@ -248,7 +248,11 @@ body.in-ger .s2-center {
     clip-path: inset(50%);
   }
   #hud .brand {
-    padding: 0 var(--sp-2);
+    padding: 0 5px;
+  }
+  #hud .brand-mark {
+    width: 32px;
+    height: 32px;
   }
   #hud .hud-right {
     gap: 0;

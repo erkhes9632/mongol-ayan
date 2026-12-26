@@ -3,7 +3,7 @@ import { stations } from '../content.js';
 import { done, found, resetProgress, loadName, saveName } from '../store.js';
 import * as sfx from '../audio.js';
 import { UI, SHAGAI } from '../icons.js';
-import { drawCert, ensureCertFonts } from '../cert.js';
+import { drawCert, ensureCertAssets } from '../cert.js';
 import { tr, fmt, isEN } from '../i18n.js';
 import { SITE_URL } from '../site.js';
 import { $, download } from './dom.js';
@@ -42,7 +42,7 @@ export function setupCertificate(app) {
     sfx.playReward();
     confetti(80);
     $('cert-preview').classList.add('skeleton');
-    await ensureCertFonts();
+    await ensureCertAssets();
     drawCert($('cert-canvas'), certData());
     $('cert-preview').classList.remove('skeleton');
     $('cert-name').focus({ preventScroll: true });

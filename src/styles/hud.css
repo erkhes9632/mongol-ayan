@@ -33,9 +33,9 @@
   flex: none;
 }
 .brand-mark {
-  width: 14px;
-  height: 28px;
-  color: var(--c-gold-500);
+  flex: none;
+  width: 36px;
+  height: 36px;
 }
 .brand-mark svg {
   width: 100%;
@@ -45,6 +45,9 @@
 .logo {
   font: 400 var(--fs-20)/1 var(--font-display);
   white-space: nowrap;
+}
+.logo-2 {
+  color: var(--c-ochre);
 }
 #progress {
   flex: 1;

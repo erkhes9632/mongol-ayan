@@ -50,7 +50,7 @@ export const TIERS = {
   high: {
     pixelRatio: 2,
     shadows: true,
-    shadowMap: 2048,
+    shadowMap: 1536,
     shadowSoft: true,
     post: true,
     ao: true,
@@ -110,7 +110,7 @@ function detectTier() {
   return 'high';
 }
 
-// Тохируулсан үр дүн: { id, tier, scale, noUp } (noUp — дээш туршаад унасан, дахин оролдохгүй). id — GPU + дэлгэц (өөр төхөөрөмж бол хүчингүй).
+// Тохируулсан үр дүн: { id, tier, scale, shadows, noUp } (noUp — дээш туршаад унасан, дахин оролдохгүй). id — GPU + дэлгэц (өөр төхөөрөмж бол хүчингүй).
 const deviceId = () => `${gpu()}|${screen.width}x${screen.height}@${devicePixelRatio}`;
 export function loadAuto() {
   try {
@@ -121,9 +121,9 @@ export function loadAuto() {
   }
   return null;
 }
-export function saveAuto(tier, scale, noUp) {
+export function saveAuto({ tier, scale, shadows }, noUp) {
   try {
-    localStorage.setItem(AUTO_KEY, JSON.stringify({ id: deviceId(), tier, scale, noUp: !!noUp }));
+    localStorage.setItem(AUTO_KEY, JSON.stringify({ id: deviceId(), tier, scale, shadows, noUp: !!noUp }));
   } catch {
     /* хадгалах боломжгүй */
   }
