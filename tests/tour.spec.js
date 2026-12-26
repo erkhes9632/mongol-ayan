@@ -68,9 +68,7 @@ test('дахин ачаалахад явц хадгалагдана', async ({ p
   await tour.start();
   await tour.quiz();
   await tour.go(3);
-  await page.reload();
-  await expect(page.locator('#start')).toBeEnabled();
-  await page.click('#start');
+  await page.reload(); // хаяг нь өртөөтэй тул шууд аялал руу орно
   await tour.settled();
   await expect(page.locator('#shagai-count b')).toHaveText('1');
   await expect(page.locator('#c-num')).toHaveText('04'); // байсан өртөөнөөсөө

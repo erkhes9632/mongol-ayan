@@ -429,3 +429,10 @@ html.no-intro-anim .intro .mongol-v {
 .intro.launch {
   pointer-events: none;
 }
+
+.intro-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--sp-4);
+}

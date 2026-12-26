@@ -2,17 +2,23 @@
 import { $, isOpen } from './dom.js';
 import { closeOverlay, trapFocus } from './overlays.js';
 
-const OVERLAYS = ['cert', 'journey', 'glossary', 'prefs', 'menu'];
+const OVERLAYS = ['cert', 'about', 'journey', 'glossary', 'prefs', 'menu'];
 
 export function setupKeyboard(app) {
   document.addEventListener('keydown', trapFocus);
+  /** Хамгийн дээрх цонхыг хаана (Esc, хөтчийн Буцах). Хаах юмгүй бол false */
+  app.closeTop = () => {
+    const top = OVERLAYS.find(isOpen);
+    if (top) closeOverlay(top);
+    else if (app.map.isOpen) app.leaveMap();
+    else if (isOpen('inside')) app.exitGer();
+    else if (document.body.classList.contains('photo-mode')) app.photo(false);
+    else return false;
+    return true;
+  };
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      const top = OVERLAYS.find(isOpen);
-      if (top) closeOverlay(top);
-      else if (app.map.isOpen) app.leaveMap();
-      else if (isOpen('inside')) app.exitGer();
-      else if (document.body.classList.contains('photo-mode')) app.photo(false);
+      app.closeTop();
       return;
     }
     const overlayOpen = [...OVERLAYS, 'act'].some(isOpen);

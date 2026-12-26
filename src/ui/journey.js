@@ -23,7 +23,7 @@ export function setupJourney(app) {
     !acted ||
     app.card.classList.contains('quiz-mode') ||
     document.body.matches('.map-open, .photo-mode, .in-ger') ||
-    ['menu', 'prefs', 'cert', 'journey', 'glossary', 'act', 'gloss-pop'].some(isOpen);
+    ['menu', 'prefs', 'cert', 'journey', 'glossary', 'about', 'act', 'gloss-pop'].some(isOpen);
   function announce() {
     if (busy()) {
       timer = setTimeout(announce, 1000);

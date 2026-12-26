@@ -11,8 +11,11 @@ import { introLayers, introGlowLayer } from './landscape.js';
 import { markDark, wordmark } from './brand.js';
 import { resolveEnv } from './env.js';
 import { reduced as isReduced } from './motion.js';
+import { setupAbout } from './ui/about.js';
+import { linkedStation } from './ui/history.js';
 import { tr, fmt, translateDOM, takeResume, takeNoIntro, isEN, setLang } from './i18n.js';
 
+setupAbout();
 let label = tr('ui.beginTheJourney');
 
 const $ = (id) => document.getElementById(id);
@@ -37,9 +40,8 @@ const resume = takeResume();
 if (takeNoIntro()) document.documentElement.classList.add('no-intro-anim');
 {
   const lt = $('lang-toggle');
-  lt.textContent = isEN ? 'МОН' : 'EN'; // i18n-ok: нөгөө хэлний нэр
+  lt.textContent = isEN ? 'Монгол' : 'English'; // i18n-ok: нөгөө хэлний нэр өөрийнх нь хэлээр
   lt.lang = isEN ? 'mn' : 'en';
-  lt.setAttribute('aria-label', isEN ? 'МОН — Монгол хэлээр' : 'EN — Switch to English'); // i18n-ok
   lt.onclick = () => setLang(isEN ? 'mn' : 'en', false);
 }
 
@@ -61,7 +63,7 @@ if (takeNoIntro()) document.documentElement.classList.add('no-intro-anim');
     w.innerHTML = [...w.textContent].map((ch) => `<span class="ch" style="--i:${i++}" aria-hidden="true">${ch}</span>`).join('');
   });
   // Бусад нь гарчгийн дараа дараалан
-  [$('intro-lead'), document.querySelector('.intro-actions'), $('intro-hint'), $('start-2d')].forEach((el, k) => {
+  [$('intro-lead'), document.querySelector('.intro-actions'), $('intro-hint'), document.querySelector('.intro-links')].forEach((el, k) => {
     el.classList.add('reveal');
     el.style.setProperty('--delay', `${60 + k * 50}ms`);
   });
@@ -124,7 +126,16 @@ function ready(app) {
   }
   startLabel(label);
   startBtn.onclick = () => launch(app);
-  if (resume) launch(app); // хэл солисны дараа аялал руу шууд
+  if (resume || linkedStation()) launch(app); // хэл солисны дараа, эсвэл өртөөний холбоосоор: аялал руу шууд
+}
+
+/** 2D ↔ 3D: хаягийн бусад хэсгийг хэвээр үлдээнэ */
+function switchTo(mode) {
+  const q = new URLSearchParams(location.search);
+  q.delete('2d');
+  q.delete('3d');
+  q.set(mode, '');
+  location.search = q.toString();
 }
 
 // ---------- 2D хувилбар ----------
@@ -142,7 +153,7 @@ async function start2D(reason) {
     const b = $('start-2d');
     b.textContent = tr('ui.try3dAnyway');
     b.onclick = () => {
-      location.search = '?3d';
+      switchTo('3d');
     };
   } else $('start-2d').classList.add('hidden');
   setProgress(100, tr('ui.n2dVersionReady'));
@@ -186,7 +197,7 @@ async function start3D(support) {
 }
 
 $('start-2d').onclick = () => {
-  location.search = '?2d';
+  switchTo('2d');
 };
 
 const support = webglSupport();

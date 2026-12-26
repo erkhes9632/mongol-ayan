@@ -6,7 +6,25 @@
   <meta name="theme-color" content="#22365C" />
   <meta name="description" content="Монгол соёлын 10 өртөөгөөр аялж, асуултад хариулан 10 шагай цуглуулах интерактив аялал." />
   <title>Монгол Аян — Монгол соёлын аялал</title>
+  <script>
+    /* Хэл хаягтаа: / — монгол, /en/ — англи. ?lang= болон өмнө сонгосон хэлийг зөв хуудас руу нь шилжүүлнэ */
+    (function () {
+      var en = /^\/en(\/|$)/.test(location.pathname);
+      var q = new URLSearchParams(location.search);
+      var want = q.get('lang');
+      try {
+        if (want === 'mn' || want === 'en') localStorage.setItem('mongol-ayan-lang', want);
+        else if (!en) want = localStorage.getItem('mongol-ayan-lang');
+      } catch (e) { /* хадгалах сан хаалттай */ }
+      if (en ? want !== 'mn' : want !== 'en') return;
+      q.delete('lang');
+      location.replace((en ? '/' : '/en/') + ('?' + q).replace(/=(?=&|$)/g, '').replace(/^\?$/, '') + location.hash);
+    })();
+  </script>
   <link rel="canonical" href="https://mongolayan.xyz/" />
+  <link rel="alternate" hreflang="mn" href="https://mongolayan.xyz/" />
+  <link rel="alternate" hreflang="en" href="https://mongolayan.xyz/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://mongolayan.xyz/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Монгол Аян" />
   <meta property="og:title" content="Монгол Аян — Монгол соёлын аялал" />
@@ -29,6 +47,32 @@
   <link rel="preload" href="/node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/node_modules/@fontsource/yeseva-one/files/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/src/style.css" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://mongolayan.xyz/#website",
+          "name": "Монгол Аян",
+          "url": "https://mongolayan.xyz/",
+          "inLanguage": ["mn", "en"]
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Монгол Аян — Монгол соёлын аялал",
+          "description": "Монгол соёлын 10 өртөөгөөр аялж, асуултад хариулан 10 шагай цуглуулах интерактив аялал.",
+          "url": "https://mongolayan.xyz/",
+          "image": "https://mongolayan.xyz/brand/og-image.png",
+          "inLanguage": "mn",
+          "learningResourceType": "Interactive tour with quizzes",
+          "timeRequired": "PT15M",
+          "isAccessibleForFree": true,
+          "isPartOf": { "@id": "https://mongolayan.xyz/#website" }
+        }
+      ]
+    }
+  </script>
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -51,10 +95,10 @@
     <div class="intro-dark s2-wx-host" aria-hidden="true"><div class="s2-wx"><i></i></div></div>
     <div class="intro-land intro-glow" id="intro-glow" aria-hidden="true"></div>
     <div class="intro-grid">
-      <div class="intro-mark"><span id="intro-brand" class="intro-brand"></span><span>Монгол соёлын аялал</span><button id="lang-toggle" class="lang-toggle" lang="en" aria-label="EN — Switch to English">EN</button></div>
+      <div class="intro-mark"><span id="intro-brand" class="intro-brand"></span><span>Монгол соёлын аялал</span><button id="lang-toggle" class="lang-toggle" lang="en">English</button></div>
       <div class="intro-copy">
         <h1 class="intro-title" id="intro-title" aria-label="Монгол Аян"><span class="w">Монгол</span><span class="w w2">Аян</span></h1>
-        <p id="intro-lead" class="lead" data-html>Монгол соёлын 10 өртөөгөөр 3D аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай!</p>
+        <p id="intro-lead" class="lead" data-html>Монгол соёлын 10 өртөөгөөр 3D аялал хийж, асуултад хариулан <b>10 шагай</b> цуглуулаарай! Ойролцоогоор 15 минут.</p>
         <div class="intro-actions">
           <button id="start" class="btn btn-primary big is-loading" disabled>Аяллыг эхлүүлэх</button>
  <div class="load-slot"><p id="resume-note" class="resume-note"></p>
@@ -68,7 +112,10 @@
           <p id="webgl-reason"></p>
         </details>
         <p class="hint" id="intro-hint"><span data-ic="star"></span>Алтан одтой зүйлс дээр дарж нууцыг нээгээрэй · Чирж эргүүлнэ</p>
-        <button id="start-2d" class="link-btn">3D ажиллахгүй байна уу? 2D хувилбараар үзэх</button>
+        <div class="intro-links">
+          <button id="start-2d" class="link-btn">3D ажиллахгүй байна уу? 2D хувилбараар үзэх</button>
+          <button id="about-open" class="link-btn">Төслийн тухай</button>
+        </div>
       </div>
       <div class="intro-script" aria-hidden="true"><span class="mongol-v" lang="mn-Mong">ᠮᠣᠩᠭᠣᠯ ᠠᠶᠠᠨ</span></div>
       <dl class="intro-stats">
@@ -186,6 +233,7 @@
         <button type="button" class="qa js-sound"><span class="snd-ic"></span><span class="snd-l">Дуу</span></button>
         <button type="button" class="qa" id="menu-photo"><span data-ic="camera"></span><span>Зургийн горим</span></button>
         <button type="button" class="qa" id="menu-prefs"><span data-ic="gear"></span><span>Тохиргоо</span></button>
+        <button type="button" class="qa qa-wide" id="menu-about"><span data-ic="globe"></span><span>Төслийн тухай</span></button>
       </div>
       <ol id="menu-list"></ol>
     </div>
@@ -218,7 +266,7 @@
         <h3 id="set-snd">Дуу</h3>
         <div class="seg seg-2" role="radiogroup" aria-labelledby="set-snd" id="sound-seg"></div>
         <div id="mixer" class="mixer"></div>
-        <p class="set-note">Бүх дуу нь бодит бичлэг (CC0). Анхны даралтын дараа эхэлнэ.</p>
+        <p class="set-note">Дуу нь бодит бичлэг (CC0), харин морин хуур, ятгыг компьютероор үүсгэсэн. Анхны даралтын дараа эхэлнэ.</p>
       </section>
       <section id="settings" class="settings" aria-labelledby="set-q">
         <h3 id="set-q">Графикийн чанар</h3>
@@ -259,6 +307,33 @@
       <div class="menu-top"><h2 id="glossary-h">Толь</h2><button class="icon-btn quiet" id="glossary-close" aria-label="Хаах" data-tip="Хаах" data-ic="cross"></button></div>
       <p class="set-note">Текст доторх цэгэн зураастай үг дээр дарж ч тайлбарыг үзэж болно.</p>
       <dl id="glossary-list" class="g-list"></dl>
+    </div>
+  </div>
+
+  <!-- Төслийн тухай (ui/about.js) -->
+  <div id="about" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="about-h">
+    <div class="menu-box about-box">
+      <div class="menu-top"><h2 id="about-h">Төслийн тухай</h2><button class="icon-btn quiet" id="about-close" aria-label="Хаах" data-tip="Хаах" data-ic="cross"></button></div>
+      <h3>Энэ юу вэ?</h3>
+      <p>Монгол соёлыг 10 өртөөгөөр танилцуулдаг үнэгүй интерактив аялал. Өртөө бүрд богино мэдээлэл, гар оролцоо, 3 асуулттай сорил бий. Бүртгэл, зар байхгүй; явц зөвхөн таны төхөөрөмжид хадгалагдана.</p>
+      <h3>Хэрхэн бүтээсэн бэ?</h3>
+      <p>Гэр, амьтан, хувцас, хөгжмийг Three.js ашиглан кодоор загварчилсан. Код бичих, текст бэлтгэхэд хиймэл оюуны туслах (Claude Code) ашигласан.</p>
+      <h3>Эх сурвалж</h3>
+      <p>Баримтуудыг эдгээр болон бусад эх сурвалжтай тулгасан. Зарим нь багш, мэргэжилтний баталгаа хүлээж байна.</p>
+      <ul>
+        <li><a href="https://legalinfo.mn/mn/detail?lawId=367" target="_blank" rel="noopener">Монгол Улсын Үндсэн хууль</a></li>
+        <li><a href="https://ich.unesco.org/en/state/mongolia-MN" target="_blank" rel="noopener">ЮНЕСКО: Монголын биет бус соёлын өв</a></li>
+        <li><a href="https://whc.unesco.org/en/list/1081" target="_blank" rel="noopener">ЮНЕСКО: Орхоны хөндийн соёлын дурсгалт газар</a></li>
+        <li><a href="https://minpaku.repo.nii.ac.jp/record/2421/files/SES86_17.pdf" target="_blank" rel="noopener">Духа (цаатан) ардын судалгаа, 2014</a></li>
+      </ul>
+      <h3>Ашигласан материал</h3>
+      <ul>
+        <li>Төрийн сүлдний зураг: Ц.Ойдов, Wikimedia Commons (нийтийн өмч)</li>
+        <li>Текстур, байгалийн загвар: Poly Haven, ambientCG (CC0)</li>
+        <li>Дуу: Freesound-ийн бичлэгүүд (CC0); морин хуур, ятгыг компьютероор үүсгэсэн</li>
+        <li>Газрын зураг: Natural Earth (нийтийн өмч)</li>
+        <li>Программ: three.js (MIT). Фонт: Onest, Yeseva One, Noto Sans Mongolian (OFL)</li>
+      </ul>
     </div>
   </div>
 

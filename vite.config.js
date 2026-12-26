@@ -3,8 +3,27 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
+import { englishPage } from './tools/english-page.mjs';
 
 const hash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 10);
+
+/** Англи хуудас /en/: бүтээхэд жинхэнэ HTML файл; dev серверт index.html (хэлийг хаягаас уншина) */
+function english() {
+  return {
+    name: 'english-page',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        req.url = req.url.replace(/^\/en\/?(?=\?|$)/, '/');
+        next();
+      });
+    },
+    writeBundle({ dir }) {
+      const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+      fs.mkdirSync(path.join(dir, 'en'), { recursive: true });
+      fs.writeFileSync(path.join(dir, 'en/index.html'), englishPage(html, fs.readdirSync(path.join(dir, 'assets'))));
+    },
+  };
+}
 
 /** src/sw.js → dist/sw.js: офлайн хадгалах файлын жагсаалт, хувилбарыг оруулна */
 function serviceWorker() {
@@ -18,8 +37,8 @@ function serviceWorker() {
       const media = ['sfx', 'tex', 'models', 'basis'].flatMap((d) =>
         fs.readdirSync(path.join(dir, d)).map((f) => `${d}/${f}:${hash(fs.readFileSync(path.join(dir, d, f)))}`),
       );
-      const files = ['/', '/manifest.webmanifest', '/brand/favicon.svg', ...shell];
-      const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+      const files = ['/', '/en/', '/manifest.webmanifest', '/manifest-en.webmanifest', '/brand/favicon.svg', ...shell];
+      const html = ['index.html', 'en/index.html'].map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join();
       const code = fs
         .readFileSync('src/sw.js', 'utf8')
         .replace('__VERSION__', JSON.stringify(hash(html + files.join())))
@@ -36,6 +55,14 @@ function notFoundPage() {
   return {
     name: 'not-found-page',
     configurePreviewServer(server) {
+      // worker/index.js-тэй ижил: /?lang=en → /en/
+      server.middlewares.use((req, res, next) => {
+        const u = new URL(req.url, 'http://localhost');
+        if (u.pathname !== '/' || u.searchParams.get('lang') !== 'en') return next();
+        u.searchParams.delete('lang');
+        res.writeHead(301, { Location: `/en/${u.search}` });
+        res.end();
+      });
       return () => {
         server.middlewares.use((req, res, next) => {
           const { pathname } = new URL(req.url, 'http://localhost');
@@ -58,5 +85,5 @@ export default defineConfig({
     chunkSizeWarningLimit: 1100,
     rollupOptions: { input: ['index.html', '404.html'] },
   },
-  plugins: [serviceWorker(), notFoundPage()],
+  plugins: [english(), serviceWorker(), notFoundPage()],
 });

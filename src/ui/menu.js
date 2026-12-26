@@ -71,6 +71,11 @@ export function setupMenu(app) {
     closeOverlay('menu', false);
     app.openGlossary($('btn-menu'));
   };
+  $('menu-about').onclick = () => {
+    closeOverlay('menu', false);
+    openOverlay('about', $('btn-menu'));
+    $('about-close').focus({ preventScroll: true });
+  };
   $('menu-photo').onclick = () => {
     closeOverlay('menu', false);
     app.photo(true);

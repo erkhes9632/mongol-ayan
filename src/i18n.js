@@ -4,16 +4,8 @@ import MN from './i18n/mn.js';
 import EN from './i18n/en.js';
 
 const KEY = 'mongol-ayan-lang';
-export const LANG = (() => {
-  const q = new URLSearchParams(location.search).get('lang');
-  const asked = q === 'en' || q === 'mn' ? q : null;
-  try {
-    if (asked) localStorage.setItem(KEY, asked);
-    return asked || (localStorage.getItem(KEY) === 'en' ? 'en' : 'mn');
-  } catch {
-    return asked || 'mn'; // хадгалах боломжгүй ч хаяг дахь хэл ажиллана
-  }
-})();
+// Хаяг шийднэ: / — монгол, /en/ — англи. ?lang= болон хадгалсан сонголтыг index.html-ийн эхний скрипт шилжүүлнэ
+export const LANG = /^\/en(\/|$)/.test(location.pathname) ? 'en' : 'mn';
 export const isEN = LANG === 'en';
 
 const TEXT = isEN ? EN : MN;
@@ -24,12 +16,12 @@ export const fmt = (key, vars = {}) => tr(key).replace(/\{(\w+)\}/g, (m, k) => (
 export function setLang(l, resume = true) {
   const u = new URL(location.href);
   u.searchParams.delete('lang');
+  u.pathname = l === 'en' ? '/en/' : '/';
   try {
     localStorage.setItem(KEY, l);
-    if (resume) sessionStorage.setItem('mongol-ayan-resume', '1');
-    else sessionStorage.setItem('mongol-ayan-nointro', '1');
+    sessionStorage.setItem(resume ? 'mongol-ayan-resume' : 'mongol-ayan-nointro', '1');
   } catch {
-    u.searchParams.set('lang', l); // хадгалах боломжгүй: хэлийг хаягаар дамжуулна
+    /* хадгалах боломжгүй ч хэл хаягтаа байна */
   }
   location.replace(u.toString());
 }

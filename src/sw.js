@@ -47,7 +47,7 @@ self.addEventListener('fetch', (e) => {
   if (request.method !== 'GET' || url.origin !== location.origin || request.headers.has('range')) return;
   // Хуудас: сүлжээ түрүүлнэ (шинэ хувилбар), офлайн бол хадгалсан нүүр
   if (request.mode === 'navigate') {
-    e.respondWith(fetch(request).catch(() => caches.match('/')));
+    e.respondWith(fetch(request).catch(() => caches.match(url.pathname.startsWith('/en') ? '/en/' : '/')));
     return;
   }
   const store = storeFor(url.pathname);

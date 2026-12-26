@@ -201,7 +201,8 @@ kbd {
   -webkit-backdrop-filter: var(--glass-fx);
   color: var(--c-felt-100);
   font: 600 var(--fs-14)/1 var(--font-body);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 .lang-toggle:hover {
   border-color: rgba(241, 208, 138, 0.55);

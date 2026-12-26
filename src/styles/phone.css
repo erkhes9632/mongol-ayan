@@ -386,6 +386,11 @@
   }
   #toast.award {
     top: var(--hud-h);
+    font-size: var(--fs-14);
+    white-space: nowrap;
+  }
+  #toast.award b {
+    font-size: var(--fs-14);
   }
 }
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 700px) {

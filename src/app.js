@@ -23,6 +23,7 @@ import { setupGlossary } from './ui/glossary.js';
 import { setupSpeak } from './ui/speak.js';
 import { setupJourney } from './ui/journey.js';
 import { setupKeyboard } from './ui/keyboard.js';
+import { setupHistory, linkedStation } from './ui/history.js';
 
 fillIcons();
 
@@ -69,10 +70,11 @@ export function attachApp(view) {
     });
   }
 
-  app.goTo = (i, dir) => {
+  app.goTo = (i, dir, { push = true } = {}) => {
     const next = (i + stations.length) % stations.length;
     const d = dir ?? Math.sign(next - app.current || 1);
     app.current = next; // шууд шинэчилнэ: сумыг хурдан дарахад нэг ч даралт алдагдахгүй
+    if (push) app.pushStation(stations[next].id);
     const swap = () => {
       app.closeMap();
       visited.add(stations[app.current].id);
@@ -132,6 +134,7 @@ export function attachApp(view) {
   setupSpeak(app);
   setupJourney(app);
   setupKeyboard(app);
+  setupHistory(app);
   setupEnvironment(app); // төгсгөлд нь: тайз, дуу, Тохиргоо бэлэн болсны дараа
 
   $('prev').onclick = () => app.goTo(app.current - 1, -1);
@@ -154,7 +157,7 @@ export function attachApp(view) {
 
   // Цонх тайзыг халхлахад 3D зурахаа зогсооно. Тохиргоо орохгүй: цаг, улирлыг солиход ард нь шууд харагдана
   if (view.setPaused) {
-    const covers = ['menu', 'act', 'cert', 'journey', 'glossary'];
+    const covers = ['menu', 'act', 'cert', 'journey', 'glossary', 'about'];
     const watch = new MutationObserver(() => view.setPaused(covers.some(isOpen)));
     for (const id of covers) watch.observe($(id), { attributes: true, attributeFilter: ['class'] });
   }
@@ -167,10 +170,12 @@ export function attachApp(view) {
       $('hud').classList.remove('hidden');
       app.view.start();
       app.started = true;
+      const at = linkedStation() || loadLast(); // өртөөний холбоос түрүүлнэ
+      app.enterHistory();
       app.goTo(
         Math.max(
           0,
-          stations.findIndex((s) => s.id === loadLast()),
+          stations.findIndex((s) => s.id === at),
         ),
       );
     },

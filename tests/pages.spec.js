@@ -13,6 +13,16 @@ test('байхгүй хаяг → 404 хуудас', async ({ page }) => {
 
 test.describe('офлайн', () => {
   test.use({ serviceWorkers: 'allow' });
+  test('/en/ сүлжээгүй ч англиар нээгдэнэ', async ({ page, context, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Playwright-ийн WebKit service worker-тэй офлайн горимыг дэмждэггүй');
+    await page.goto('/en/?2d');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('#start')).toHaveText('Begin the 2D journey');
+  });
   test('анхны зочлолтын дараа 2D аялал сүлжээгүй ажиллана', async ({ page, context, browserName }) => {
     test.skip(browserName !== 'chromium', 'Playwright-ийн WebKit service worker-тэй офлайн горимыг дэмждэггүй');
     await page.goto('/?2d&lang=mn');

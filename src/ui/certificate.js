@@ -57,7 +57,7 @@ export function setupCertificate(app) {
     download(blob, 'mongol-ayan-gerchilgee.png');
   };
   $('cert-share').onclick = async () => {
-    const url = SITE_URL;
+    const url = isEN ? `${SITE_URL}en/` : SITE_URL;
     const text = tr('ui.iTravelledAll10Stations');
     try {
       const file = new File([await certBlob()], 'mongol-ayan-gerchilgee.png', { type: 'image/png' });

@@ -8,6 +8,12 @@ export default {
     if (url.hostname === `www.${HOST}` || (url.hostname === HOST && url.protocol === 'http:')) {
       return Response.redirect(`https://${HOST}${url.pathname}${url.search}`, 301);
     }
+    // Англи хувилбар өөрийн хаягтай: /?lang=en → /en/
+    if (url.pathname === '/' && url.searchParams.get('lang') === 'en') {
+      url.searchParams.delete('lang');
+      url.pathname = '/en/';
+      return Response.redirect(url.toString(), 301);
+    }
     return env.ASSETS.fetch(request);
   },
 };

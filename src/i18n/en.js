@@ -50,7 +50,8 @@ export default {
   'ui.now': 'Now',
   'ui.season': 'Season',
   'ui.weather': 'Weather',
-  'ui.everySoundIsAReal': 'Every sound is a real recording (CC0). Audio starts after your first tap.',
+  'ui.everySoundIsAReal':
+    'Sounds are real recordings (CC0), except the morin khuur and yatga, which are computer-generated. Audio starts after your first tap.',
   'ui.graphicsQuality': 'Graphics quality',
   'ui.motion': 'Motion',
   'ui.reducedTurnsOffCameraFlights': 'Reduced turns off camera flights, glints, sway and confetti.',
@@ -81,10 +82,11 @@ export default {
   'ui.typeYourName': 'Type your name',
   'ui.certificateImage': 'Certificate image',
   'ui.travelThrough10StationsOf':
-    'Travel through 10 stations of Mongolian culture in 3D, answer the questions and collect <b>10 shagai</b>!',
+    'Travel through 10 stations of Mongolian culture in 3D, answer the questions and collect <b>10 shagai</b>! About 15 minutes.',
   'ui.youAreNowAnEnvoy': 'You are now an <em>envoy</em> of Mongolian culture',
   'ui.readAboutEachStationTake': 'Read about each station, take the quiz and collect shagai.',
-  'ui.travelThrough10StationsOf2': 'Travel through 10 stations of Mongolian culture, answer the questions and collect <b>10 shagai</b>!',
+  'ui.travelThrough10StationsOf2':
+    'Travel through 10 stations of Mongolian culture, answer the questions and collect <b>10 shagai</b>! About 15 minutes.',
   'ui.try3dAnyway': 'Try 3D anyway (may be slow)',
   'ui.n2dVersionReady': '2D version ready',
   'ui.beginThe2dJourney': 'Begin the 2D journey',
@@ -503,4 +505,24 @@ export default {
   'read.inEnglish': 'This device has no Mongolian voice, so the facts are read in English.',
   'read.noVoice': 'This device has no voice for reading aloud. Please read the text below.',
   'read.notSupported': 'This browser cannot read aloud. Please read the text below.',
+  'ui.aboutThisProject': 'About this project',
+  'ui.aboutWhat': 'What is it?',
+  'ui.aboutWhatText':
+    'A free interactive journey through Mongolian culture in 10 stations. Each station has short facts, a hands-on activity and a 3-question quiz. No accounts and no ads; your progress is saved only on your device.',
+  'ui.aboutHow': 'How was it made?',
+  'ui.aboutHowText':
+    'The ger, animals, dress and instruments are modelled in code with Three.js. An AI coding assistant (Claude Code) was used to write code and prepare text.',
+  'ui.aboutSources': 'Sources',
+  'ui.aboutSourcesText':
+    'Facts were checked against these and other sources. Some are still waiting for a teacher or specialist to confirm them.',
+  'ui.aboutConstitution': 'Constitution of Mongolia (in Mongolian)',
+  'ui.aboutUnesco': 'UNESCO: Intangible Cultural Heritage of Mongolia',
+  'ui.aboutOrkhon': 'UNESCO: Orkhon Valley Cultural Landscape',
+  'ui.aboutDukha': 'Study of the Dukha (Tsaatan) people, 2014',
+  'ui.aboutCredits': 'Credits',
+  'ui.aboutEmblem': 'State emblem drawing: Ts. Oidov, Wikimedia Commons (public domain)',
+  'ui.aboutTextures': 'Textures and nature models: Poly Haven, ambientCG (CC0)',
+  'ui.aboutSounds': 'Sounds: Freesound recordings (CC0); the morin khuur and yatga are computer-generated',
+  'ui.aboutMap': 'Map outline: Natural Earth (public domain)',
+  'ui.aboutSoftware': 'Software: three.js (MIT). Fonts: Onest, Yeseva One, Noto Sans Mongolian (OFL)',
 };

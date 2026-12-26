@@ -51,7 +51,7 @@ export const test = base.extend({
           },
           [seed, sound],
         );
-        await page.goto(`/?${mode}&lang=${lang}&${env}`);
+        await page.goto(`${lang === 'en' ? '/en/' : '/'}?${mode}&${env}`);
         await expect(page.locator('#start')).toBeEnabled({ timeout: 30_000 });
       },
       async start(opts) {

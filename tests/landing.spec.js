@@ -3,16 +3,17 @@ import { test, expect, IDS } from './fixtures.js';
 import { audit } from './audit.js';
 
 for (const [lang, start, other] of [
-  ['mn', '2D аяллыг эхлүүлэх', 'EN'],
-  ['en', 'Begin the 2D journey', 'МОН'],
+  ['mn', '2D аяллыг эхлүүлэх', 'English'],
+  ['en', 'Begin the 2D journey', 'Монгол'],
 ]) {
   test(`нүүр хуудас (${lang})`, async ({ page, tour }) => {
     await tour.land({ lang });
     await expect(page.locator('#start')).toHaveText(start);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('#lang-toggle')).toHaveText(other);
     await audit(page, `нүүр ${lang}`);
     await page.click('#lang-toggle');
-    await expect(page.locator('#lang-toggle')).toHaveText(other === 'EN' ? 'МОН' : 'EN');
+    await expect(page.locator('#lang-toggle')).toHaveText(other === 'English' ? 'Монгол' : 'English');
     await expect(page.locator('html')).toHaveAttribute('lang', lang === 'mn' ? 'en' : 'mn');
   });
 }
@@ -110,7 +111,7 @@ test('нүүр хуудас: гарчиг тасрахгүй, юу ч давхц
             const tops = [...w.querySelectorAll('.ch')].map((c) => Math.round(c.getBoundingClientRect().top));
             if (Math.max(...tops) - Math.min(...tops) > 2) out.push(`«${w.textContent}» тасарсан`);
           }
-          const parts = ['.intro-mark', '#intro-title', '#intro-lead', '#start', '.intro-script .mongol-v', '.intro-stats']
+          const parts = ['.intro-mark', '#intro-title', '#intro-lead', '#start', '.intro-links', '.intro-script .mongol-v', '.intro-stats']
             .map((s) => [s, box(s)])
             .filter(([, r]) => r?.width);
           parts.forEach(([a, p], i) => {

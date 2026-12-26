@@ -7,7 +7,7 @@ test('хадгалсан явцтай бол «Үргэлжлүүлэх», ба�
     seed: { 'mongol-ayan-progress': ['symbols', 'music'], 'mongol-ayan-visited': IDS.slice(0, 5), 'mongol-ayan-station': 'animals' },
   });
   await expect(page.locator('#c-num')).toHaveText('05');
-  await page.reload();
+  await page.goto('/?2d&season=summer&hour=14&weather=clear');
   await expect(page.locator('#start')).toHaveText('Үргэлжлүүлэх');
   await expect(page.locator('#resume-note')).toHaveText('Өртөө 5/10 · 2 шагай');
   await audit(page, 'нүүр: үргэлжлүүлэх');
