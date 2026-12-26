@@ -3,7 +3,7 @@ export default {
   // ui
   'ui.mongolAyanAJourneyThrough': 'Mongol Ayan — A journey through Mongolian culture',
   'ui.aJourneyThroughMongolianCulture': 'A journey through Mongolian culture',
-  'ui.mongol': 'Mongolian',
+  'ui.mongol': 'Mongol',
   'ui.ayan': 'Ayan',
   'ui.beginTheJourney': 'Begin the journey',
   'ui.loading': 'Loading…',
@@ -111,7 +111,7 @@ export default {
   'ui.b': 'B',
   'ui.c': 'C',
   'ui.d': 'D',
-  'ui.soClose': 'So close!',
+  'ui.notQuite': 'Not quite. Now you know.',
   'ui.youLearnedSomethingNew': 'You learned something new!',
   'ui.nowYouKnow': 'Now you know!',
   'ui.questionNT': 'Question {n} / {t}',

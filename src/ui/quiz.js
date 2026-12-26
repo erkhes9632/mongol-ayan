@@ -19,7 +19,7 @@ const shuffle = (arr) => {
 };
 const KEYS = ['ui.a', 'ui.b', 'ui.c', 'ui.d'].map(tr);
 // Урамшуулах үгс — буруу хариултад шийтгэл биш, суралцах мөч
-const NEAR = ['ui.soClose', 'ui.youLearnedSomethingNew', 'ui.nowYouKnow'].map(tr);
+const NEAR = ['ui.notQuite', 'ui.youLearnedSomethingNew', 'ui.nowYouKnow'].map(tr);
 
 export function setupQuiz(app) {
   app.startQuiz = () => {

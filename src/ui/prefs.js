@@ -43,7 +43,7 @@ export function setupPrefs(app) {
     segment(
       $('lang-seg'),
       [
-        ['mn', tr('ui.mongol')],
+        ['mn', 'Монгол'], // i18n-ok: хэлний нэр өөрийнх нь хэлээр
         ['en', 'English'],
       ],
       LANG,

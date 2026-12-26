@@ -110,7 +110,7 @@ export default {
   'ui.b': 'Б',
   'ui.c': 'В',
   'ui.d': 'Г',
-  'ui.soClose': 'Ойрхон байлаа!',
+  'ui.notQuite': 'Тийм биш байна. Одоо мэдээд авлаа.',
   'ui.youLearnedSomethingNew': 'Шинэ зүйл сурлаа!',
   'ui.nowYouKnow': 'Одоо мэдэх боллоо!',
   'ui.questionNT': 'Асуулт {n} / {t}',
