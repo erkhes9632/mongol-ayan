@@ -509,9 +509,11 @@ export default {
   'ui.aboutWhat': 'What is it?',
   'ui.aboutWhatText':
     'A free interactive journey through Mongolian culture in 10 stations. Each station has short facts, a hands-on activity and a 3-question quiz. No accounts and no ads; your progress is saved only on your device.',
+  'ui.aboutWhy': 'Why did I make it?',
+  'ui.aboutWhyText':
+    'I made this site because I wanted to share Mongolia with the world. My goal is to pass on our national heritage and help children discover it in a fun way.',
   'ui.aboutHow': 'How was it made?',
-  'ui.aboutHowText':
-    'The ger, animals, dress and instruments are modelled in code with Three.js. An AI coding assistant (Claude Code) was used to write code and prepare text.',
+  'ui.aboutHowText': 'The ger, animals, dress and instruments are modelled in code with Three.js.',
   'ui.aboutSources': 'Sources',
   'ui.aboutSourcesText':
     'Facts were checked against these and other sources. Some are still waiting for a teacher or specialist to confirm them.',
