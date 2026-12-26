@@ -17,7 +17,7 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
     for (const flavour of ['full', 'calm']) {
       projects.push({
         name: `${browserName}-${size}-${flavour}`,
-        testIgnore: /3d\.spec/,
+        testIgnore: /(3d|shots)\.spec/,
         metadata: { sound: flavour === 'full', mode: '2d' },
         use: { ...device, contextOptions: { reducedMotion: flavour === 'calm' ? 'reduce' : 'no-preference' } },
       });
@@ -31,6 +31,11 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
       });
     }
   }
+}
+
+// Дэлгэцийн зураг (шалгалт биш): SHOTS=1 npx playwright test --project=shots → shots/*.jpg
+if (process.env.SHOTS) {
+  projects.push({ name: 'shots', testMatch: /shots\.spec/, timeout: 480_000, use: { browserName: 'chromium' } });
 }
 
 if (process.env.CI) {

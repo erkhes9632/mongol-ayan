@@ -31,6 +31,9 @@ test('Тохиргоо → Шинээр эхлэх: баталгаажуулж �
 for (const lang of ['mn', 'en']) {
   test(`миний аялал: явц, амжилт (${lang})`, async ({ page, tour }) => {
     await tour.start({ lang, seed: { 'mongol-ayan-progress': IDS.slice(0, 9), 'mongol-ayan-actions': IDS, 'mongol-ayan-visited': IDS } });
+    await page.waitForTimeout(3500);
+    await expect(page.locator('#toast'), 'юу ч хийгээгүй байхад мэдэгдэл гарахгүй').toBeHidden();
+    await page.click('#next');
     await expect(page.locator('#toast')).toContainText(lang === 'mn' ? 'Шинэ амжилт' : 'New achievement');
     await page.click('#btn-menu');
     await page.click('#menu-journey');

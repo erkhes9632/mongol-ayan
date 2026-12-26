@@ -3,6 +3,7 @@ dist/
 .wrangler/
 playwright-report/
 test-results/
+shots/
 lighthouse-reports/
 .DS_Store
 *.log

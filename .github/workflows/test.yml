@@ -2,6 +2,7 @@
 #   cleanup/** руу push, эсвэл гараар (task = test)  → lint, build, Playwright (chromium, 1 worker)
 #   гараар (task = devices)                          → WebKit (iPhone Safari) ба таблет, гаргахын өмнө нэг удаа
 #   гараар (task = lighthouse)                       → Lighthouse, зөвхөн гараар
+#   гараар (task = shots)                            → дэлгэцийн зургууд (artifact), нүдээр шалгахад
 name: Test
 on:
   push:
@@ -11,7 +12,7 @@ on:
       task:
         description: Юу ажиллуулах
         type: choice
-        options: [test, devices, lighthouse]
+        options: [test, devices, lighthouse, shots]
         default: test
       compare:
         description: Lighthouse-д харьцуулах commit/tag (заавал биш)
@@ -98,6 +99,29 @@ jobs:
           path: |
             playwright-report
             test-results
+          retention-days: 7
+
+  shots:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'shots' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --workers=2 --project=shots
+        env:
+          SHOTS: '1'
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: shots
+          path: shots
           retention-days: 7
 
   lighthouse:

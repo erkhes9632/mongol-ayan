@@ -84,3 +84,44 @@ test('«Эхлүүлэх» товч идэвхжсэнээс хойш байрн
   await expect(page.locator('#load')).toBeHidden();
   expect(Math.abs((await top()) - before)).toBeLessThan(3);
 });
+
+test('нүүр хуудас: гарчиг тасрахгүй, юу ч давхцахгүй, тоонууд бүтэн — жижиг ба хэвтээ дэлгэц', async ({ page, tour }) => {
+  for (const lang of ['mn', 'en']) {
+    await tour.land({ lang });
+    for (const [width, height] of [
+      [320, 568],
+      [360, 640],
+      [390, 844],
+      [412, 915],
+      [667, 375],
+      [844, 390],
+      [768, 1024],
+      [1280, 800],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const problems = () =>
+        page.evaluate(() => {
+          const out = [];
+          const box = (s) => {
+            const e = document.querySelector(s);
+            return e?.checkVisibility() ? e.getBoundingClientRect() : null;
+          };
+          for (const w of document.querySelectorAll('#intro-title .w')) {
+            const tops = [...w.querySelectorAll('.ch')].map((c) => Math.round(c.getBoundingClientRect().top));
+            if (Math.max(...tops) - Math.min(...tops) > 2) out.push(`«${w.textContent}» тасарсан`);
+          }
+          const parts = ['.intro-mark', '#intro-title', '#intro-lead', '#start', '.intro-script .mongol-v', '.intro-stats']
+            .map((s) => [s, box(s)])
+            .filter(([, r]) => r?.width);
+          parts.forEach(([a, p], i) => {
+            if (p.left < 0 || p.right > innerWidth || p.top < 0 || p.bottom > innerHeight) out.push(`${a} дэлгэцээс гарсан`);
+            for (const [b, q] of parts.slice(i + 1))
+              if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1)
+                out.push(`${a} × ${b}`);
+          });
+          return out;
+        });
+      await expect.soft.poll(problems, { message: `${lang} ${width}×${height}`, timeout: 4000 }).toEqual([]);
+    }
+  }
+});
