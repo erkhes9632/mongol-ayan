@@ -14,7 +14,7 @@ function serviceWorker() {
     writeBundle({ dir }) {
       const assets = fs.readdirSync(path.join(dir, 'assets')).map((f) => `/assets/${f}`);
       // 2D-д хэрэгтэй бүхэн: 3D хэсэг, хуучин .woff, ашигладаггүй бичгийн фонтоос бусад
-      const shell = assets.filter((f) => !/(scene3d|post|interior)-|\.woff$|vietnamese|latin-ext|math|symbols/.test(f));
+      const shell = assets.filter((f) => !/(scene3d|post|interior|state-emblem)-|\.woff$|vietnamese|latin-ext|math|symbols/.test(f));
       const media = ['sfx', 'tex', 'models', 'basis'].flatMap((d) =>
         fs.readdirSync(path.join(dir, d)).map((f) => `${d}/${f}:${hash(fs.readFileSync(path.join(dir, d, f)))}`),
       );

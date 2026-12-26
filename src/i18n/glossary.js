@@ -178,7 +178,7 @@ export const GLOSSARY = [
   },
   {
     id: 'tsaatan',
-    mn: { t: 'Цаатан', re: 'цаатан', d: 'Хөвсгөлийн тайгад цаа буга маллан амьдардаг ард түмэн.' },
-    en: { t: 'Tsaatan', re: 'Tsaatan', d: 'The people who herd reindeer in the Khövsgöl taiga.' },
+    mn: { t: 'Цаатан', re: 'цаатан', d: 'Хөвсгөлийн тайгад цаа буга маллан амьдардаг ард түмэн. Өөрсдийгөө «духа» гэдэг.' },
+    en: { t: 'Tsaatan', re: 'Tsaatan', d: 'The people who herd reindeer in the Khövsgöl taiga. They call themselves Dukha.' },
   },
 ];

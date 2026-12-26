@@ -8,7 +8,7 @@ export const EN = {
     facts: [
       {
         h: 'State emblem',
-        t: 'A golden Soyombo and the wind horse (khiimori) on an eternal-blue ground, resting on a sacred white lotus.',
+        t: 'A white lotus base and a border of the endless tümen nasan pattern around a round blue ground, the eternal sky. In the centre the golden Soyombo is joined with the precious steed, the wind horse (khiimori). Above is the wish-granting jewel (chandmani); below are green mountains and a wheel (khürd) entwined with a khadag.',
       },
       { h: 'National flag', t: 'Three vertical stripes: red, blue, red. A golden-yellow Soyombo sits on the red stripe nearest the pole.' },
       { h: 'National anthem', t: '“Our sacred independent nation…” Lyrics by Ts. Damdinsüren; music by B. Damdinsüren and L. Mördorj.' },
@@ -104,7 +104,7 @@ export const EN = {
     facts: [
       {
         h: 'Mongolian deel',
-        t: 'Each ethnic group — Khalkh, Buryat, Bayad, Dörvöd, Kazakh and others — has its own deel cut and ornament.',
+        t: 'Each Mongol ethnic group — Khalkh, Buryat, Bayad, Dörvöd and others — has its own deel cut and ornament. Kazakhs wear a different garment, the shapan.',
       },
       { h: 'Hats', t: 'Loovuuz, janjin hat, yuuden, bürkh hat and more.' },
       { h: 'Boots', t: 'Mongolian boots with upturned toes, boitog, Buryat boots.' },
@@ -142,7 +142,7 @@ export const EN = {
       { h: 'The five kinds of livestock', t: 'Horses, cattle (including yaks and khainag), camels (two-humped), sheep and goats.' },
       { h: 'Reindeer', t: 'Live in the taiga and are the main livelihood of the Tsaatan people.' },
       { h: 'Mongolian bankhar', t: 'The ancient, loyal guard dog of the Mongols.' },
-      { h: 'Bactrian camel', t: 'Most of the world’s two-humped camels live in Mongolia.' },
+      { h: 'Bactrian camel', t: 'Mongolia has one of the world’s largest herds of two-humped camels.' },
       {
         h: 'Rare animals',
         t: 'Takhi (wild horse), mazaalai (Gobi bear), snow leopard, khavtgai (wild camel), argali, ibex, khulan (wild ass), saiga.',
@@ -175,7 +175,7 @@ export const EN = {
     facts: [
       {
         h: 'Meat dishes',
-        t: 'Khorkhog, boodog, buuz, khuushuur, tsuivan, dumpling tea (banshtai tsai), soup with dried meat (bortstoi shöl), boiled meat (uuts, övchüü).',
+        t: 'Khorkhog (meat cooked with hot stones), boodog, buuz, khuushuur, tsuivan, dumpling tea (banshtai tsai), soup with dried meat (bortstoi shöl), boiled meat (uuts, övchüü).',
       },
       { h: 'White foods (dairy)', t: 'Airag (fermented mare’s milk), aaruul, öröm, butter, eezgii, cheese, yoghurt (tarag), milk tea.' },
       { h: 'Flour foods', t: 'Boortsog, kheviin boov, gambir.' },
@@ -203,9 +203,12 @@ export const EN = {
   naadam: {
     title: 'Festivals and sport',
     short: 'Naadam', // тойм зураг дээрх нэр
-    subtitle: 'The three manly games',
+    subtitle: 'The three games of Naadam',
     facts: [
-      { h: 'National Naadam festival', t: 'The three manly games: Mongolian wrestling, horse racing and archery (sur kharvaa).' },
+      {
+        h: 'National Naadam festival',
+        t: 'The three games of Naadam (eriin gurvan naadam): Mongolian wrestling, horse racing and archery (sur kharvaa).',
+      },
       { h: 'Shagai shooting', t: 'A contest of “thumb marksmen” (shagain kharvaa).' },
       { h: 'Tsagaan Sar', t: 'The first day of the first month of spring. The custom of greeting and honouring elders (zolgokh).' },
       { h: 'Golden Eagle Festival', t: 'A traditional festival of the Kazakh people held in Bayan-Ölgii province.' },
@@ -216,9 +219,9 @@ export const EN = {
     tip: 'Tap the sur targets to shoot!',
     quiz: [
       {
-        q: 'Which is NOT one of the three manly games?',
+        q: 'Which is NOT one of the three games of Naadam?',
         a: ['Shagai shooting', 'Archery', 'Mongolian wrestling', 'Horse racing'],
-        e: 'The three manly games are Mongolian wrestling, horse racing and archery.',
+        e: 'The three games of Naadam are Mongolian wrestling, horse racing and archery.',
       },
       {
         q: 'In which province is the Golden Eagle Festival held?',
@@ -241,7 +244,10 @@ export const EN = {
       { h: 'Peoples of Western Mongolia', t: 'Dörvöd, Bayad, Zakhchin, Torguud, Ööld, Myangad, Uriankhai, Khoton.' },
       { h: 'Buryat', t: 'Live mainly in the north and north-east.' },
       { h: 'Others', t: 'Barga, Üzemchin, Dariganga, Khotgoid, Darkhad.' },
-      { h: 'Tsaatan', t: 'Of Tuvan origin, they herd reindeer in the Khövsgöl taiga.' },
+      {
+        h: 'Tsaatan',
+        t: 'Of Tuvan origin, they herd reindeer in the Khövsgöl taiga. They call themselves Dukha; “Tsaatan” is the Mongolian name, “people with reindeer”.',
+      },
       { h: 'Kazakh', t: 'Of Turkic origin, they live mainly in Bayan-Ölgii province.' },
     ],
     dyk: 'In Bayan-Ölgii province the Kazakh language is widely used every day.',
@@ -298,8 +304,11 @@ export const EN = {
     short: 'History', // тойм зураг дээрх нэр
     subtitle: 'A thousand years of heritage',
     facts: [
-      { h: 'Mongolian script', t: 'A vertical script — an ancient traditional writing system written from top to bottom.' },
-      { h: 'Chinggis Khaan', t: 'Founder of the Great Mongol State, the “man of the millennium”.' },
+      {
+        h: 'Mongolian script',
+        t: 'A vertical script — an ancient traditional writing system. It is written from top to bottom, and the lines run from left to right.',
+      },
+      { h: 'Chinggis Khaan', t: 'He founded the Great Mongol State in 1206. Known as the “man of the millennium”.' },
       { h: 'The Secret History', t: 'The greatest monument of Mongolian history and literature.' },
       { h: 'Xiongnu (Khünnü) Empire', t: 'The first state founded on Mongolian land.' },
       { h: 'Kharkhorum', t: 'The ancient capital of the Great Mongol State. Its stone turtle survives to this day.' },

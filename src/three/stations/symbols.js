@@ -1,6 +1,6 @@
 // Өртөө 1. Төрийн бэлгэ тэмдэг: далбаа, Соёмбо, сүлд.
 import * as THREE from 'three';
-import { soyomboTexture, flagTexture } from '../soyombo.js';
+import { soyomboTexture, flagTexture, emblemTexture, EMBLEM_RATIO } from '../soyombo.js';
 import { updaters } from '../effects.js';
 import { M, cyl, info, sph } from '../models/index.js';
 
@@ -54,26 +54,21 @@ export function build(g) {
     soy.rotation.y += dt * 0.8;
   });
 
-  // Төрийн сүлд: хөх дугуй + цагаан бадамлянхуа
+  // Төрийн сүлд (Үндсэн хууль 12.3): албан ёсны зураг. Нүүр, ар талд тусдаа хавтгай — аль ч талаас толин тусгалгүй.
+  // Зураг ачаалагдаагүй бол юу ч харагдахгүй: хялбарчилсан буюу буруу сүлд үзүүлэхгүй.
   const emblem = new THREE.Group();
   emblem.position.set(0, 0, 4);
-  const disc = cyl(1.3, 1.3, 0.2, M('#1d3f73', { roughness: 0.45 }), 0, 2.6, 0, 40);
-  disc.rotation.x = Math.PI / 2;
-  emblem.add(disc);
-  const emb = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.4, 2.1),
-    new THREE.MeshStandardMaterial({ map: soyomboTexture(), transparent: true, alphaTest: 0.4 }),
-  );
-  emb.position.set(0, 2.6, 0.12);
-  emblem.add(emb);
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI - Math.PI;
-    const petal = sph(0.35, M('#e6e1d6', { roughness: 0.5 }), Math.cos(a) * 1.1, 1.25 + Math.sin(a) * 0.1, 0.1, 12);
-    petal.scale.set(0.7, 1.3, 0.5);
-    petal.rotation.z = a + Math.PI / 2;
-    emblem.add(petal);
+  const emblemMat = new THREE.MeshStandardMaterial({ map: emblemTexture(), alphaTest: 0.5, roughness: 0.6 });
+  const H = 3.2;
+  const face = new THREE.PlaneGeometry(H * EMBLEM_RATIO, H);
+  for (const back of [false, true]) {
+    const m = new THREE.Mesh(face, emblemMat);
+    m.position.set(0, 1.1 + H / 2, back ? -0.02 : 0.02);
+    if (back) m.rotation.y = Math.PI;
+    m.castShadow = !back;
+    emblem.add(m);
   }
-  emblem.add(cyl(0.6, 0.8, 1.0, M('#8c867b', { roughness: 0.92 }), 0, 0.6, 0, 20));
+  emblem.add(cyl(0.9, 1.1, 1.0, M('#8c867b', { roughness: 0.92 }), 0, 0.6, 0, 20));
   info(emblem, 'world.stateEmblem', 'world.stateEmblemText');
   g.add(emblem);
 }

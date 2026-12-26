@@ -80,6 +80,9 @@
 - Монгол Улсын хилийн хэлбэр (`src/geo.js`): [Natural Earth](https://www.naturalearthdata.com/) 1:50m — public domain, хялбарчилсан.
 - Фонт: Onest, Yeseva One, Noto Sans Mongolian — SIL Open Font License (`@fontsource`).
 
+## Төрийн сүлд — нийтийн өмч
+`src/three/state-emblem.svg`: [State emblem of Mongolia.svg](https://commons.wikimedia.org/wiki/File:State_emblem_of_Mongolia.svg), Wikimedia Commons — public domain. Зохиогч: Ц.Ойдов, эх сурвалж: Монгол Улсын Үндсэн хууль. Өөрчлөөгүй.
+
 ## Код дээр загварчилсан (гадны материал биш)
 Гэр, урц, тэрэг, амьтад, хүн, хөгжим, эд зүйлс — `src/three/models/`. Тэдгээрт дээрх CC0 текстурыг `src/three/matkit.js`-ээр наадаг.
 
