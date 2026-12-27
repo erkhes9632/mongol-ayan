@@ -5,6 +5,7 @@ import { ui } from './ui/effects.js';
 import { GLOSSARY } from './i18n/glossary.js';
 import { LANG, tr } from './i18n.js';
 import { landscapeSVG } from './landscape.js';
+import { spread } from './ui/spread.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -59,10 +60,28 @@ export function createView2D() {
   };
   addEventListener('resize', () => requestAnimationFrame(placeSun));
 
+  // Дарах цэгүүд: зураг жижиг үед ч 44px товчнууд давхцахгүй; хэт жижиг бол цэггүй (зүйл дээр нь шууд дарна)
+  let dots = []; // [товч, x, y] — зургийн 400×300 нэгжээр
+  function placeDots() {
+    const w = art.clientWidth,
+      h = w * 0.75;
+    art.classList.toggle('tiny', w < 150);
+    const at = spread(
+      dots.map(([, x, y]) => [(x / 400) * w, (y / 300) * h]),
+      44,
+      [0, 0, w, h],
+    );
+    dots.forEach(([b], i) => {
+      b.style.left = `${at[i][0].toFixed(1)}px`;
+      b.style.top = `${at[i][1].toFixed(1)}px`;
+    });
+  }
+  new ResizeObserver(() => requestAnimationFrame(placeDots)).observe(art);
+
   /** Өртөөний зураг, дээр нь дарах цэгүүд. Цэг эсвэл зүйл дээр нь дарахад тайлбар гарна */
   async function drawScene(s) {
     art.dataset.want = s.id; // ачаалж дуусахаас өмнө өртөө солигдвол сүүлийнхийг зурна
-    scenes ??= import('./scenes2d.js').catch(() => null);
+    scenes ??= import('./scenes2d.js').catch(() => (scenes = null)); // сүлжээ тасарвал дараагийн өртөөнд дахин оролдоно
     const mod = await scenes;
     if (!mod || art.dataset.want !== s.id) return;
     const { svg, items } = mod.scene2d(s.id);
@@ -72,15 +91,15 @@ export function createView2D() {
       ui.toast(name, glossary ? GLOSSARY.find((g) => g.id === glossary)[LANG].d : text);
       fx?.();
     };
-    for (const it of items) {
+    dots = items.map((it) => {
       const b = document.createElement('button');
       b.className = 's2-dot';
-      b.style.left = `${it.x / 4}%`;
-      b.style.top = `${it.y / 3}%`;
       b.setAttribute('aria-label', tr(it.title));
       b.onclick = () => open(it);
       art.append(b);
-    }
+      return [b, it.x, it.y];
+    });
+    placeDots();
     art.querySelectorAll('[data-item]').forEach((g) => (g.onclick = () => open(items[g.dataset.item])));
     if (s.script) {
       // Хөшөөн дээр жинхэнэ босоо монгол бичиг

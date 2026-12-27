@@ -1,7 +1,7 @@
 // Жижиг эд зүйлс: хөгжим, идээ, шагай, газрын зураг.
 import * as THREE from 'three';
 import { MONGOLIA, geoToLocal } from '../../geo.js';
-import { setKit } from '../matkit.js';
+import { setKit, withKit } from '../matkit.js';
 import { G, M, VC, detail, mesh, box, cyl, cone } from './base.js';
 import { nameTag } from '../sprites.js';
 import { PROVINCE_LINES, LAKES } from '../map-data.js';
@@ -125,7 +125,8 @@ export function buuz() {
 }
 
 /** Боорцог: зуйван, голдоо зүсэлттэй, шарсан зуурмаг */
-export function boortsog() {
+export const boortsog = () => withKit('none', boortsogMesh); // модны ширхэггүй
+function boortsogMesh() {
   const geo = G.sphere(0.2, 18, 12);
   const p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -139,7 +140,8 @@ export function boortsog() {
 }
 
 /** Ааруул: хэвэнд дарсан дугуй, дээрээ цацраг хээтэй */
-export function aaruul() {
+export const aaruul = () => withKit('none', aaruulMesh);
+function aaruulMesh() {
   const g = new THREE.Group();
   const c = M('#d9c489', { roughness: 0.95 });
   g.add(cyl(0.15, 0.165, 0.06, c, 0, 0.03, 0, 24));

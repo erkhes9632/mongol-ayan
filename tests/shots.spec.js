@@ -38,6 +38,7 @@ for (const [name, [width, height]] of Object.entries(SIZES)) {
         for (const [i, id] of IDS.entries()) {
           await page.goto(`/?2d&station=${id}&season=summer&hour=14&weather=clear`);
           await page.waitForSelector('#s2-scene svg');
+          await page.waitForSelector('#intro', { state: 'hidden' });
           await shot(`2d-${String(i + 1).padStart(2, '0')}-${id}`);
         }
       }

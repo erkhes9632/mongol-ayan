@@ -1,10 +1,22 @@
 # Монгол Аян — Монгол соёлын аялал
 
+## In English
+
+**Mongol Ayan** (“Mongol Journey”) is a free, bilingual website that takes you through ten stations of Mongolian culture: state symbols, music, the ger, dress, livestock, food, Naadam, peoples, games, and script and history. Walk through a 3D steppe (or a light 2D version on any device), tap objects, try a short activity, answer a quiz and collect ten shagai.
+
+![Station 4: three regional deels in the 3D steppe](docs/station-clothes.jpg)
+
+- **Live:** https://mongolayan.xyz/en/
+- **Stack:** Vite, three.js, vanilla JavaScript, Cloudflare Workers. No framework, no accounts, no tracking.
+- **Run:** `npm install`, then `npm run dev` and open http://localhost:5173 (Node.js 20.19+).
+- **Sources and credits:** [SOURCES.md](SOURCES.md), [CREDITS.md](CREDITS.md) (in Mongolian).
+
+## Монголоор
+
 Монгол соёлын 10 өртөөгөөр (төрийн бэлгэ тэмдэг, хөгжим, гэр, хувцас, мал, идээ, наадам, ястан, тоглоом, бичиг ба түүх) хөтөчтэй аялж, гар оролцоо хийж, асуултад хариулан 10 шагай цуглуулдаг вэбсайт. Компьютер, таблет, утсан дээр; **3D** ба хөнгөн **2D** горимтой; монгол, англи хэлтэй.
 
 **Сайт:** https://mongolayan.xyz
 
-*In English: an interactive 3D/2D journey through ten stations of Mongolian culture, in Mongolian and English. Vite + three.js, no framework, no tracking.*
 
 ## Ажиллуулах
 

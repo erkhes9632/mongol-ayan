@@ -23,6 +23,7 @@ export function buildProps(scene, { land, stationPos, tierName, models }) {
 
   // ---------- Чулуу ----------
   const rockParts = [...models.rock_07.parts, ...models.rock_09.parts];
+  for (const { material } of rockParts) material.color.setRGB(2.3, 2.15, 1.9); // эх текстур нь бараг хар: алсаас хар хайрцаг шиг
   const rockLists = rockParts.map(() => []);
   for (let i = 0; i < C.rocks; i++) {
     // 60% өртөөнүүдийн ойр (харагдах газар), 40% тал даяар
@@ -39,7 +40,8 @@ export function buildProps(scene, { land, stationPos, tierName, models }) {
     d.rotation.set((R() - 0.5) * 0.5, R() * Math.PI * 2, (R() - 0.5) * 0.5);
     d.scale.set(s * (0.8 + R() * 0.4), s * (0.6 + R() * 0.5), s * (0.8 + R() * 0.4));
     d.updateMatrix();
-    rockLists[Math.floor(R() * rockParts.length)].push(d.matrix.clone());
+    const kind = Math.floor(R() * rockParts.length);
+    rockLists[big ? 0 : kind].push(d.matrix.clone()); // rock_09 хавтгай хайрцаг хэлбэртэй тул зөвхөн жижиг нь
   }
   // Орон зайн хэсгүүдэд (150 м) хуваана — харагдахгүй хэсэг frustum culling-ээр алгасагдана
   const chunked = (list) => {

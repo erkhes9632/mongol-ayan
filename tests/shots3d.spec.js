@@ -35,6 +35,8 @@ async function open(browser, { size = DESK, tier = 'medium', env = DAY, lang = '
       const until = renderer.info.render.frame + count;
       while (renderer.info.render.frame < until) await new Promise((r) => setTimeout(r, 50));
     }, n);
+  await page.waitForTimeout(1500); // самбар гарч дууссан байна
+  await frames(4);
   return {
     page,
     frames,
@@ -78,37 +80,39 @@ for (const [name, opts] of Object.entries({
     });
 }
 
-test('close: ойроос', async ({ browser }) => {
-  const v = await open(browser);
-  for (const [i, name, pos, look] of [
-    [0, 'flag', [-1.5, 5, 6], [-1.5, 6, -1]],
-    [3, 'people', [0, 1.7, 4.2], [0, 1.1, -1]],
-    [3, 'faces', [-2.4, 1.75, 1.8], [-2.4, 1.45, -1]],
-    [5, 'table', [0, 3.2, 4.2], [0, 1.1, 0]],
-    [6, 'wrestlers', [-1.3, 1.6, 5.4], [-1.3, 1.2, 2]],
-    [7, 'map', [0, 9, 8], [0, 1, 0]],
-    [8, 'games', [0, 2.6, 3.6], [0, 1.0, 0]],
-    [8, 'shagai', [0.25, 2.1, 1.9], [0.25, 1.1, 0]],
-    [9, 'statue', [3, 3, 6], [0, 3, -2.6]],
-  ])
-    await v.close(i, `close-${name}`, pos, look);
-  await v.done();
-});
-
+const CLOSE = [
+  [0, 'flag', [-1.5, 5, 6], [-1.5, 6, -1]],
+  [3, 'people', [0, 1.7, 4.2], [0, 1.1, -1]],
+  [3, 'faces', [-2.4, 1.75, 1.8], [-2.4, 1.45, -1]],
+  [5, 'table', [0, 3.2, 4.2], [0, 1.1, 0]],
+  [6, 'wrestlers', [-1.3, 1.6, 5.4], [-1.3, 1.2, 2]],
+  [7, 'map', [0, 9, 8], [0, 1, 0]],
+  [8, 'games', [0, 2.6, 3.6], [0, 1.0, 0]],
+  [8, 'shagai', [0.25, 2.1, 1.9], [0.25, 1.1, 0]],
+  [9, 'statue', [3, 3, 6], [0, 3, -2.6]],
+];
 // Далбаа, хүн, тал: өдрийн цаг бүрт
-test('hours: өдрийн цагууд', async ({ browser }) => {
-  for (const [name, env] of Object.entries({
-    dawn: 'season=summer&hour=5&weather=clear',
-    noon: 'season=summer&hour=12&weather=clear',
-    dusk: 'season=summer&hour=20&weather=clear',
-    night: 'season=summer&hour=1&weather=clear',
-    winter: 'season=winter&hour=13&weather=clear',
-    storm: 'season=winter&hour=13&weather=snow',
-  })) {
-    const v = await open(browser, { env });
-    await v.shot(`hour-${name}-01`);
-    await v.go(3);
-    await v.shot(`hour-${name}-04`);
-    await v.done();
-  }
+const HOURS = Object.entries({
+  dawn: 'season=summer&hour=5&weather=clear',
+  noon: 'season=summer&hour=12&weather=clear',
+  dusk: 'season=summer&hour=20&weather=clear',
+  night: 'season=summer&hour=1&weather=clear',
+  winter: 'season=winter&hour=13&weather=clear',
+  storm: 'season=winter&hour=13&weather=snow',
 });
+for (const [k, part] of ['a', 'b', 'c'].entries()) {
+  test(`close-${part}: ойроос`, async ({ browser }) => {
+    const v = await open(browser);
+    for (const [i, name, pos, look] of CLOSE.slice(k * 3, k * 3 + 3)) await v.close(i, `close-${name}`, pos, look);
+    await v.done();
+  });
+  test(`hours-${part}: өдрийн цагууд`, async ({ browser }) => {
+    for (const [name, env] of HOURS.slice(k * 2, k * 2 + 2)) {
+      const v = await open(browser, { env });
+      await v.shot(`hour-${name}-01`);
+      await v.go(3);
+      await v.shot(`hour-${name}-04`);
+      await v.done();
+    }
+  });
+}

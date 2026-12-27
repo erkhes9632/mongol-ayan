@@ -6,6 +6,7 @@ import { STATION_ICONS, SHAGAI, UI } from '../icons.js';
 import { MAP_OUTLINE, MAP_BOUNDS, STATION_POS } from '../geo.js';
 import { tr } from '../i18n.js';
 import { placeLabels } from './map-labels.js';
+import { spread } from './spread.js';
 
 const $ = (id) => document.getElementById(id);
 const isCompact = () => matchMedia('(max-width: 480px), (max-height: 520px)').matches; // map.css-тэй ижил
@@ -119,8 +120,13 @@ export function createMap({ onPick, onClose, state }) {
     const outline = line(MAP_OUTLINE) + 'Z';
     shade.setAttribute('d', `M0 0H${w}V${h}H0Z${outline}`);
     land.setAttribute('d', outline);
-    route.setAttribute('d', line(STATION_POS));
-    const at = STATION_POS.map((s) => p(...s));
+    // Жижиг дэлгэцэд ойр өртөөний тэмдгүүд давхцахгүй
+    const at = spread(
+      STATION_POS.map((s) => p(...s)),
+      43,
+      [a0.x, a0.y, a0.x + a0.w, a0.y + a0.h],
+    );
+    route.setAttribute('d', 'M' + at.map((s) => s.map((v) => v.toFixed(1)).join(' ')).join('L'));
     btns.forEach((li, i) => {
       const [x, y] = at[i];
       li.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;

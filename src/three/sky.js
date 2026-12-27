@@ -256,6 +256,13 @@ export function createSky(renderer, scene) {
     scene.environment = envRT.texture;
   }
 
+  /** GPU context унах үед: хуучин орчны гэрлийг тэр даруй чөлөөлнө (сэргэсний дараа устгавал өөр context-ийнх болно) */
+  function dropEnv() {
+    envRT?.dispose();
+    envRT = null;
+    scene.environment = null;
+  }
+
   /** Сүүдрийн камерыг тухайн цэг рүү чиглүүлнэ (өртөө бүр дээр нарийн сүүдэр) */
   function aim(target) {
     aimAt.copy(target);
@@ -278,6 +285,7 @@ export function createSky(renderer, scene) {
     apply,
     horizon,
     refreshEnv,
+    dropEnv,
     aim,
     setCloudDetail,
     update: (t) => {

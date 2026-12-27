@@ -132,28 +132,6 @@ export function smokeSprite() {
   );
 }
 
-// Энгийн бичигтэй шошго
-export function textSprite(text, { bg = 'rgba(20,30,45,.85)', color = '#fff', size = 44 } = {}) {
-  const c = document.createElement('canvas');
-  const g = c.getContext('2d');
-  g.font = `800 ${size}px ${FONT}`;
-  const w = Math.ceil(g.measureText(text).width + 40);
-  c.width = w;
-  c.height = size + 30;
-  g.font = `800 ${size}px ${FONT}`;
-  g.fillStyle = bg;
-  roundRect(g, 0, 0, w, c.height, c.height / 2);
-  g.fill();
-  g.fillStyle = color;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(text, w / 2, c.height / 2 + 2);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: toTexture(c), transparent: true, depthWrite: false, depthTest: false }));
-  s.scale.set((w / c.height) * 0.6, 0.6, 1);
-  s.renderOrder = 11;
-  return s;
-}
-
 /** Объектын нэрийн шошго: бараан шил, цайвар бичиг. h — ертөнцийн өндөр (м) */
 export function nameTag(text, h = 0.24, { bg = 'rgba(12,22,34,.86)' } = {}) {
   const c = document.createElement('canvas');

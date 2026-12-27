@@ -359,3 +359,24 @@
     padding: var(--sp-1) var(--sp-4);
   }
 }
+
+/* 320 px өргөн: бичиг, товч бүтэн */
+@media (max-width: 340px) {
+  .card-foot #quiz-btn .ic {
+    display: none;
+  }
+  .seg.seg-5 {
+    gap: 0;
+    padding: 3px 0;
+  }
+  .menu-box {
+    padding-inline: var(--sp-4);
+  }
+  .photo-bar {
+    padding-inline: var(--sp-1);
+  }
+  .inside-plan .pl-t,
+  .inside-plan .pl-s {
+    font-size: 14px;
+  }
+}

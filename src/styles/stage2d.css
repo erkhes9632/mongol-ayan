@@ -355,6 +355,10 @@ html.reduce-motion .s2-wx::after {
   );
   cursor: pointer;
 }
+.s2-scene.tiny .s2-dot,
+body.photo-mode .s2-dot {
+  display: none;
+}
 .s2-script {
   position: absolute;
   left: 50%;
@@ -387,6 +391,16 @@ html.reduce-motion .s2-wx::after {
 }
 #stage2d.swap .s2-sub {
   animation-delay: 180ms;
+}
+/* Хэвтээ утас: гарчиг самбарт байгаа тул зураг бүх өндрийг авна */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 761px) {
+  .s2-title,
+  .s2-sub {
+    display: none;
+  }
+  .s2-scene {
+    --w: min(100vw - var(--card-w) - 72px, (100vh - var(--hud-h) - 28px) * 1.333);
+  }
 }
 .no-items .found-total,
 .no-items .card-found {

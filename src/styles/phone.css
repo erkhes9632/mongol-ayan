@@ -278,6 +278,12 @@
     display: none;
   }
 }
+/* Маш намхан (жижиг утас хэвтээ): өртөөний мөргүй, уншихад зай үлдэнэ */
+@media (max-width: 760px) and (max-height: 420px) {
+  #card #progress {
+    display: none;
+  }
+}
 @media (max-width: 760px) and (max-height: 700px) {
   .intro-stats,
   .intro-script {

@@ -16,7 +16,7 @@ export function createSheet(card, { onSwipe } = {}) {
     const vh = innerHeight;
     const max = Math.round(vh * 0.95);
     const min = Math.min(max, Math.max(need, Math.round(vh * 0.25)));
-    return { min, mid: Math.max(min, Math.round(vh * 0.6)), max };
+    return { min, mid: Math.max(min, Math.round(vh * (vh < 420 ? 0.8 : 0.6))), max };
   };
 
   function apply() {

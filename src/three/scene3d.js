@@ -219,11 +219,11 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   // ---------- Камерын нислэг ----------
   /** Толгой ба картнаас чөлөөтэй хэсэг (px). Карт хараахан гараагүй бол ердийн хэмжээгээр нь тооцно. */
   function freeArea() {
-    const rc = $('card').getBoundingClientRect();
-    const hud = $('hud').getBoundingClientRect().height || 60;
-    const shown = rc.height > 0;
-    if (isNarrow()) return { w: innerWidth, h: Math.max(120, (shown ? Math.min(rc.top, innerHeight * 0.6) : innerHeight * 0.4) - hud) };
-    return { w: Math.max(240, innerWidth - (shown ? rc.width : 440) - 16), h: innerHeight - hud };
+    // offset*: самбар гулсаж гарч ирэх хөдөлгөөний дундуур ч эцсийн байрлал нь
+    const { offsetTop: top, offsetHeight: h, offsetWidth: w } = $('card');
+    const hud = $('hud').offsetHeight || 60;
+    if (isNarrow()) return { w: innerWidth, h: Math.max(120, (h ? Math.min(top, innerHeight * 0.6) : innerHeight * 0.4) - hud) };
+    return { w: Math.max(240, innerWidth - (h ? w : 440) - 16), h: innerHeight - hud };
   }
   function camFor(i) {
     const { off, look, span, tall, top } = CAMERA[stations[i].id];
@@ -392,6 +392,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   // GPU санах ой дүүрэх, драйвер унах үед
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
+    sky.dropEnv();
     onContextLost(true);
   });
   canvas.addEventListener('webglcontextrestored', () => {
@@ -435,10 +436,10 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
     const top = hud.classList.contains('hidden') ? 0 : hud.getBoundingClientRect().height;
     let ox = 0,
       oy = -top / 2;
-    const rc = card.getBoundingClientRect(); // зургийн горимд CSS-ээр нуугддаг тул бодит хэмжээгээр шалгана
-    if (rc.height > 0) {
-      if (isNarrow()) oy = (h - rc.top) / 2 - top / 2;
-      else ox = (rc.width + 16) / 2;
+    // Зургийн горимд CSS-ээр нуугддаг тул бодит хэмжээгээр; offset* нь хөдөлгөөний (transform) нөлөөгүй
+    if (card.offsetHeight > 0) {
+      if (isNarrow()) oy = (h - card.offsetTop) / 2 - top / 2;
+      else ox = (card.offsetWidth + 16) / 2;
     }
     if (overview) ox = oy = 0; // тойм зургийн камер чөлөөт талбайг өөрөө тооцсон
     camera.setViewOffset(w, h, ox, oy, w, h);
