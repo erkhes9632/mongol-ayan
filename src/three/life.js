@@ -112,8 +112,8 @@ export function buildLife(scene, { land, stationPos, updaters, tierName }) {
   const rider = new THREE.Group();
   withDetail(0.6, () => {
     const horse = mergeRigid(animal('horse'));
-    const man = mergeRigid(person({ deel: '#5a3a2e', hat: 'loovuuz' }));
-    man.position.set(0.05, 0.92, 0);
+    const man = mergeRigid(person({ deel: '#7a3a2e', hat: 'loovuuz', pose: 'ride' }));
+    man.position.set(0.02, 1.17, 0);
     horse.add(man);
     rider.add(horse);
   });

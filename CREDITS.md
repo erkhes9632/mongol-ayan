@@ -78,6 +78,7 @@
 ## Програм
 - [three.js](https://threejs.org) — MIT. Basis Universal transcoder (`public/basis/`) — Apache-2.0.
 - Монгол Улсын хилийн хэлбэр (`src/geo.js`): [Natural Earth](https://www.naturalearthdata.com/) 1:50m — public domain, хялбарчилсан.
+- Аймгийн хил, Хөвсгөл, Увс, Хар-Ус нуур (`src/three/map-data.js`, үүсгэх: `node tools/build-map.mjs`): [Natural Earth](https://www.naturalearthdata.com/) 1:10m — public domain, хялбарчилсан.
 - Фонт: Onest, Yeseva One, Noto Sans Mongolian — SIL Open Font License (`@fontsource`).
 
 ## Төрийн сүлд — нийтийн өмч

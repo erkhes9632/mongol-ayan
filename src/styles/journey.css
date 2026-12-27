@@ -11,6 +11,12 @@
   font: 600 var(--fs-16)/1.3 var(--font-body);
   color: var(--c-gold-300);
 }
+/* Дахин орсон хүн: «Өртөө 1/10…» гармагц ачаалалтын мөр шууд алга болно (бүдгэрэх зуур давхцдаг байсан) */
+.resume-note:not(:empty) + .load {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
 
 .j-stats {
   display: grid;

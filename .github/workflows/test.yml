@@ -3,6 +3,7 @@
 #   гараар (task = devices)                          → WebKit (iPhone Safari) ба таблет, гаргахын өмнө нэг удаа
 #   гараар (task = lighthouse)                       → Lighthouse, зөвхөн гараар
 #   гараар (task = shots)                            → дэлгэцийн зургууд (artifact), нүдээр шалгахад
+#   гараар (task = shots3d)                          → 3D өртөө бүрийн зураг (artifact)
 name: Test
 on:
   push:
@@ -12,7 +13,7 @@ on:
       task:
         description: Юу ажиллуулах
         type: choice
-        options: [test, devices, lighthouse, shots]
+        options: [test, devices, lighthouse, shots, shots3d]
         default: test
       compare:
         description: Lighthouse-д харьцуулах commit/tag (заавал биш)
@@ -53,6 +54,7 @@ jobs:
           - --project=chromium-laptop-full --shard=3/4
           - --project=chromium-laptop-full --shard=4/4
           - landing tour ui --project=chromium-phone-calm --project=chromium-android-calm
+          - landing tour ui --project=chromium-small-calm --project=chromium-landscape-calm
           - --project=cloud-3d
     steps:
       - uses: actions/checkout@v6
@@ -123,6 +125,51 @@ jobs:
           name: shots
           path: shots
           retention-days: 7
+
+  shots3d:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'shots3d' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          [
+            desk-a,
+            desk-b,
+            deskEn-a,
+            deskEn-b,
+            phone-a,
+            phone-b,
+            high-a,
+            high-b,
+            close-a,
+            close-b,
+            close-c,
+            hours-a,
+            hours-b,
+            hours-c,
+            budget-low,
+            budget-medium,
+          ]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --workers=1 --retries=0 --project=shots3d --grep "${{ matrix.part }}:"
+        env:
+          SHOTS: '1'
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: shots3d-${{ matrix.part }}
+          path: shots3d
+          retention-days: 30
 
   lighthouse:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'lighthouse' }}

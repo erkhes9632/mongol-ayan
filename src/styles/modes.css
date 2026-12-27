@@ -312,3 +312,17 @@ body.in-ger .s2-center {
 .act-box::-webkit-scrollbar-thumb:hover {
   background-color: var(--c-gold-500, #c9a24a);
 }
+
+/* 3D зогссон үеийн цонх: бусад бүх цонхны дээр */
+#lost {
+  z-index: var(--z-top);
+}
+#lost .menu-box {
+  width: min(440px, 100%);
+  display: grid;
+  gap: var(--sp-4);
+}
+#lost h2,
+#lost p {
+  margin: 0;
+}

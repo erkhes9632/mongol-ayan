@@ -10,6 +10,7 @@ test('өртөөний холбоос: шууд нээгдэнэ, буруу н�
   await expect(page.locator('#c-num')).toHaveText('02');
   await page.goBack(); // сайтаас гарахгүй: нүүр хуудас
   await expect(page.locator('#start')).toBeVisible();
+  await expect(page.locator('#start')).toBeEnabled(); // дахин ачаалж дуустал: дундуур нь «Урагш» дарвал Safari алгасдаг
   expect(station(page)).toBeNull();
   await page.goForward();
   await expect(page.locator('#c-num')).toHaveText('02');

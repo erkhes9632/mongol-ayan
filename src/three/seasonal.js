@@ -3,8 +3,8 @@
 // Бүгд хөнгөн: цөөн mesh, нэг материал, хөдөлгөөн нь зөвхөн харагдаж байх үед.
 import * as THREE from 'three';
 import { M, VC, cyl, info, animal, part, roughen, withDetail, person, buuz } from './models/index.js';
-import { smokeSprite, starSprite } from './sprites.js';
-import { flagTexture } from './soyombo.js';
+import { STAR, smokeSprite, starSprite } from './sprites.js';
+import { flagMaterial } from './flag.js';
 import { mergeRigid } from './merge.js';
 import { rng } from '../noise.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -137,9 +137,9 @@ function tsagaanSar() {
     g.add(b);
   }
   // Золгох: ахмад (+x тийш харна) гараа дээрээс, залуу (−x тийш) доороос тосож барина
-  const elder = person({ deel: '#5b3a52', belt: '#c49a3f', hat: 'loovuuz', pose: 'reachHigh' });
+  const elder = person({ deel: '#6b3a5e', outfit: 'winter', hat: 'loovuuz', hair: '#b9b4ac', pose: 'reachHigh' });
   elder.position.set(-0.45, 0, -0.95);
-  const young = person({ deel: '#2f4f6e', belt: '#b8873a', hat: 'yuuden', pose: 'reachLow' });
+  const young = person({ deel: '#2f5f8e', hat: 'janjin', pose: 'reachLow' });
   young.position.set(0.43, 0, -0.95);
   young.rotation.y = Math.PI;
   young.scale.setScalar(0.97);
@@ -333,17 +333,10 @@ function naadamFlags(updaters) {
   const geo = new THREE.PlaneGeometry(1.8, 0.9, 12, 2);
   geo.translate(0.9, 0, 0);
   const uT = { value: 0 };
-  const mat = new THREE.MeshStandardMaterial({ map: flagTexture(), side: THREE.DoubleSide, roughness: 0.95 });
-  mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uT = uT;
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uT;')
-      .replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nfloat ph = modelMatrix[3][0] * 0.7;\ntransformed.z += sin(position.x * 2.6 - uT * 4.5 + ph) * 0.13 * (position.x / 1.8);',
-      );
-  };
-  mat.customProgramCacheKey = () => 'naadamFlag';
+  const mat = flagMaterial({
+    extra: { uT },
+    wave: 'transformed.z += sin(position.x * 2.6 - uT * 4.5 + modelMatrix[3][0] * 0.7) * 0.13 * (position.x / 1.8);',
+  });
   const pole = M('#d9d4c8', { roughness: 0.6 });
   for (let i = 0; i < 7; i++) {
     const a = -0.9 + (i / 6) * 1.8;
@@ -554,10 +547,10 @@ export function buildSeasonal(scene, { land, stations, stationPos, tier, updater
     const top = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y + 0.45, (bb.min.z + bb.max.z) / 2);
     obj.worldToLocal(top);
     star.position.copy(top);
-    star.scale.setScalar(0.8);
-    star.userData.base = 0.8;
+    star.scale.setScalar(STAR);
+    star.userData.base = STAR;
     star.userData.baseY = top.y;
-    star.userData.amp = 0.08;
+    star.userData.amp = 0.03;
     obj.add(star);
     obj.userData.star = star;
     obj.visible = false;
@@ -570,7 +563,7 @@ export function buildSeasonal(scene, { land, stations, stationPos, tier, updater
     baby.scale.setScalar(0.5);
     baby.position.set(0.9, 0, 0.5);
     lamb.add(mother, baby);
-    addSecret(4, 'spring', mergeRigid(lamb), [3, 0.2, 3], 'season.springTheSeasonOfNewborn', 'season.inSpringHerdersWelcomeAnd');
+    addSecret(4, 'spring', mergeRigid(lamb), [0.2, 0.2, 4], 'season.springTheSeasonOfNewborn', 'season.inSpringHerdersWelcomeAnd');
   }
   addSecret(5, 'summer', khokhuur(models), [-3, 0.2, -4.5], 'season.summerTimeToFermentAirag', 'season.inSummerMaresAreMilked');
   {
@@ -579,7 +572,7 @@ export function buildSeasonal(scene, { land, stations, stationPos, tier, updater
     const h2 = haystack(0.65);
     h2.position.set(1.3, 0, 0.5);
     hs.add(h2);
-    addSecret(2, 'autumn', hs, [-3.2, 0.2, 4.5], 'season.autumnPreparingHay', 'season.inAutumnHerdersPrepareHay');
+    addSecret(2, 'autumn', hs, [-2.6, 0.2, 4.4], 'season.autumnPreparingHay', 'season.inAutumnHerdersPrepareHay');
   }
   addSecret(4, 'winter', pen(1.4), [-3.6, 0.2, 0.5], 'season.winterTheNineNines', 'season.fromTheWinterSolstice22');
   addSecret(5, 'winter', tsagaanSar(), [-4.3, 0.2, -3.4], 'ui.tsagaanSar', 'season.atTsagaanSarInThe', 'tsagaansar');

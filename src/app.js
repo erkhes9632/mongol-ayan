@@ -84,8 +84,8 @@ export function attachApp(view) {
       $('inside').classList.add('hidden');
       document.body.classList.remove('in-ger');
       app.card.classList.remove('hidden');
-      app.view.goTo(app.current);
       app.renderCard();
+      app.view.goTo(app.current); // карт бэлэн болсны дараа: 3D камер чөлөөтэй зайг нь хэмжинэ
       app.renderProgress();
       app.track();
     };

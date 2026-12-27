@@ -21,7 +21,7 @@ export function setupKeyboard(app) {
       app.closeTop();
       return;
     }
-    const overlayOpen = [...OVERLAYS, 'act'].some(isOpen);
+    const overlayOpen = [...OVERLAYS, 'act', 'lost'].some(isOpen);
     if (
       !$('intro').classList.contains('hidden') ||
       overlayOpen ||

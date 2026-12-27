@@ -1,42 +1,52 @@
 // Өртөө 8. Ястнууд: Монгол Улсын газрын зураг, бүс нутаг.
 import * as THREE from 'three';
+import { tr } from '../../i18n.js';
 import { geoToLocal } from '../../geo.js';
 import * as sfx from '../../audio.js';
+import { nameTag } from '../sprites.js';
 import { updaters } from '../effects.js';
-import { M, box, cyl, info, mongoliaMap, sph } from '../models/index.js';
+import { M, MAP_TOP, box, cone, info, mongoliaMap, sph } from '../models/index.js';
+
+const BASE = 0.8;
+// [нэр, тайлбар, урт, өргөрөг, өнгө, шошго]. Байрлал нь тухайн ястны голлон амьдардаг нутгийн ойролцоо цэг.
+const PINS = [
+  ['act.khalkh', 'world.theLargestGroupTheyLive', 104, 47, '#b3352b'],
+  ['act.peoplesOfWesternMongolia', 'world.dorvodBayadZakhchinTorguudOold', 92.6, 47.2, '#c98a2e', 'world.westernMongolia'],
+  ['world.kazakh', 'world.ofTurkicOriginTheyLive', 89.5, 48.5, '#2f7d70'],
+  ['world.tsaatanDarkhad', 'world.theyHerdReindeerInThe', 99.3, 51.1, '#6b4a94'],
+  ['act.buryat', 'world.theyLiveInTheNorth', 109.6, 48.8, '#2f5fa0'],
+  ['world.bargaUzemchin', 'world.theyLiveInDornodAnd', 115.6, 47.3, '#c0622e'],
+  ['act.dariganga', 'world.theyLiveInTheSouth', 113.6, 45.7, '#8a2f4f'],
+  ['world.khotgoid', 'world.theyLiveInKhovsgolAnd', 97.8, 49.1, '#3a8296'],
+];
 
 export function build(g) {
-  g.add(box(18, 0.6, 9, M('#5a4330', { roughness: 0.55 }), 0, 0.5, 0));
+  g.add(box(17.6, 0.3, 9, M('#7d5530', { roughness: 0.6 }), 0, BASE - 0.15, 0));
+  g.add(box(17.0, 0.55, 8.4, M('#573a20', { roughness: 0.65 }), 0, 0.3, 0));
   const map = mongoliaMap();
-  map.position.y = 0.8;
+  map.position.y = BASE;
   info(map, 'world.mongolia', 'world.mongoliaText');
   g.add(map);
-  const pins = [
-    ['act.khalkh', 'world.theLargestGroupTheyLive', 104, 47, '#9a3a30'],
-    ['act.peoplesOfWesternMongolia', 'world.dorvodBayadZakhchinTorguudOold', 92, 48.6, '#b07a3e'],
-    ['world.kazakh', 'world.ofTurkicOriginTheyLive', 89.3, 48.4, '#3f6e66'],
-    ['world.tsaatanDarkhad', 'world.theyHerdReindeerInThe', 99.5, 50.8, '#5e4a72'],
-    ['act.buryat', 'world.theyLiveInTheNorth', 108, 49.6, '#3e5a7e'],
-    ['world.bargaUzemchin', 'world.theyLiveInDornodAnd', 115, 47.3, '#a8743a'],
-    ['act.dariganga', 'world.theyLiveInTheSouth', 113.8, 45.3, '#7e3430'],
-    ['world.khotgoid', 'world.theyLiveInKhovsgolAnd', 97.5, 49.2, '#4f7c86'],
-  ];
-  pins.forEach(([name, text, lon, lat, c], i) => {
+  const y0 = BASE + MAP_TOP;
+  PINS.forEach(([name, text, lon, lat, color, short]) => {
     const [x, z] = geoToLocal(lon, lat);
     const p = new THREE.Group();
-    p.add(cyl(0.04, 0.04, 1.4, M('#2b2826', { metalness: 0.6, roughness: 0.4 }), 0, 0.7, 0, 8));
-    p.add(sph(0.3, M(c, { roughness: 0.35 }), 0, 1.5, 0, 16));
-    p.position.set(x, 1.45, z);
+    const mat = M(color, { roughness: 0.35 });
+    const tip = cone(0.13, 0.42, mat, 0, 0.21, 0, 16);
+    tip.rotation.x = Math.PI;
+    p.add(tip, sph(0.2, mat, 0, 0.5, 0, 16));
+    const tag = nameTag(tr(short ?? name), 0.42);
+    tag.position.y = 1.0;
+    p.add(tag);
+    p.position.set(x, y0, z);
     info(p, name, text, () => {
       p.userData.b = 0.6;
       sfx.playClick();
     });
-    updaters.push((dt, t) => {
-      p.position.y = 1.45 + Math.sin(t * 2 + i) * 0.12;
-      if (p.userData.b > 0) {
-        p.userData.b -= dt;
-        p.scale.setScalar(1 + Math.sin(p.userData.b * 15) * 0.2);
-      }
+    updaters.push((dt) => {
+      if (!(p.userData.b > 0)) return;
+      p.userData.b = Math.max(0, p.userData.b - dt);
+      p.position.y = y0 + Math.abs(Math.sin(p.userData.b * 10.5)) * 0.35;
     });
     g.add(p);
   });

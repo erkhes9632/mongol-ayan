@@ -78,13 +78,12 @@
   <canvas id="scene"></canvas>
 
   <!-- 2D хувилбарын тайз (WebGL ажиллахгүй үед) -->
-  <div id="stage2d" class="hidden" aria-hidden="true">
-    <div class="s2-hills"></div>
+  <div id="stage2d" class="hidden">
+    <div class="s2-hills" aria-hidden="true"></div>
     <div class="s2-center">
-      <div class="s2-icon" id="s2-icon"></div>
-      <div class="s2-num" id="s2-num"></div>
-      <div class="s2-title" id="s2-title"></div>
-      <div class="s2-sub" id="s2-sub"></div>
+      <div class="s2-scene" id="s2-scene" role="group"></div>
+      <div class="s2-title" id="s2-title" aria-hidden="true"></div>
+      <div class="s2-sub" id="s2-sub" aria-hidden="true"></div>
     </div>
   </div>
 
@@ -212,6 +211,15 @@
 
   <!-- Мэдээллийн жижиг цонх -->
   <div id="toast" class="hidden" role="status"><b id="t-title"></b><span id="t-text"></span></div>
+
+  <!-- 3D явцын дунд зогсвол (WebGL context алдагдах): сэргэвэл өөрөө хаагдана -->
+  <div id="lost" class="overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="lost-h" aria-describedby="lost-t">
+    <div class="menu-box">
+      <h2 id="lost-h">3D график зогслоо</h2>
+      <p id="lost-t">Төхөөрөмжийн санах ой дүүрсэн байж магадгүй. Өртөө, явц чинь хадгалагдсан: 2D-ээр яг эндээс үргэлжлүүлж болно.</p>
+      <button id="lost-2d" class="btn btn-primary">2D-ээр үргэлжлүүлэх</button>
+    </div>
+  </div>
 
   <!-- Гар оролцоо (actions.js) -->
   <div id="act" class="overlay act hidden" role="dialog" aria-modal="true" aria-labelledby="act-h">

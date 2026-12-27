@@ -102,6 +102,8 @@ export function createSky(renderer, scene) {
     'gl_FragColor = vec4( retColor, 1.0 );',
     /* glsl */ `
       float above = max(direction.y, 0.0);
+      // Өдрийн тэнгэр: дээшлэх тусам гүн хөх (Preetham дангаараа цайвар, цагаан болж хувирдаг)
+      retColor *= mix(vec3(1.0), vec3(0.5, 0.72, 1.02), smoothstep(0.02, 0.55, above) * (1.0 - uNight));
       // Үүлэрхэг үед тэнгэр саарал, бүдэг
       float lum = dot(retColor, vec3(0.3, 0.55, 0.15));
       retColor = mix(retColor, vec3(lum) * vec3(0.92, 0.96, 1.02) * 0.75, uOvercast);
@@ -240,7 +242,7 @@ export function createSky(renderer, scene) {
     hemi.color.copy(s.haze).lerp(HEMI_SKY, 0.5);
     hemi.groundColor.set('#6b5f45').lerp(HEMI_NIGHT, s.night);
     // Бүрэнхий: нар тэнгэрийн хаяанд ойр үед тэнгэрийн гэрэл (hemi) хүчтэй — үүр, нар жаргах үе харанхуй биш
-    const twilight = THREE.MathUtils.smoothstep(-s.elevation, -14, 0) * (1 - s.night * 0.6);
+    const twilight = THREE.MathUtils.smoothstep(-s.elevation, -24, 0) * (1 - s.night * 0.6);
     hemi.intensity = THREE.MathUtils.lerp(0.25, 0.55, s.night) + s.overcast * 0.25 + twilight * 0.55;
     aim(aimAt);
   }
@@ -252,6 +254,13 @@ export function createSky(renderer, scene) {
     envRT = pmrem.fromScene(skyScene, 0, 1, 8000);
     scene.add(sky);
     scene.environment = envRT.texture;
+  }
+
+  /** GPU context унах үед: хуучин орчны гэрлийг тэр даруй чөлөөлнө (сэргэсний дараа устгавал өөр context-ийнх болно) */
+  function dropEnv() {
+    envRT?.dispose();
+    envRT = null;
+    scene.environment = null;
   }
 
   /** Сүүдрийн камерыг тухайн цэг рүү чиглүүлнэ (өртөө бүр дээр нарийн сүүдэр) */
@@ -276,6 +285,7 @@ export function createSky(renderer, scene) {
     apply,
     horizon,
     refreshEnv,
+    dropEnv,
     aim,
     setCloudDetail,
     update: (t) => {

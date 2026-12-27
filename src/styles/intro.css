@@ -399,6 +399,14 @@ html.no-intro-anim .intro .mongol-v {
   text-transform: uppercase;
   color: var(--c-gold-300);
 }
+/* Цастай толгод цайвар: тоонуудын ард зөөлөн бараан дэвсгэр */
+@media (min-width: 761px) {
+  :root[data-season='winter'] .intro-stats {
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: 16px;
+    background: rgba(8, 29, 54, 0.78);
+  }
+}
 
 /* Эхлүүлэх: камер тал руу нисэж орох мэт */
 .intro.launch .intro-copy,

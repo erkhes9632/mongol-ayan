@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { SEASON_LAND } from './terrain.js';
 import { envFx } from './effects.js';
+import { setFlagLight } from './flag.js';
 import { uObjSnow, patchMaterials } from './matkit.js';
 
 const DUR = 2.5;
@@ -43,7 +44,12 @@ function target(env, tierName) {
     cloud: { clear: 0.57, rain: 0.28, snow: 0.33, storm: 0.22, dust: 0.62 }[w],
     rainbow: s === 'summer' && w === 'rain' && el > 3 && el < 42 ? 1 : 0,
     // Шөнө, нар жаргах үед өндөр (алтан цаг), цасанд бага (цас гэрэл ойлгоно)
-    exposure: lerp(0.5, 1.1, night) + overcast * 0.08 + sstep(el, 16, 2) * (1 - night) * 0.24 - (s === 'winter' ? 0.06 : 0),
+    exposure:
+      lerp(0.36, 1.1, night) +
+      overcast * 0.08 +
+      sstep(el, 16, 2) * (1 - night) * 0.24 +
+      sstep(-el, -4, 3) * (1 - night) * 1.1 -
+      (s === 'winter' ? 0.03 : 0),
     envInt: lerp(1, 2.2, night) + sstep(-el, -12, 0) * (1 - night) * 0.9, // бүрэнхийд тэнгэрийн тусгал хүчтэй
     fogMul: { clear: 1, rain: 5, snow: 6, storm: 24, dust: 20 }[w], // шуурганд ойрын зай ч бүдгэрнэ
     dust: w === 'dust' ? 1 : 0,
@@ -105,6 +111,7 @@ export function createAtmos({ renderer, scene, sky, world, seasonal, weather, pr
       moonDir: p.moon,
     });
     renderer.toneMappingExposure = p.exposure;
+    setFlagLight(p.exposure, p.night);
     if (p.dust > 0.001) {
       // Шороон шуурга: нар бүдэг, шаргал
       sky.sun.color.lerp(DUST_SUN, 0.6 * p.dust);

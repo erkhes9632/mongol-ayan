@@ -7,8 +7,8 @@ export const GradeShader = {
   uniforms: {
     tDiffuse: { value: null },
     uExposure: { value: 0.5 },
-    uSat: { value: 0.86 },
-    uContrast: { value: 0.2 },
+    uSat: { value: 0.98 },
+    uContrast: { value: 0.28 },
     uShadowTint: { value: new THREE.Vector3(-0.012, 0.002, 0.02) },
     uHighTint: { value: new THREE.Vector3(0.02, 0.008, -0.018) },
     uVignette: { value: 0.24 },
@@ -48,6 +48,53 @@ export const GradeShader = {
       gl_FragColor = vec4(c, 1.0);
     }`,
 };
+
+// ---------- Урвуу засвар ----------
+// Дэлгэц дээр яг тодорхой өнгө гаргахад (далбаа): GradeShader-ийн алхам бүрийг эсрэгээр нь.
+const ACES_IN = new THREE.Matrix3().set(0.59719, 0.35458, 0.04823, 0.076, 0.90834, 0.01566, 0.0284, 0.13383, 0.83777).invert();
+const ACES_OUT = new THREE.Matrix3().set(1.60475, -0.53108, -0.07367, -0.10208, 1.10813, -0.00605, -0.00327, -0.07276, 1.07602).invert();
+const LUMA = new THREE.Vector3(0.2126, 0.7152, 0.0722);
+const { smoothstep, lerp, clamp } = THREE.MathUtils;
+const v = new THREE.Vector3();
+
+/** target (linear) өнгө засварын дараа гарахаар эх утгыг out-д бичнэ */
+export function ungrade(target, exposure, out) {
+  const U = GradeShader.uniforms;
+  // S-муруй: нэгэн хэвийн өсдөг тул хагаслан хайна
+  const uncurve = (y) => {
+    let lo = 0,
+      hi = 1;
+    for (let i = 0; i < 20; i++) {
+      const x = (lo + hi) / 2;
+      if (lerp(x, x * x * (3 - 2 * x), U.uContrast.value) < y) lo = x;
+      else hi = x;
+    }
+    return lo;
+  };
+  const srgb = target.clone().convertLinearToSRGB();
+  const c = new THREE.Color(uncurve(srgb.r), uncurve(srgb.g), uncurve(srgb.b)).convertSRGBToLinear();
+  // Split-toning нь тодролоос (l) хамаардаг: хэд давтахад тогтоно
+  let l = LUMA.dot(v.set(c.r, c.g, c.b));
+  for (let i = 0; i < 6; i++) {
+    v.set(c.r, c.g, c.b)
+      .addScaledVector(U.uShadowTint.value, smoothstep(l, 0, 0.45) - 1)
+      .addScaledVector(U.uHighTint.value, -smoothstep(l, 0.35, 1));
+    l = LUMA.dot(v);
+  }
+  v.subScalar(l).divideScalar(U.uSat.value).addScalar(l).max(new THREE.Vector3()).applyMatrix3(ACES_OUT);
+  // RRT муруйн урвуу (квадрат тэгшитгэл)
+  const unRRT = (raw) => {
+    const y = clamp(raw, 0, 0.97);
+    const a = 1 - 0.983729 * y,
+      b = 0.0245786 - 0.432951 * y,
+      k = -0.000090537 - 0.238081 * y;
+    return (-b + Math.sqrt(b * b - 4 * a * k)) / (2 * a);
+  };
+  v.set(unRRT(v.x), unRRT(v.y), unRRT(v.z))
+    .applyMatrix3(ACES_IN)
+    .multiplyScalar(0.6 / exposure);
+  return out.setRGB(v.x, v.y, v.z);
+}
 
 /**
  * Бага/Дунд түвшний grading: post pass-гүйгээр, материал бүрийн tone mapping-ийн дотор

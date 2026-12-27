@@ -60,6 +60,8 @@ export function labelSprite(n, title) {
 
 // Нээлтийн тэмдэг: жижиг гялбаа (тоглоомын шар од биш) — алтлаг цэг + нарийн 4 туяа
 let starTex;
+/** Гялбааны хэмжээ (м) */
+export const STAR = 0.42;
 export function starSprite() {
   if (!starTex) {
     const c = document.createElement('canvas');
@@ -130,25 +132,28 @@ export function smokeSprite() {
   );
 }
 
-// Энгийн бичигтэй шошго
-export function textSprite(text, { bg = 'rgba(20,30,45,.85)', color = '#fff', size = 44 } = {}) {
+/** Объектын нэрийн шошго: бараан шил, цайвар бичиг. h — ертөнцийн өндөр (м) */
+export function nameTag(text, h = 0.24, { bg = 'rgba(12,22,34,.86)' } = {}) {
   const c = document.createElement('canvas');
   const g = c.getContext('2d');
-  g.font = `800 ${size}px ${FONT}`;
-  const w = Math.ceil(g.measureText(text).width + 40);
-  c.width = w;
-  c.height = size + 30;
-  g.font = `800 ${size}px ${FONT}`;
+  const font = `600 40px 'Onest Variable', ${FONT}`;
+  g.font = font;
+  c.width = Math.ceil(g.measureText(text).width + 48);
+  c.height = 72;
+  g.font = font;
   g.fillStyle = bg;
-  roundRect(g, 0, 0, w, c.height, c.height / 2);
+  roundRect(g, 1, 1, c.width - 2, c.height - 2, 14);
   g.fill();
-  g.fillStyle = color;
+  g.fillStyle = '#f6efe0';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(text, w / 2, c.height / 2 + 2);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: toTexture(c), transparent: true, depthWrite: false, depthTest: false }));
-  s.scale.set((w / c.height) * 0.6, 0.6, 1);
-  s.renderOrder = 11;
+  g.fillText(text, c.width / 2, c.height / 2 + 2);
+  const s = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: toTexture(c), transparent: true, depthWrite: false, toneMapped: false, fog: false }),
+  );
+  s.scale.set((c.width / c.height) * h, h, 1);
+  s.renderOrder = 8;
+  s.userData.tag = h; // scene3d.js: холоос ч уншигдахаар томруулна
   return s;
 }
 

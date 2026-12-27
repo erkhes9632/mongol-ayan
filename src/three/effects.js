@@ -9,9 +9,9 @@ export const updaters = [];
 export const envFx = { smoke: 1 };
 
 // Утаа: зөөлөн бөөмс дээшилж, тэлж, салхинд хазайж уусна
-export function addSmoke(parent, at, strength = 1) {
+/** N — бөөмсийн тоо (бүр 1 draw call), size — хэмжээ (идээний уур жижиг) */
+export function addSmoke(parent, at, strength = 1, { n: N = 9, size = 1 } = {}) {
   const puffs = [];
-  const N = 9;
   for (let i = 0; i < N; i++) {
     const p = smokeSprite();
     p.material = p.material.clone();
@@ -21,8 +21,12 @@ export function addSmoke(parent, at, strength = 1) {
   updaters.push((dt, t) =>
     puffs.forEach((p, i) => {
       const k = (t * 0.12 + i / N) % 1;
-      p.position.set(at.x + k * k * 2.2 + Math.sin(k * 5 + i) * 0.15, at.y + k * 4.2, at.z + Math.sin(k * 3 + i * 2) * 0.2);
-      p.scale.setScalar(0.35 + k * 2.4);
+      p.position.set(
+        at.x + (k * k * 2.2 + Math.sin(k * 5 + i) * 0.15) * size,
+        at.y + k * 4.2 * size,
+        at.z + Math.sin(k * 3 + i * 2) * 0.2 * size,
+      );
+      p.scale.setScalar((0.35 + k * 2.4) * size);
       p.material.opacity = Math.min(0.85, Math.sin(Math.PI * Math.min(1, k * 1.15)) * 0.42 * strength * envFx.smoke);
       p.material.rotation = i + k;
     }),

@@ -11,14 +11,16 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { setKit } from './matkit.js';
 
 const matCache = new Map();
+/** Ойролцоо барзгаржилтыг нэгтгэнэ (0.25 алхам): нүдэнд ялгаагүй, draw call цөөн */
+const rough = (m) => Math.round(m.roughness * 4) / 4;
 function bakedMaterial(src) {
-  const key = [src.roughness, src.metalness, src.flatShading, src.side].join('|');
+  const key = [rough(src), src.metalness, src.flatShading, src.side].join('|');
   if (!matCache.has(key)) {
     matCache.set(
       key,
       new THREE.MeshStandardMaterial({
         vertexColors: true,
-        roughness: src.roughness,
+        roughness: rough(src),
         metalness: src.metalness,
         flatShading: src.flatShading,
         side: src.side,
@@ -33,16 +35,7 @@ const isBoundary = (o) => o.isSprite || o.userData.info || o.userData.dynamic ||
 function mergeable(o) {
   if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.name || o.children.length) return false;
   const m = o.material;
-  return (
-    m &&
-    m.isMeshStandardMaterial &&
-    !m.map &&
-    !m.alphaMap &&
-    !m.transparent &&
-    !m.vertexColors &&
-    m.emissive.getHex() === 0 &&
-    !o.userData.noMerge
-  );
+  return m && m.isMeshStandardMaterial && !m.map && !m.alphaMap && !m.transparent && m.emissive.getHex() === 0 && !o.userData.noMerge;
 }
 
 /** root-ийн хөдөлгөөнгүй үр садыг нийлүүлнэ. Хил бүрт өөрийгөө давтан дуудна. */
@@ -59,14 +52,9 @@ export function mergeRigid(root) {
         continue;
       }
       if (mergeable(c)) {
-        const key = [
-          c.material.roughness,
-          c.material.metalness,
-          c.material.flatShading,
-          c.material.side,
-          c.castShadow,
-          c.receiveShadow,
-        ].join('|');
+        const key = [rough(c.material), c.material.metalness, c.material.flatShading, c.material.side, c.castShadow, c.receiveShadow].join(
+          '|',
+        );
         if (!buckets.has(key)) buckets.set(key, []);
         buckets.get(key).push(c);
       } else {
@@ -86,16 +74,18 @@ export function mergeRigid(root) {
       out.setAttribute('normal', g.attributes.normal);
       const n = g.attributes.position.count,
         col = new Float32Array(n * 3),
-        c = m.material.color;
+        c = m.material.color,
+        own = m.material.vertexColors && g.attributes.color; // өөрийн vertex өнгөтэй загвар (бууз г.м.)
       for (let i = 0; i < n; i++) {
-        col[i * 3] = c.r;
-        col[i * 3 + 1] = c.g;
-        col[i * 3 + 2] = c.b;
+        col[i * 3] = c.r * (own ? own.getX(i) : 1);
+        col[i * 3 + 1] = c.g * (own ? own.getY(i) : 1);
+        col[i * 3 + 2] = c.b * (own ? own.getZ(i) : 1);
       }
       out.setAttribute('color', new THREE.BufferAttribute(col, 3));
       out.setAttribute(
         'aKit',
-        g.attributes.aKit || setKit(new THREE.BufferGeometry().setAttribute('position', g.attributes.position), c).attributes.aKit,
+        g.attributes.aKit ||
+          setKit(new THREE.BufferGeometry().setAttribute('position', g.attributes.position), c, own ? 'none' : undefined).attributes.aKit,
       );
       g.dispose();
       return out;

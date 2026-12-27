@@ -13,15 +13,17 @@ export function soyomboTexture(color = '#f5c518') {
   return t;
 }
 
-export function flagTexture() {
+let flagMask = null;
+/** Далбааны хэсгүүдийн маск: улаан → R, алтан Соёмбо → G, хөх → B (өнгийг нь flag.js өгнө) */
+export function flagMaskTexture() {
+  if (flagMask) return flagMask;
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 256;
-  const g = c.getContext('2d');
-  drawFlag(g, 512);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+  c.width = 1024;
+  c.height = 512;
+  drawFlag(c.getContext('2d'), c.width, { red: '#f00', gold: '#0f0', blue: '#00f' });
+  flagMask = new THREE.CanvasTexture(c);
+  flagMask.anisotropy = 4;
+  return flagMask;
 }
 
 /** Сүлдний зургийн өргөн/өндөр (state-emblem.svg viewBox) */
