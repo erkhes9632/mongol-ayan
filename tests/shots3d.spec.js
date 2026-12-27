@@ -80,6 +80,29 @@ for (const [name, opts] of Object.entries({
     });
 }
 
+// GPU-ийн зардал: өртөө бүрийн зурах дуудлага, гурвалжин — энэ хувилбар ба гарсан сайт (4.10). Зөвхөн хэмжээд хэвлэнэ
+for (const tier of ['low', 'medium'])
+  test(`budget-${tier}: GPU зардал`, async ({ browser }) => {
+    const rows = {};
+    for (const [name, base] of [
+      ['old', 'https://mongolayan.xyz'],
+      ['new', test.info().project.use.baseURL],
+    ]) {
+      const ctx = await browser.newContext({ viewport: PHONE, isMobile: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
+      const page = await ctx.newPage();
+      await page.addInitScript((t) => localStorage.setItem('mongol-ayan-quality', t), tier);
+      for (const id of IDS) {
+        await page.goto(`${base}/?3d&debug&station=${id}&${DAY}`);
+        await page.waitForSelector('#card:not(.hidden)', { timeout: 180_000 });
+        await page.waitForTimeout(6000);
+        const { calls, triangles } = await page.evaluate(() => ({ ...window.__ayan.renderer.info.render }));
+        (rows[id] ??= {})[name] = `${calls} / ${Math.round(triangles / 1000)}k`;
+      }
+      await ctx.close();
+    }
+    console.log(tier, JSON.stringify(rows));
+  });
+
 const CLOSE = [
   [0, 'flag', [-1.5, 5, 6], [-1.5, 6, -1]],
   [3, 'people', [0, 1.7, 4.2], [0, 1.1, -1]],
