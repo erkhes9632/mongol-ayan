@@ -39,7 +39,7 @@ npx playwright test --project='3d-*'                 # зөвхөн 3D (GPU, Goo
 BASE_URL=https://… npx playwright test               # байршуулсан хаягийг шалгах
 ```
 
-- 4 дэлгэц (375, 768, 1280, 1920) × Chromium, WebKit × `full` (дуутай) / `calm` (дуугүй, багасгасан хөдөлгөөн).
+- 7 дэлгэц (320×568-аас 1920×1080, хэвтээ утас 844×390 орно) × Chromium, WebKit × `full` (дуутай) / `calm` (дуугүй, багасгасан хөдөлгөөн).
 - Тест бүр консолын алдаа/анхааруулга, бүтэлгүй хүсэлт гарвал унана (`tests/fixtures.js`). Дэлгэц бүрийг хальсалт, давхцал, 44 px-ээс жижиг товч, 14 px-ээс жижиг текст, axe хүртээмжээр шалгана (`tests/audit.js`).
 
 ### GitHub Actions (`.github/workflows/test.yml`)

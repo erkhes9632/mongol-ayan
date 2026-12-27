@@ -92,7 +92,8 @@ export default {
   'ui.beginThe2dJourney': 'Begin the 2D journey',
   'ui.downloadingThe3dEngine': 'Downloading the 3D engine…',
   'ui.n3dGraphicsStopped': '3D graphics stopped',
-  'ui.yourDeviceMayBeOut': 'Your device may be out of graphics memory. Reload the page or use the 2D version (?2d).',
+  'ui.yourDeviceMayBeOut':
+    'Your device may be out of graphics memory. Your station and progress are saved: you can carry on from here in 2D.',
   'ui.n3dMayRunSlowlyOn': '3D may run slowly on your device. If it stutters, choose the 2D version.',
   'ui.shagaiAB': 'Shagai: {a} / {b}',
   'ui.allFound': 'all found',
@@ -183,6 +184,7 @@ export default {
   'ui.mixingTheColours': 'Mixing the colours…',
   'ui.graphics': 'Graphics',
   'ui.qualitySetToQR': 'Quality set to “{q}”{r} to keep things smooth.',
+  'ui.continueIn2d': 'Continue in 2D',
   'ui.graphicsRestored': 'Graphics restored.',
   'ui.manual': 'manual',
   'ui.autoCalibrating': 'Auto · calibrating',

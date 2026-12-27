@@ -85,3 +85,23 @@ test('3D: чанарын гурван түвшин, тойм зураг, зур�
   await page.click('#pb-save');
   expect((await dl).suggestedFilename()).toBe('mongol-ayan-postcard.png');
 });
+
+test('3D зогсоход: өртөө, явц хэвээр, нэг товшилтоор 2D', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('mongol-ayan-quality', 'low');
+    localStorage.setItem('mongol-ayan-sound', '0');
+  });
+  await page.goto('/?3d&debug&station=animals&season=summer&hour=14&weather=clear');
+  await expect(page.locator('#c-num')).toHaveText('05', { timeout: 180_000 });
+  await expect(page.locator('#card')).toBeVisible({ timeout: 60_000 });
+  const visited = await page.evaluate(() => localStorage.getItem('mongol-ayan-visited'));
+  await page.evaluate(() => (window.lose = window.__ayan.renderer.getContext().getExtension('WEBGL_lose_context')).loseContext());
+  await expect(page.locator('#lost')).toBeVisible();
+  await page.evaluate(() => window.lose.restoreContext()); // өөрөө сэргэвэл хаагдана
+  await expect(page.locator('#lost')).toBeHidden({ timeout: 60_000 });
+  await page.evaluate(() => window.lose.loseContext());
+  await page.click('#lost-2d');
+  await expect(page.locator('body')).toHaveClass(/mode-2d/, { timeout: 60_000 });
+  await expect(page.locator('#c-num')).toHaveText('05');
+  expect(await page.evaluate(() => localStorage.getItem('mongol-ayan-visited'))).toBe(visited);
+});

@@ -1,4 +1,4 @@
-// Playwright тохиргоо. Матриц: 5 дэлгэц × (Chromium, WebKit) × 2 горим = 20 төсөл (2D) + 3D төслүүд.
+// Playwright тохиргоо. Матриц: 7 дэлгэц × (Chromium, WebKit) × 2 горим = 28 төсөл (2D) + 3D төслүүд.
 //   full  — дуутай, бүтэн хөдөлгөөнтэй      calm — дуугүй, хөдөлгөөн багасгасан
 // BASE_URL өгвөл тэр хаягийг (preview, production) шалгана; үгүй бол dist/-ийг vite preview-ээр асаана.
 // 3d-* төслүүдэд GPU хэрэгтэй тул CI дээр ажиллахгүй; оронд нь cloud-3d (программ хангамжаар зурна, удаан) — README «Тест».
@@ -6,14 +6,22 @@ import { defineConfig } from '@playwright/test';
 
 const BASE_URL = process.env.BASE_URL;
 const PORT = 4173;
-const SIZES = { phone: [390, 844], android: [412, 915], tablet: [768, 1024], laptop: [1280, 800], desktop: [1920, 1080] };
+const SIZES = {
+  small: [320, 568],
+  landscape: [844, 390],
+  phone: [390, 844],
+  android: [412, 915],
+  tablet: [768, 1024],
+  laptop: [1280, 800],
+  desktop: [1920, 1080],
+};
 const GPU = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
 
 const SOFTWARE_GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
 const projects = [];
 for (const [size, [width, height]] of Object.entries(SIZES)) {
-  const touch = ['phone', 'android', 'tablet'].includes(size);
+  const touch = ['small', 'landscape', 'phone', 'android', 'tablet'].includes(size);
   for (const browserName of ['chromium', 'webkit']) {
     const device = { browserName, viewport: { width, height }, hasTouch: touch, isMobile: touch };
     for (const flavour of ['full', 'calm']) {

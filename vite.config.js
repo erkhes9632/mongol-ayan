@@ -32,8 +32,8 @@ function serviceWorker() {
     apply: 'build',
     writeBundle({ dir }) {
       const assets = fs.readdirSync(path.join(dir, 'assets')).map((f) => `/assets/${f}`);
-      // 2D-д хэрэгтэй бүхэн: 3D хэсэг, хуучин .woff, ашигладаггүй бичгийн фонтоос бусад
-      const shell = assets.filter((f) => !/(scene3d|post|interior|state-emblem)-|\.woff$|vietnamese|latin-ext|math|symbols/.test(f));
+      // 2D-д хэрэгтэй бүхэн: 3D хэсэг, ховор үсгийн фонтоос бусад
+      const shell = assets.filter((f) => !/(scene3d|post|interior|state-emblem)-|latin-ext/.test(f));
       const media = ['sfx', 'tex', 'models', 'basis'].flatMap((d) =>
         fs.readdirSync(path.join(dir, d)).map((f) => `${d}/${f}:${hash(fs.readFileSync(path.join(dir, d, f)))}`),
       );
@@ -46,6 +46,37 @@ function serviceWorker() {
         .replace('__SHELL_FILES__', JSON.stringify(files))
         .replace('__ASSET_FILES__', JSON.stringify(assets));
       fs.writeFileSync(path.join(dir, 'sw.js'), code);
+    },
+  };
+}
+
+/** dist/_headers: CSP-д HTML доторх скриптийн hash-ийг оруулна. Локал preview ижил толгойг өгдөг тул тест CSP зөрчлийг барина */
+function headers() {
+  const read = () => fs.readFileSync('dist/_headers', 'utf8');
+  return {
+    name: 'headers',
+    writeBundle({ dir }) {
+      const inline = new Set();
+      for (const f of ['index.html', 'en/index.html', '404.html'])
+        for (const [, code] of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g))
+          inline.add(`'sha256-${createHash('sha256').update(code).digest('base64')}'`);
+      const file = path.join(dir, '_headers');
+      fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(' __INLINE_SCRIPTS__;', `${[...inline].map((h) => ` ${h}`).join('')};`));
+    },
+    configurePreviewServer(server) {
+      const all = read().split('\n/*\n')[1].trim().split('\n');
+      const list = all
+        .map((l) =>
+          l
+            .trim()
+            .match(/^([\w-]+): (.*)$/)
+            .slice(1),
+        )
+        .filter(([k]) => k !== 'Strict-Transport-Security');
+      server.middlewares.use((req, res, next) => {
+        for (const [k, v] of list) res.setHeader(k, v);
+        next();
+      });
     },
   };
 }
@@ -85,5 +116,5 @@ export default defineConfig({
     chunkSizeWarningLimit: 1100,
     rollupOptions: { input: ['index.html', '404.html'] },
   },
-  plugins: [english(), serviceWorker(), notFoundPage()],
+  plugins: [english(), serviceWorker(), headers(), notFoundPage()],
 });

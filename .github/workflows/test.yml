@@ -54,6 +54,7 @@ jobs:
           - --project=chromium-laptop-full --shard=3/4
           - --project=chromium-laptop-full --shard=4/4
           - landing tour ui --project=chromium-phone-calm --project=chromium-android-calm
+          - landing tour ui --project=chromium-small-calm --project=chromium-landscape-calm
           - --project=cloud-3d
     steps:
       - uses: actions/checkout@v6

@@ -181,7 +181,10 @@ async function start3D(support) {
       onStation: (i) => app?.onStation(i),
       onItem: (inf, owner, ev) => app?.onItem(inf, owner, ev),
       onProgress: setProgress,
-      onContextLost: () => ui.toast('ui.n3dGraphicsStopped', 'ui.yourDeviceMayBeOut'),
+      onContextLost: (lost) => {
+        $('lost').classList.toggle('hidden', !lost);
+        if (lost) $('lost-2d').focus();
+      },
     });
     app = attachApp(view);
   } catch (err) {
@@ -196,7 +199,8 @@ async function start3D(support) {
   ready(app);
 }
 
-$('start-2d').onclick = () => {
+// Өртөө хаягт (?station=), явц localStorage-д байгаа тул 2D яг тэр газраас үргэлжилнэ
+$('start-2d').onclick = $('lost-2d').onclick = () => {
   switchTo('2d');
 };
 

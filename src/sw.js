@@ -6,11 +6,14 @@ const MEDIA = `media-${__MEDIA_VERSION__}`; // public/ — дуу, тексту�
 const SHELL_FILES = __SHELL_FILES__;
 const CURRENT = new Set(__ASSET_FILES__);
 
+// public/-ийн файлын нэрэнд hash байхгүй: хөтчийн кэшээс хуучин хувилбарыг хадгалахгүйн тулд серверээс баталгаажуулна
+const fresh = (path) => (path.startsWith('/assets/') ? path : new Request(path, { cache: 'no-cache' }));
+
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches
       .open(SHELL)
-      .then((c) => c.addAll(SHELL_FILES))
+      .then((c) => c.addAll(SHELL_FILES.map(fresh)))
       .then(() => self.skipWaiting()),
   );
 });
@@ -35,7 +38,7 @@ self.addEventListener('message', (e) => {
       paths.map(async ({ pathname }) => {
         const store = storeFor(pathname);
         if (!store || (await caches.match(pathname))) return;
-        await (await caches.open(store)).add(pathname).catch(() => {});
+        await (await caches.open(store)).add(fresh(pathname)).catch(() => {});
       }),
     ),
   );
@@ -55,7 +58,7 @@ self.addEventListener('fetch', (e) => {
     (async () => {
       const hit = await caches.match(url.pathname);
       if (hit) return hit;
-      const res = await fetch(request);
+      const res = await fetch(store === MEDIA ? fresh(url.pathname) : request);
       if (store && res.status === 200) {
         const copy = res.clone();
         e.waitUntil(caches.open(store).then((c) => c.put(url.pathname, copy)));

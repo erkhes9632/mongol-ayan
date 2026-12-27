@@ -391,11 +391,12 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   // GPU санах ой дүүрэх, драйвер унах үед
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
-    onContextLost?.();
+    onContextLost(true);
   });
   canvas.addEventListener('webglcontextrestored', () => {
     renderer.shadowMap.needsUpdate = true;
     atmos.retier(); // тэнгэрийн гэрэл (PMREM) render target дотор байсан тул дахин бодно
+    onContextLost(false);
     ui.toast('3D', 'ui.graphicsRestored');
   });
 
