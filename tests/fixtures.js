@@ -10,6 +10,8 @@ const NOISE = [
   // Зөвхөн локал: vite preview-ийн no-cache толгойноос WebKit андуурдаг (фонт нэг л удаа татагдана). Deploy дээр алдаа хэвээр.
   /localhost:\d+\/assets\/\S+\.woff2 was preloaded using link preload but not used/,
   /Service Worker registration blocked by Playwright/i,
+  // Safari: Report-Only бодлогод тайлан авах хаяг байхгүй (зориуд). Жинхэнэ зөрчлийн мэдээ үүнд таарахгүй
+  /was delivered in report-only mode, but does not specify a 'report-(to|uri)'/,
   /GPU stall due to ReadPixels/i,
   /GL Driver Message/i,
   /KHR_parallel_shader_compile extension not supported/, // GitHub-ийн GPU-гүй сервер (SwiftShader)

@@ -364,6 +364,10 @@ html.reduce-motion .s2-wx::after {
 body.photo-mode .s2-dot {
   display: none;
 }
+/* Сорилын үед хариулт сануулахгүй */
+body:has(#card.quiz-mode) .s2-dot {
+  display: none;
+}
 .s2-script {
   position: absolute;
   left: 50%;

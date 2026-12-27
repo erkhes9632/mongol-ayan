@@ -61,6 +61,8 @@ function scan() {
       const [a, p] = boxes[i],
         [b, q] = boxes[j];
       if (a.contains(b) || b.contains(a)) continue;
+      // Тойм зургийн тэмдэг: давхцсан хэсэгт хамгийн ойр нь сонгогддог (map.js) тул төв хооронд 24px хангалттай
+      if (a.matches('.pin') && b.matches('.pin') && Math.hypot(p.x - q.x, p.y - q.y) >= 24) continue;
       const ox = Math.min(p.right, q.right) - Math.max(p.left, q.left),
         oy = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
       if (ox > 2 && oy > 2 && scroller(a) === scroller(b))

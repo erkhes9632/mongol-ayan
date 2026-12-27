@@ -114,6 +114,8 @@ export default defineConfig({
     cssTarget: ['chrome87', 'edge88', 'firefox78', 'safari14'],
     // three.js хэсэг (~1 MB) зөвхөн 3D горимд, нүүр хуудас нээгдсэний дараа татагдана
     chunkSizeWarningLimit: 1100,
+    // Үндсэн файл аль хэдийн ачаалагдсан: дахин preload хийвэл Safari анхааруулга өгдөг
+    modulePreload: { resolveDependencies: (file, deps) => deps.filter((d) => !/\/index-[^/]*\.js$/.test(d)) },
     rollupOptions: { input: ['index.html', '404.html'] },
   },
   plugins: [english(), serviceWorker(), headers(), notFoundPage()],

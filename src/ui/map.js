@@ -6,7 +6,6 @@ import { STATION_ICONS, SHAGAI, UI } from '../icons.js';
 import { MAP_OUTLINE, MAP_BOUNDS, STATION_POS } from '../geo.js';
 import { tr } from '../i18n.js';
 import { placeLabels } from './map-labels.js';
-import { spread } from './spread.js';
 
 const $ = (id) => document.getElementById(id);
 const isCompact = () => matchMedia('(max-width: 480px), (max-height: 520px)').matches; // map.css-тэй ижил
@@ -35,8 +34,16 @@ export function createMap({ onPick, onClose, state }) {
     leads = $('map-leads'),
     north = $('map-north');
   let btns = [];
+  let at = []; // тэмдгүүдийн төв (px)
   let laidOut = ''; // сүүлд нэрсийг байрлуулсан проекц (өөрчлөгдөөгүй бол дахин бодохгүй)
   let project = null; // 3D: (x, z) → [px, py]; 2D: null
+
+  /** Жижиг дэлгэцэд 44px товчнууд давхцдаг: хуруунд хамгийн ойр тэмдгийг сонгоно. Нэр дээр нь дарвал тэр өртөө */
+  function nearestTo(e, i) {
+    if (e.target.closest('.pin-l')) return i;
+    const far = at.map(([x, y]) => Math.hypot(x - e.clientX, y - e.clientY));
+    return far.indexOf(Math.min(...far));
+  }
 
   function render() {
     const { current, done, visited, acts } = state();
@@ -58,7 +65,7 @@ export function createMap({ onPick, onClose, state }) {
       ].filter(Boolean);
       b.querySelector('.sr-only').textContent = [s.title, `${i + 1}/${stations.length}`, ...notes].map((t) => ', ' + t).join('');
       if (cur) b.setAttribute('aria-current', 'step');
-      b.onclick = () => onPick(i);
+      b.onclick = (e) => onPick(e.detail ? nearestTo(e, i) : i); // гараар (detail 0) бол яг энэ товч
       li.appendChild(b);
       return li;
     });
@@ -120,13 +127,8 @@ export function createMap({ onPick, onClose, state }) {
     const outline = line(MAP_OUTLINE) + 'Z';
     shade.setAttribute('d', `M0 0H${w}V${h}H0Z${outline}`);
     land.setAttribute('d', outline);
-    // Жижиг дэлгэцэд ойр өртөөний тэмдгүүд давхцахгүй
-    const at = spread(
-      STATION_POS.map((s) => p(...s)),
-      43,
-      [0, 0, w, h],
-    );
-    route.setAttribute('d', 'M' + at.map((s) => s.map((v) => v.toFixed(1)).join(' ')).join('L'));
+    route.setAttribute('d', line(STATION_POS));
+    at = STATION_POS.map((s) => p(...s));
     btns.forEach((li, i) => {
       const [x, y] = at[i];
       li.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
