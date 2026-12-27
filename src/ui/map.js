@@ -124,7 +124,7 @@ export function createMap({ onPick, onClose, state }) {
     const at = spread(
       STATION_POS.map((s) => p(...s)),
       43,
-      [a0.x, a0.y, a0.x + a0.w, a0.y + a0.h],
+      [0, 0, w, h],
     );
     route.setAttribute('d', 'M' + at.map((s) => s.map((v) => v.toFixed(1)).join(' ')).join('L'));
     btns.forEach((li, i) => {

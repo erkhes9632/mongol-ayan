@@ -51,7 +51,7 @@ async function open(browser, { size = DESK, tier = 'medium', env = DAY, lang = '
     /** Өртөөний төвөөс харьцангуй байрлалаас ойроос (UI-гүй) */
     async close(i, name, pos, look) {
       await page.evaluate(([k, p, l]) => window.__ayan.lookFrom(k, p, l), [i, pos, look]);
-      await page.addStyleTag({ content: 'body > :not(canvas):not(script) { visibility: hidden !important }' });
+      await page.addStyleTag({ content: 'body > :not(canvas):not(script) { display: none !important }' });
       await frames(3);
       await this.shot(name);
     },

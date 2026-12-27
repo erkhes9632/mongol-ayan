@@ -65,18 +65,18 @@ export function createView2D() {
   function placeDots() {
     const w = art.clientWidth,
       h = w * 0.75;
-    art.classList.toggle('tiny', w < 150);
+    if (!w) return;
     const at = spread(
       dots.map(([, x, y]) => [(x / 400) * w, (y / 300) * h]),
       44,
       [0, 0, w, h],
     );
     dots.forEach(([b], i) => {
-      b.style.left = `${at[i][0].toFixed(1)}px`;
-      b.style.top = `${at[i][1].toFixed(1)}px`;
+      b.style.left = `${((at[i][0] / w) * 100).toFixed(2)}%`;
+      b.style.top = `${((at[i][1] / h) * 100).toFixed(2)}%`;
     });
   }
-  new ResizeObserver(() => requestAnimationFrame(placeDots)).observe(art);
+  new ResizeObserver(placeDots).observe(art);
 
   /** Өртөөний зураг, дээр нь дарах цэгүүд. Цэг эсвэл зүйл дээр нь дарахад тайлбар гарна */
   async function drawScene(s) {

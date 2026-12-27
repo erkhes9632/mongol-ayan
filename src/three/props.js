@@ -23,7 +23,11 @@ export function buildProps(scene, { land, stationPos, tierName, models }) {
 
   // ---------- Чулуу ----------
   const rockParts = [...models.rock_07.parts, ...models.rock_09.parts];
-  for (const { material } of rockParts) material.color.setRGB(2.3, 2.15, 1.9); // эх текстур нь бараг хар: алсаас хар хайрцаг шиг
+  // Өнгөт текстур нь бараан, нил туяатай — алсаас хайрцаг шиг харагддаг тул саарал чулуу (гадаргуугийн хээ нь normalMap-аас)
+  for (const { material } of rockParts) {
+    material.map = null;
+    material.color.set('#8b8478');
+  }
   const rockLists = rockParts.map(() => []);
   for (let i = 0; i < C.rocks; i++) {
     // 60% өртөөнүүдийн ойр (харагдах газар), 40% тал даяар
@@ -36,7 +40,7 @@ export function buildProps(scene, { land, stationPos, tierName, models }) {
     if (land.distToStation(x, z) < 8) continue;
     const big = R() < 0.12;
     const s = big ? 7 + R() * 8 : 1.5 + R() * 4.5;
-    d.position.set(x, land.heightAt(x, z) - s * 0.03, z);
+    d.position.set(x, land.heightAt(x, z) - s * 0.05, z);
     d.rotation.set((R() - 0.5) * 0.5, R() * Math.PI * 2, (R() - 0.5) * 0.5);
     d.scale.set(s * (0.8 + R() * 0.4), s * (0.6 + R() * 0.5), s * (0.8 + R() * 0.4));
     d.updateMatrix();

@@ -242,7 +242,7 @@ export function createSky(renderer, scene) {
     hemi.color.copy(s.haze).lerp(HEMI_SKY, 0.5);
     hemi.groundColor.set('#6b5f45').lerp(HEMI_NIGHT, s.night);
     // Бүрэнхий: нар тэнгэрийн хаяанд ойр үед тэнгэрийн гэрэл (hemi) хүчтэй — үүр, нар жаргах үе харанхуй биш
-    const twilight = THREE.MathUtils.smoothstep(-s.elevation, -14, 0) * (1 - s.night * 0.6);
+    const twilight = THREE.MathUtils.smoothstep(-s.elevation, -24, 0) * (1 - s.night * 0.6);
     hemi.intensity = THREE.MathUtils.lerp(0.25, 0.55, s.night) + s.overcast * 0.25 + twilight * 0.55;
     aim(aimAt);
   }

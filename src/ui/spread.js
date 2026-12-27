@@ -13,7 +13,7 @@ export function spread(points, size, [x0, y0, x1, y1]) {
       for (let j = i + 1; j < out.length; j++) {
         const [a, b] = [out[i], out[j]];
         const d = [b[0] - a[0], b[1] - a[1]];
-        const k = Math.abs(d[0]) > Math.abs(d[1]) ? 0 : 1; // бага зөрүүтэй нь биш, аль хэдийн хол байгаа тэнхлэгээр салгана
+        const k = Math.abs(d[0]) > Math.abs(d[1]) ? 0 : 1; // аль хэдийн хол байгаа тэнхлэгээр салгана
         const gap = size - Math.abs(d[k]);
         if (gap <= 0.5) continue;
         const step = (gap / 2 + 0.25) * (d[k] < 0 ? -1 : 1);

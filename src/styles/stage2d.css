@@ -327,6 +327,7 @@ html.reduce-motion .s2-wx::after {
   --w: min(100vw - var(--card-w) - 72px, 680px, (100vh - var(--hud-h) - 170px) * 1.333);
   position: relative;
   width: var(--w);
+  container-type: inline-size;
   margin: 0 auto;
 }
 .s2-scene > svg {
@@ -355,7 +356,11 @@ html.reduce-motion .s2-wx::after {
   );
   cursor: pointer;
 }
-.s2-scene.tiny .s2-dot,
+@container (max-width: 150px) {
+  .s2-scene .s2-dot {
+    display: none;
+  }
+}
 body.photo-mode .s2-dot {
   display: none;
 }
