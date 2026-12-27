@@ -293,10 +293,10 @@ const naadam = {
       line('M104 92 56 154 104 196', '#fffaf0', 1.6) +
       line('M58 154H144', C.ink, 2.6) +
       p('M144 149 154 154 144 159Z', C.ink),
-    shadow(357, 264, 40) +
-      ring(5, (i) => rect(321 + i * 14.4, 247, 13.6, 15, i % 2 ? C.red : C.cream, 3)) +
-      ring(4, (i) => rect(328 + i * 14.4, 231, 13.6, 15, i % 2 ? C.cream : C.red, 3)) +
-      ring(3, (i) => rect(335 + i * 14.4, 215, 13.6, 15, i % 2 ? C.red : C.cream, 3)),
+    shadow(361, 264, 40) +
+      ring(5, (i) => rect(325 + i * 14.4, 247, 13.6, 15, i % 2 ? C.red : C.cream, 3)) +
+      ring(4, (i) => rect(332 + i * 14.4, 231, 13.6, 15, i % 2 ? C.cream : C.red, 3)) +
+      ring(3, (i) => rect(339 + i * 14.4, 215, 13.6, 15, i % 2 ? C.red : C.cream, 3)),
     shadow(207, 266, 52) +
       wrestler(170, 1, C.blue) +
       wrestler(244, -1, C.red) +

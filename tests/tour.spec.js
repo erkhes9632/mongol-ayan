@@ -108,7 +108,7 @@ test('2D 1-р өртөө: дарах цэг далбааны Соёмбо, өн�
   const dot = page.locator('#s2-scene .s2-dot').first();
   await expect(dot).toBeVisible();
   const d = await dot.boundingBox();
-  const flag = await page.locator('#s2-scene [data-item="0"] svg').boundingBox();
+  const flag = await page.locator('#s2-scene [data-item="0"] svg').first().boundingBox();
   expect(d.y, 'цэг далбааны доод ирмэгээс доош').toBeGreaterThanOrEqual(flag.y + flag.height - 1);
 });
 
