@@ -9,6 +9,8 @@ const PORT = 4173;
 const SIZES = { phone: [390, 844], android: [412, 915], tablet: [768, 1024], laptop: [1280, 800], desktop: [1920, 1080] };
 const GPU = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
 
+const SOFTWARE_GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+
 const projects = [];
 for (const [size, [width, height]] of Object.entries(SIZES)) {
   const touch = ['phone', 'android', 'tablet'].includes(size);
@@ -36,6 +38,12 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
 // Дэлгэцийн зураг (шалгалт биш): SHOTS=1 npx playwright test --project=shots → shots/*.jpg
 if (process.env.SHOTS) {
   projects.push({ name: 'shots', testMatch: /shots\.spec/, timeout: 480_000, use: { browserName: 'chromium' } });
+  projects.push({
+    name: 'shots3d',
+    testMatch: /shots3d\.spec/,
+    timeout: 1_200_000,
+    use: { browserName: 'chromium', launchOptions: { args: SOFTWARE_GL } },
+  });
 }
 
 if (process.env.CI) {
@@ -47,7 +55,7 @@ if (process.env.CI) {
       browserName: 'chromium',
       viewport: { width: 412, height: 700 },
       contextOptions: { reducedMotion: 'reduce' },
-      launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
+      launchOptions: { args: SOFTWARE_GL },
     },
   });
 }

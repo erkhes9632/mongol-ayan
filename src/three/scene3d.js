@@ -623,6 +623,17 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       get post() {
         return post;
       },
+      goTo: (i) => onStation(i),
+      /** Өртөөний төвөөс харьцангуй цэгээс харах (tests/shots3d.spec.js) */
+      lookFrom(i, pos, look) {
+        const [x, z] = STATION_POS[i];
+        flight = null;
+        overview = false;
+        controls.enabled = true;
+        camera.position.set(x + pos[0], pos[1], z + pos[2]);
+        controls.target.set(x + look[0], look[1], z + look[2]);
+        controls.update();
+      },
     };
   }
 
