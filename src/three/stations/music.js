@@ -142,7 +142,7 @@ export function build(g) {
   updaters.push((dt) => {
     if (d.userData.hit > 0) {
       d.userData.hit -= dt;
-      d.scale.setScalar(1 + Math.sin(d.userData.hit * 40) * 0.04);
+      d.scale.setScalar(0.55 * (1 + Math.sin(d.userData.hit * 40) * 0.04 * (d.userData.hit > 0)));
     }
   });
   g.add(d);
@@ -155,14 +155,14 @@ export function build(g) {
   g.add(y);
 
   // Хөөмийч, уртын дуучин
-  const p = person({ deel: '#5a2a2c', hat: 'loovuuz' });
+  const p = person({ deel: '#7a2a2e', hat: 'janjin', pose: 'hip' });
   p.position.set(1.4, 0.24, -1.1);
   p.rotation.y = -Math.PI / 2 + 0.35;
   info(p, 'world.khoomiiAndLongSong', 'world.khoomiiAndLongSongText', () =>
     sfx.play('khoomii', { at: p.getWorldPosition(new THREE.Vector3()), ref: 6 }),
   );
   g.add(p);
-  const dancer = person({ deel: '#2f5a50', hat: 'yuuden' });
+  const dancer = person({ deel: '#2a6a62', hat: 'bayad', pose: 'dance', height: 0.95, braids: 2 });
   dancer.position.set(-1.5, 0.24, -1.0);
   info(dancer, 'world.biyBiyelgee', 'world.biyBiyelgeeText');
   updaters.push((dt, t) => {

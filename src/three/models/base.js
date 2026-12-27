@@ -48,7 +48,8 @@ export function VC(roughness = 0.88, metalness = 0) {
 
 export function mesh(geo, mat, x = 0, y = 0, z = 0) {
   const m = new THREE.Mesh(geo, typeof mat === 'string' || typeof mat === 'number' ? M(mat) : mat);
-  if (m.material.color) setKit(geo, m.material.color); // бодит текстур (matkit.js)
+  // Бодит текстур (matkit.js); гялгар металл дээр мод, чулууны ширхэг буухгүй
+  if (m.material.color) setKit(geo, m.material.color, m.material.metalness > 0.5 ? 'none' : undefined);
   m.position.set(x, y, z);
   m.castShadow = true;
   m.receiveShadow = true;

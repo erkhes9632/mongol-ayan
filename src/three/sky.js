@@ -102,6 +102,8 @@ export function createSky(renderer, scene) {
     'gl_FragColor = vec4( retColor, 1.0 );',
     /* glsl */ `
       float above = max(direction.y, 0.0);
+      // Өдрийн тэнгэр: дээшлэх тусам гүн хөх (Preetham дангаараа цайвар, цагаан болж хувирдаг)
+      retColor *= mix(vec3(1.0), vec3(0.5, 0.72, 1.02), smoothstep(0.02, 0.55, above) * (1.0 - uNight));
       // Үүлэрхэг үед тэнгэр саарал, бүдэг
       float lum = dot(retColor, vec3(0.3, 0.55, 0.15));
       retColor = mix(retColor, vec3(lum) * vec3(0.92, 0.96, 1.02) * 0.75, uOvercast);

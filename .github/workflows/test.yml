@@ -132,7 +132,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [desk, deskEn, phone, high, close, hours]
+        part: [desk-a, desk-b, deskEn-a, deskEn-b, phone-a, phone-b, high-a, high-b, close, hours]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6

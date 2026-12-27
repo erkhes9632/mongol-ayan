@@ -12,8 +12,8 @@ export function build(g) {
     ['sheep', 'act.sheep', 'world.givesWoolMeatAndMilk', -3, 2.5, 1.4],
     ['sheep', 'act.sheep', 'world.givesWoolMeatAndMilk', -1.8, 3.6, 2.0],
     ['goat', 'act.goat', 'world.worldFamousForItsCashmere', 0.5, 2, 2.6],
-    ['deer', 'world.reindeer', 'world.theMainLivelihoodOfThe', 5.5, 2, -2.4],
-    ['takhi', 'world.takhi', 'world.aRareWildHorseIt', 2.5, 5, 3.3],
+    ['deer', 'world.reindeer', 'world.theMainLivelihoodOfThe', 4.9, 0.9, -2.4],
+    ['takhi', 'world.takhi', 'world.aRareWildHorseIt', 2.3, 2.9, 3.3],
   ];
   list.forEach(([type, name, text, x, z, ry], i) => {
     const a = animal(type);

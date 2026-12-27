@@ -216,14 +216,30 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
   if (pref === 'auto') auto.start();
 
   // ---------- Камерын нислэг ----------
+  /** Толгой ба картнаас чөлөөтэй хэсэг (px). Карт хараахан гараагүй бол ердийн хэмжээгээр нь тооцно. */
+  function freeArea() {
+    const rc = $('card').getBoundingClientRect();
+    const hud = $('hud').getBoundingClientRect().height || 60;
+    const shown = rc.height > 0;
+    if (isNarrow()) return { w: innerWidth, h: Math.max(120, (shown ? Math.min(rc.top, innerHeight * 0.6) : innerHeight * 0.4) - hud) };
+    return { w: Math.max(240, innerWidth - (shown ? rc.width : 440) - 16), h: innerHeight - hud };
+  }
   function camFor(i) {
-    const cfg = CAMERA[stations[i].id] || CAMERA.default;
+    const { off, look, span, tall, top } = CAMERA[stations[i].id];
     const [x, z] = STATION_POS[i];
-    // Босоо (утасны) дэлгэц дээр камерыг холдуулна — өндөр нь бараг хэвээр (нүдний түвшин)
-    const k = camera.aspect < 1 ? Math.min(1.8, 1 / Math.pow(camera.aspect, 0.7)) : 1;
+    // Өртөөний өргөн (span), өндөр (tall) картнаас чөлөөтэй хэсэгт багтах зай
+    const free = freeArea();
+    const perPx = (2 * Math.tan(THREE.MathUtils.degToRad(camera.userData.baseFov ?? camera.fov) / 2)) / innerHeight; // 1 м зайд
+    const need = Math.max(span / (free.w * perPx), tall / (free.h * perPx));
+    const base = top ? Math.hypot(off[1] - look[1], off[2] - look[2]) : off[2] - look[2];
+    const k = THREE.MathUtils.clamp(need / base, 0.85, 2.6);
     return {
-      pos: new THREE.Vector3(x + cfg.off[0] * k, cfg.off[1] * (1 + (k - 1) * 0.35), z + cfg.off[2] * k),
-      look: new THREE.Vector3(x + cfg.look[0], cfg.look[1], z + cfg.look[2]),
+      pos: new THREE.Vector3(
+        x + look[0] + (off[0] - look[0]) * k,
+        look[1] + (off[1] - look[1]) * (top ? k : 1 + (k - 1) * 0.35), // нүдний түвшин бараг хэвээр
+        z + look[2] + (off[2] - look[2]) * k,
+      ),
+      look: new THREE.Vector3(x + look[0], look[1], z + look[2]),
     };
   }
 
@@ -559,6 +575,13 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       l.position.y = 10 + h * 0.6;
       l.material.opacity = THREE.MathUtils.smoothstep(d, 24, 40) * 0.92;
       l.visible = l.material.opacity > 0.02 && !overview;
+      if (!g.userData.near) continue;
+      // Объектын нэрийн шошго: дэлгэц дээр 14px-ээс жижигрэхгүй (хэт том ч болохгүй)
+      const px = (h2) => (h2 * innerHeight) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * d);
+      for (const tag of g.userData.tags) {
+        const size = tag.userData.tag * THREE.MathUtils.clamp(14 / px(tag.userData.tag), 1, 2);
+        tag.scale.set((size * tag.material.map.image.width) / tag.material.map.image.height, size, 1);
+      }
     }
     if (overview && onMapFrame) {
       camera.updateMatrixWorld();

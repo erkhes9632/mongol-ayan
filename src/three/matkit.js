@@ -76,7 +76,16 @@ uniform mediump sampler2DArray uKitN;
 uniform float uKitScale[8], uKitStr[8];
 uniform vec3 uKitAvg[8];
 #endif
-float kitHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }`;
+float kitHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+// Зөөлөн 3D noise: hash-ийг нүднүүдийн хооронд жигд холино (шулуун ирмэгтэй дөрвөлжин толбо гарахгүй)
+float kitNoise(vec3 p) {
+  vec3 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  vec2 e = vec2(0.0, 1.0);
+  return mix(
+    mix(mix(kitHash(i), kitHash(i + e.yxx), f.x), mix(kitHash(i + e.xyx), kitHash(i + e.yyx), f.x), f.y),
+    mix(mix(kitHash(i + e.xxy), kitHash(i + e.yxy), f.x), mix(kitHash(i + e.xyy), kitHash(i + e.yyy), f.x), f.y), f.z);
+}`;
 // Давамгай тэнхлэгийн UV (object space, метрээр)
 const FRAG_COLOR = /* glsl */ `
 #ifdef USE_KIT
@@ -101,7 +110,7 @@ if (vKit > 0.5) {
 if (vKit > 0.5) {
   float grime = 1.0 - smoothstep(0.0, 0.55, vObjPos.y);
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.55, 0.45), grime * 0.55);
-  diffuseColor.rgb *= 0.92 + 0.16 * kitHash(floor(vObjPos * 1.7));
+  diffuseColor.rgb *= 0.92 + 0.16 * kitNoise(vObjPos * 1.7);
 }`;
 const FRAG_NORMAL = /* glsl */ `
 #if defined(USE_KIT) && defined(USE_KIT_N)

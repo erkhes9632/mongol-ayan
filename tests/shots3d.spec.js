@@ -63,27 +63,33 @@ for (const [name, opts] of Object.entries({
   deskEn: { lang: 'en', env: 'season=autumn&hour=17&weather=clear' },
   high: { tier: 'high' },
 })) {
-  test(`${name}: 10 өртөө`, async ({ browser }) => {
-    const v = await open(browser, opts);
-    for (let i = 0; i < IDS.length; i++) {
-      await v.go(i);
-      await v.shot(`${name}-${String(i + 1).padStart(2, '0')}-${IDS[i]}`);
-    }
-    await v.done();
-  });
+  // Программ хангамжаар зурахад удаан тул хоёр хэсэгт хуваана (workflow дээр зэрэг явна)
+  for (const [half, from] of [
+    ['a', 0],
+    ['b', 5],
+  ])
+    test(`${name}-${half}: 5 өртөө`, async ({ browser }) => {
+      const v = await open(browser, opts);
+      for (let i = from; i < from + 5; i++) {
+        await v.go(i);
+        await v.shot(`${name}-${String(i + 1).padStart(2, '0')}-${IDS[i]}`);
+      }
+      await v.done();
+    });
 }
 
 test('close: ойроос', async ({ browser }) => {
   const v = await open(browser);
   for (const [i, name, pos, look] of [
-    [0, 'flag', [-1.5, 6, 6], [-1.5, 7.3, -2]],
+    [0, 'flag', [-1.5, 5, 6], [-1.5, 6, -1]],
     [3, 'people', [0, 1.7, 4.2], [0, 1.1, -1]],
     [3, 'faces', [-2.4, 1.75, 1.8], [-2.4, 1.45, -1]],
-    [5, 'table', [0, 3.2, 4.2], [0, 1.4, 0]],
-    [6, 'wrestlers', [0, 1.6, 6], [0, 1.2, 2]],
+    [5, 'table', [0, 3.2, 4.2], [0, 1.1, 0]],
+    [6, 'wrestlers', [-1.3, 1.6, 5.4], [-1.3, 1.2, 2]],
     [7, 'map', [0, 9, 8], [0, 1, 0]],
-    [8, 'shagai', [0, 2.6, 4], [0, 1.2, 0]],
-    [9, 'statue', [3, 3, 7], [0, 3, -3]],
+    [8, 'games', [0, 2.6, 3.6], [0, 1.0, 0]],
+    [8, 'shagai', [0.25, 2.0, 2.2], [0.25, 1.0, 0.15]],
+    [9, 'statue', [3, 3, 6], [0, 3, -2.6]],
   ])
     await v.close(i, `close-${name}`, pos, look);
   await v.done();

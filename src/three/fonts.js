@@ -9,6 +9,7 @@ export async function loadFonts() {
     const [faces] = await Promise.all([
       Promise.race([document.fonts.load(`64px ${MONGOL_FONT}`, 'ᠮᠣᠩᠭᠣᠯ'), t(4000)]),
       Promise.race([document.fonts.load('50px "Yeseva One"', tr('ui.mongolAyan') + ' 0123'), t(3000)]),
+      Promise.race([document.fonts.load('600 40px "Onest Variable"', tr('ui.mongolAyan')), t(3000)]),
     ]);
     mongolFontReady = faces.length > 0;
   } catch {

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import * as sfx from '../../audio.js';
 import { updaters } from '../effects.js';
-import { M, animal, box, cone, cyl, info, mesh, person } from '../models/index.js';
+import { M, animal, box, cone, cyl, info, mesh, person, wrestler } from '../models/index.js';
 
 const FROM = new THREE.Vector3(0, 2, 7); // сум тавих цэг
 const wp = new THREE.Vector3();
@@ -12,9 +12,8 @@ export function build(g) {
   const riders = [];
   for (let i = 0; i < 3; i++) {
     const h = animal(i === 1 ? 'takhi' : 'horse');
-    const kid = person({ deel: ['#7a2e2a', '#2f5a50', '#a07a34'][i], hat: 'yuuden' });
-    kid.scale.setScalar(0.55);
-    kid.position.set(0.05, 0.92, 0);
+    const kid = person({ deel: ['#a5302a', '#2a6a9a', '#c08a2e'][i], hat: 'yuuden', pose: 'ride', height: 0.72 });
+    kid.position.set(0.02, 1.17, 0);
     h.add(kid);
     info(h, 'world.horseRacing', 'world.horseRacingText', () =>
       sfx.play('hooves', { at: h.getWorldPosition(new THREE.Vector3()), ref: 6 }),
@@ -24,15 +23,16 @@ export function build(g) {
   }
   updaters.push((dt, t) =>
     riders.forEach((h, i) => {
-      const a = t * (0.5 + i * 0.04) + i * 0.5;
-      h.position.set(Math.cos(a) * 6.5, 0.2 + Math.abs(Math.sin(t * 9 + i)) * 0.08, Math.sin(a) * 6.5);
-      h.rotation.y = -a - Math.PI / 2;
+      // Зууван зам: бөх, сурын ард, туг далбааны урдуур
+      const a = t * (0.42 + i * 0.03) + i * 0.62 + 4.1;
+      h.position.set(Math.cos(a) * 6.2, 0.2 + Math.abs(Math.sin(t * 9 + i)) * 0.08, -4.6 + Math.sin(a) * 2.1);
+      h.rotation.y = Math.atan2(-Math.cos(a) * 2.1, -Math.sin(a) * 6.2);
     }),
   );
   // Сурын бай
   const targets = [];
   const wall = new THREE.Group();
-  wall.position.set(0, 0.2, -2.5);
+  wall.position.set(2.5, 0.2, 0.6);
   for (let i = 0; i < 9; i++) {
     const c = cyl(0.16, 0.16, 0.35, M(i % 2 ? '#8e3b2f' : '#ddd6c6', { roughness: 0.85 }), -1.2 + i * 0.3, 0.2, 0, 14);
     c.rotation.z = Math.PI / 2;
@@ -72,15 +72,16 @@ export function build(g) {
   });
   wall.add(box(3.2, 0.05, 1.2, M('#9c8a6c', { roughness: 1 }), 0, 0, 0));
   g.add(wall);
-  // Бөхчүүд
+  // Бөхчүүд: зодог, шуудаг, жанжин малгайтай, барьцалдаж байна
+  const WX = -1.3;
   for (const s of [1, -1]) {
-    const w = person({ deel: s > 0 ? '#7a2e2a' : '#2f4a6e', hat: 'janjin' });
-    w.position.set(s * 0.7, 0.2, 2);
+    const w = wrestler({ color: s > 0 ? '#b3252e' : '#24508f' });
+    w.position.set(WX + s * 0.62, 0.2, 2);
     w.rotation.y = s > 0 ? Math.PI : 0;
-    w.rotation.z = s * 0.25;
     info(w, 'world.mongolianWrestling', 'world.mongolianWrestlingText');
     updaters.push((dt, t) => {
-      w.position.x = s * (0.7 + Math.sin(t * 2) * 0.1);
+      w.position.x = WX + s * 0.62 + Math.sin(t * 1.4) * 0.12;
+      w.rotation.z = Math.sin(t * 2 + s) * 0.03;
     });
     g.add(w);
   }
@@ -111,7 +112,7 @@ export function build(g) {
     p.rotation.z = -s * 0.25;
     tug.add(p);
   }
-  tug.position.set(-6, 0.2, -5);
+  tug.position.set(-4.4, 0.2, -1.2);
   info(tug, 'world.nineWhiteBanners', 'world.nineWhiteBannersText');
   g.add(tug);
 }
