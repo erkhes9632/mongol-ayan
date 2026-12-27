@@ -90,7 +90,7 @@ const symbols = {
       inset(soyomboMarkup(FLAG.gold), 280, 88, 72, 130),
   ],
   items: [
-    { x: 170, y: 84, title: 'world.nationalFlag', text: 'world.nationalFlagText' },
+    { x: 70, y: 196, title: 'world.nationalFlag', text: 'world.nationalFlagText' },
     { x: 316, y: 244, title: 'world.soyombo', text: 'world.soyomboText' },
   ],
 };
@@ -274,14 +274,14 @@ const wrestler = (x, dir, color) =>
   at(
     x,
     262,
-    1.05,
-    `<g transform="scale(${dir} 1)">${p('M-16-4H2V4H-16ZM10-4H30V4H10Z', C.ink)}${line('M-8-4-6-44M18-4 6-44', C.skin, 13)}${line('M-6-34-4-52M10-34 4-52', color, 16)}${line('M0-50 12-92', C.skin, 22)}${line('M2-84 8-96 36-88', color, 13)}${line('M34-89 50-84', C.skin, 9)}${oval(20, -110, 10, 11.5, C.skin)}${at(20, -5, 0.8, HATS.janjin(color))}</g>`,
+    0.95,
+    `<g transform="scale(${dir} 1)">${p('M-16-4H2V4H-16ZM10-4H30V4H10Z', C.ink)}${line('M-8-4-6-44M18-4 6-44', C.skin, 13)}${line('M-6-34-4-52M10-34 4-52', color, 16)}${line('M0-50 12-92', C.skin, 22)}${line('M2-84 8-96 36-88', color, 13)}${line('M34-89 50-84', C.skin, 9)}${oval(20, -110, 10, 11.5, C.skin)}${p('M8-106Q6-124 21-124 31-123 31-114 25-119 18-117 15-112 14-104Z', C.ink)}</g>`,
   );
 const naadam = {
   art: [
-    shadow(66, 264, 40) +
+    shadow(52, 264, 40) +
       at(
-        66,
+        52,
         262,
         1.2,
         person({ deel: '#b3262d', arms: 'none' }) +
@@ -289,19 +289,34 @@ const naadam = {
           line('M16-102 48-98', '#b3262d', 12) +
           oval(52, -98, 5, 5, C.skin),
       ) +
-      line('M118 92Q148 144 118 196M118 92Q136 110 136 144T118 196', C.wood, 5) +
-      line('M118 92 70 154 118 196', '#fffaf0', 1.6) +
-      line('M72 154H158', C.ink, 2.6) +
-      p('M158 149 168 154 158 159Z', C.ink),
-    shadow(338, 264, 50) +
-      ring(5, (i) => rect(294 + i * 18, 244, 17, 18, i % 2 ? C.red : C.cream, 4)) +
-      ring(4, (i) => rect(303 + i * 18, 225, 17, 18, i % 2 ? C.cream : C.red, 4)) +
-      ring(3, (i) => rect(312 + i * 18, 206, 17, 18, i % 2 ? C.red : C.cream, 4)),
-    shadow(226, 266, 56) + wrestler(186, 1, C.blue) + wrestler(266, -1, C.red),
+      line('M104 92Q134 144 104 196M104 92Q122 110 122 144T104 196', C.wood, 5) +
+      line('M104 92 56 154 104 196', '#fffaf0', 1.6) +
+      line('M58 154H144', C.ink, 2.6) +
+      p('M144 149 154 154 144 159Z', C.ink),
+    shadow(357, 264, 40) +
+      ring(5, (i) => rect(321 + i * 14.4, 247, 13.6, 15, i % 2 ? C.red : C.cream, 3)) +
+      ring(4, (i) => rect(328 + i * 14.4, 231, 13.6, 15, i % 2 ? C.cream : C.red, 3)) +
+      ring(3, (i) => rect(335 + i * 14.4, 215, 13.6, 15, i % 2 ? C.red : C.cream, 3)),
+    shadow(207, 266, 52) +
+      wrestler(170, 1, C.blue) +
+      wrestler(244, -1, C.red) +
+      // Засуул: бөхийнхөө малгайг барьж зогсоно
+      shadow(302, 264, 24) +
+      at(
+        302,
+        262,
+        0.85,
+        line('M17-102 31-80 20-66', '#2f6b57', 12) +
+          oval(19, -65, 4.6, 4.6, C.skin) +
+          person({ deel: '#2f6b57', arms: 'none' }) +
+          at(-35, 26, 0.75, HATS.janjin(C.red)) +
+          line('M-16-102-30-80-33-78', '#2f6b57', 12) +
+          oval(-36, -79, 5, 5, C.skin),
+      ),
   ],
   items: [
-    { x: 66, y: 210, title: 'act.surArchery', text: 'world.surArcheryText', fx: () => sfx.playBow() },
-    { x: 226, y: 220, art: 2, title: 'world.mongolianWrestling', text: 'world.mongolianWrestlingText' },
+    { x: 52, y: 210, title: 'act.surArchery', text: 'world.surArcheryText', fx: () => sfx.playBow() },
+    { x: 207, y: 220, art: 2, title: 'world.mongolianWrestling', text: 'world.mongolianWrestlingText' },
   ],
 };
 

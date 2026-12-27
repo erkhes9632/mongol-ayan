@@ -103,6 +103,15 @@ test('шинээр эхлэх: бүх явц арилна', async ({ page, tour 
   expect(await tour.store('visited')).toEqual(['symbols']);
 });
 
+test('2D 1-р өртөө: дарах цэг далбааны Соёмбо, өнгийг халхлахгүй', async ({ page, tour }) => {
+  await tour.start();
+  const dot = page.locator('#s2-scene .s2-dot').first();
+  await expect(dot).toBeVisible();
+  const d = await dot.boundingBox();
+  const flag = await page.locator('#s2-scene [data-item="0"] svg').boundingBox();
+  expect(d.y, 'цэг далбааны доод ирмэгээс доош').toBeGreaterThanOrEqual(flag.y + flag.height - 1);
+});
+
 test('2D зураг: өртөө бүрт 2-оос доошгүй зүйл, дарахад тайлбар гарна', async ({ page, tour }) => {
   await tour.start();
   for (let i = 0; i < IDS.length; i++) {

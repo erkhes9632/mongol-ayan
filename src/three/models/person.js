@@ -75,6 +75,7 @@ const POSES = {
   ride: ['rein', 'rein'],
   reachHigh: ['reachHigh', 'reachHigh'],
   reachLow: ['reachLow', 'reachLow'],
+  hold: ['reachLow', 'hip'],
 };
 
 // Дээлийн их бие: [y, урд-арын радиус, хажуугийн радиус]
@@ -275,6 +276,7 @@ const side = (pts, s) => pts.map(([x, y, z]) => [x, y, s * z]);
 /**
  * outfit: khalkh | buryat | bayad | winter     pose: POSES
  * hat: janjin | buryat | bayad | loovuuz | yuuden | null
+ * held: 'hold' байрлалд гартаа барьсан малгай (hat-тай ижил нэрс)
  * braids: 0–2 гэзэг    metal: бүхэлд нь нэг материал (хөшөө)
  * 'ride' байрлалд y = 0 нь эмээлийн дээд тал.
  */
@@ -282,6 +284,7 @@ export function person({
   deel = '#3b4a63',
   belt = '#c08a2e',
   hat = 'loovuuz',
+  held = null,
   outfit = 'khalkh',
   trim = '#d9a23a',
   trim2 = BLACK,
@@ -397,6 +400,7 @@ export function person({
     P.push(loft(pts, [0.03, 0.026, 0.022, 0.012], { seg: 7, col: hair }));
   }
   if (hat) P.push(...HATS[hat]());
+  if (held) P.push(...HATS[held]().map((h) => h.translate(0.5, -0.63, 0.17)));
   g.add(merged(P, metal || VC(0.75)));
   for (const m of g.children) m.position.y = dy;
   g.scale.setScalar(height);
@@ -404,7 +408,7 @@ export function person({
   return g;
 }
 
-// ---------- Бөх: зодог, шуудаг, жанжин малгай ----------
+// ---------- Бөх: зодог, шуудаг (барилдах үед малгайгүй, малгайг нь засуул барина) ----------
 /** Урагшаа (+x) бөхийж, гараа сунгаж зогсоно */
 export function wrestler({ color = '#b3252e', skin = SKIN } = {}) {
   const g = new THREE.Group();
@@ -492,7 +496,6 @@ export function wrestler({ color = '#b3252e', skin = SKIN } = {}) {
   );
   const top = [];
   head(top, { skin, hair: HAIR, face: true });
-  top.push(...HATS.janjin());
   for (const p of top) P.push(p.translate(0.17, -0.04, 0));
   g.add(merged(P, VC(0.7)));
   g.userData.person = true;

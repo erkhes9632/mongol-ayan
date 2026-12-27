@@ -13,6 +13,37 @@ test('хадгалсан явцтай бол «Үргэлжлүүлэх», ба�
   await audit(page, 'нүүр: үргэлжлүүлэх');
 });
 
+test('дахин орсон хүн: ачаалах үед «Өртөө 5/10…» ба ачаалалтын бичиг нэг ч кадрт давхцахгүй', async ({ page, tour }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); // бүдгэрэх шилжилттэй үед л давхцдаг байсан
+  await page.addInitScript(() => {
+    window.__seen = { note: 0, both: [] };
+    const alpha = (e) => {
+      const s = e && getComputedStyle(e);
+      return s && s.visibility !== 'hidden' && s.display !== 'none' ? +s.opacity : 0;
+    };
+    const frame = () => {
+      const note = document.getElementById('resume-note'),
+        load = document.getElementById('load');
+      if (note?.textContent && alpha(note) > 0) {
+        window.__seen.note++;
+        if (alpha(load) > 0) window.__seen.both.push(`${note.textContent} × ${load.textContent.trim()}`);
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+  const seed = { 'mongol-ayan-progress': ['symbols', 'music'], 'mongol-ayan-visited': IDS.slice(0, 5), 'mongol-ayan-station': 'animals' };
+  for (const [lang, text] of [
+    ['mn', 'Өртөө 5/10 · 2 шагай'],
+    ['en', 'Station 5/10 · 2 shagai'],
+  ]) {
+    await tour.land({ lang, seed });
+    await expect(page.locator('#resume-note')).toHaveText(text);
+    await expect.poll(() => page.evaluate(() => window.__seen.note)).toBeGreaterThan(20);
+    expect(await page.evaluate(() => window.__seen.both), lang).toEqual([]);
+  }
+});
+
 test('Тохиргоо → Шинээр эхлэх: баталгаажуулж байж устгана', async ({ page, tour }) => {
   await tour.start({ seed: { 'mongol-ayan-progress': IDS, 'mongol-ayan-actions': IDS, 'mongol-ayan-name': 'Туяа' } });
   await page.click('#btn-settings');

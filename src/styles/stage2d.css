@@ -146,11 +146,6 @@
   opacity: var(--s2-dark-o);
   transition: opacity 2.5s ease;
 }
-.s2-glow {
-  opacity: var(--s2-glow);
-  transition: opacity 2.5s ease;
-  mix-blend-mode: screen;
-}
 #stage2d {
   position: fixed;
   inset: 0;

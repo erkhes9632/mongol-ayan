@@ -72,7 +72,7 @@ export function build(g) {
   });
   wall.add(box(3.2, 0.05, 1.2, M('#9c8a6c', { roughness: 1 }), 0, 0, 0));
   g.add(wall);
-  // Бөхчүүд: зодог, шуудаг, жанжин малгайтай, барьцалдаж байна
+  // Бөхчүүд: зодог, шуудагтай, малгайгүй, барьцалдаж байна
   const WX = -1.3;
   for (const s of [1, -1]) {
     const w = wrestler({ color: s > 0 ? '#b3252e' : '#24508f' });
@@ -85,6 +85,12 @@ export function build(g) {
     });
     g.add(w);
   }
+  // Засуул: бөхийнхөө малгайг барьж хажууд нь зогсоно. Дээл нь өнгө солихгүй тул нэрийг нь авч, нэг draw call болгоно
+  const zasuul = person({ deel: '#2f6b57', hat: 'janjin', held: 'janjin', pose: 'hold' });
+  zasuul.children.find((o) => o.name === 'deel').name = '';
+  zasuul.position.set(WX - 1.75, 0.2, 1.3);
+  zasuul.rotation.y = -0.75;
+  g.add(zasuul);
   // Есөн хөлт цагаан туг
   const tug = new THREE.Group();
   // Иш, сэрээ хэлбэрийн төмөр орой, доор нь цагаан хялгас унжина
