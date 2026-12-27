@@ -27,7 +27,7 @@ async function open(browser, { size = DESK, tier = 'medium', env = DAY, lang = '
   }, tier);
   await page.goto(`${lang === 'en' ? '/en/' : '/'}?3d&debug&${env}`);
   await page.waitForSelector('#start:not([disabled])', { timeout: 300_000 });
-  await page.click('#start');
+  await page.click('#start', { timeout: 180_000 }); // «Өндөр» чанарт эхний кадр удаан
   await page.waitForSelector('#card:not(.hidden)', { timeout: 120_000 });
   const frames = (n) =>
     page.evaluate(async (count) => {
@@ -88,7 +88,7 @@ test('close: ойроос', async ({ browser }) => {
     [6, 'wrestlers', [-1.3, 1.6, 5.4], [-1.3, 1.2, 2]],
     [7, 'map', [0, 9, 8], [0, 1, 0]],
     [8, 'games', [0, 2.6, 3.6], [0, 1.0, 0]],
-    [8, 'shagai', [0.25, 2.0, 2.2], [0.25, 1.0, 0.15]],
+    [8, 'shagai', [0.25, 2.1, 1.9], [0.25, 1.1, 0]],
     [9, 'statue', [3, 3, 6], [0, 3, -2.6]],
   ])
     await v.close(i, `close-${name}`, pos, look);

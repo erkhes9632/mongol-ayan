@@ -5,9 +5,15 @@ import { M, aaruul, boortsog, bowl, box, buuz, cyl, info, mesh, sph } from '../m
 
 const TOP = 0.92; // ширээний гадаргуу
 const wood = (c) => M(c, { roughness: 0.5 });
+/** Тавганы амсрын тууз */
+const ringOf = (r, color, y) => {
+  const m = mesh(new THREE.TorusGeometry(r, 0.016, 6, 48), M(color, { roughness: 0.3 }), 0, y, 0);
+  m.rotation.x = Math.PI / 2;
+  return m;
+};
 
 export function build(g) {
-  g.add(cyl(2.5, 2.45, 0.1, wood('#7a4630'), 0, TOP - 0.05, 0, 56), cyl(2.3, 2.3, 0.1, wood('#5a3322'), 0, TOP - 0.15, 0, 40));
+  g.add(cyl(2.5, 2.45, 0.1, wood('#8a5628'), 0, TOP - 0.05, 0, 56), cyl(2.3, 2.3, 0.1, wood('#63401f'), 0, TOP - 0.15, 0, 40));
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + 0.4;
     g.add(cyl(0.09, 0.12, 0.8, wood('#5a3322'), Math.cos(a) * 1.8, 0.45, Math.sin(a) * 1.8, 12));
@@ -16,7 +22,7 @@ export function build(g) {
 
   // Таваг бууз (уур савсана)
   const bz = new THREE.Group();
-  bz.add(cyl(0.88, 0.66, 0.07, china, 0, 0.035, 0, 40), cyl(0.89, 0.89, 0.012, M('#2f4f86', { roughness: 0.3 }), 0, 0.068, 0, 40));
+  bz.add(cyl(0.88, 0.66, 0.07, china, 0, 0.035, 0, 40), ringOf(0.88, '#2f4f86', 0.07));
   for (let i = 0; i < 7; i++) {
     const b = buuz();
     const a = (i / 6) * Math.PI * 2;
@@ -50,7 +56,7 @@ export function build(g) {
 
   // Ааруул: тавган дээр овоолсон
   const aa = new THREE.Group();
-  aa.add(cyl(0.56, 0.42, 0.05, china, 0, 0.025, 0, 36));
+  aa.add(cyl(0.56, 0.42, 0.05, wood('#5a3322'), 0, 0.025, 0, 36));
   [
     [0, 0, 0.05],
     [0.33, 0, 0.05],

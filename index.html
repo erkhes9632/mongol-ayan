@@ -78,13 +78,12 @@
   <canvas id="scene"></canvas>
 
   <!-- 2D хувилбарын тайз (WebGL ажиллахгүй үед) -->
-  <div id="stage2d" class="hidden" aria-hidden="true">
-    <div class="s2-hills"></div>
+  <div id="stage2d" class="hidden">
+    <div class="s2-hills" aria-hidden="true"></div>
     <div class="s2-center">
-      <div class="s2-icon" id="s2-icon"></div>
-      <div class="s2-num" id="s2-num"></div>
-      <div class="s2-title" id="s2-title"></div>
-      <div class="s2-sub" id="s2-sub"></div>
+      <div class="s2-scene" id="s2-scene" role="group"></div>
+      <div class="s2-title" id="s2-title" aria-hidden="true"></div>
+      <div class="s2-sub" id="s2-sub" aria-hidden="true"></div>
     </div>
   </div>
 

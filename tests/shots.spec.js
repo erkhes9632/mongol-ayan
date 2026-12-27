@@ -1,5 +1,6 @@
 // Нүдээр шалгах дэлгэцийн зураг (GitHub Actions → task = shots). Шалгалт биш: зөвхөн зураг авна.
 import { test, chromium } from '@playwright/test';
+import { IDS } from './fixtures.js';
 
 const SIZES = { p320: [320, 568], p390: [390, 844], land: [844, 390], desk: [1280, 800] };
 const SNOW = 'season=winter&hour=13&weather=snow';
@@ -32,6 +33,14 @@ for (const [name, [width, height]] of Object.entries(SIZES)) {
       await page.click('#quiz-btn');
       await page.locator('.answer[data-ok=""]').first().click();
       await shot('quiz');
+      if (lang === 'mn') {
+        // 2D өртөө бүрийн зураг өдрөөр
+        for (const [i, id] of IDS.entries()) {
+          await page.goto(`/?2d&station=${id}&season=summer&hour=14&weather=clear`);
+          await page.waitForSelector('#s2-scene svg');
+          await shot(`2d-${String(i + 1).padStart(2, '0')}-${id}`);
+        }
+      }
       await ctx.close();
     });
   }

@@ -102,3 +102,19 @@ test('шинээр эхлэх: бүх явц арилна', async ({ page, tour 
   expect(await tour.store('actions')).toEqual([]);
   expect(await tour.store('visited')).toEqual(['symbols']);
 });
+
+test('2D зураг: өртөө бүрт 2-оос доошгүй зүйл, дарахад тайлбар гарна', async ({ page, tour }) => {
+  await tour.start();
+  for (let i = 0; i < IDS.length; i++) {
+    await expect(page.locator('#c-num')).toHaveText(String(i + 1).padStart(2, '0'));
+    const dots = page.locator('#s2-scene .s2-dot');
+    await expect(page.locator('#s2-scene')).toHaveAttribute('data-want', IDS[i]);
+    await expect(page.locator('#s2-scene')).toHaveAttribute('aria-label', (await page.locator('#c-title').textContent()).trim());
+    expect(await dots.count(), IDS[i]).toBeGreaterThanOrEqual(2);
+    const name = await dots.last().getAttribute('aria-label');
+    await dots.last().click();
+    await expect(page.locator('#t-title')).toHaveText(name);
+    await expect(page.locator('#t-text')).not.toBeEmpty();
+    await page.keyboard.press('ArrowRight');
+  }
+});

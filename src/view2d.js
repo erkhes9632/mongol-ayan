@@ -1,15 +1,17 @@
 // 2D хувилбар: WebGL ажиллахгүй үед (хуучин утас, хаалттай GPU, headless браузер).
 // Мэдээлэл, сорил, шагай, гэрчилгээ бүгд ажиллана; 3D-ийн оронд зурагт тайз харуулна.
 import { stations } from './content.js';
-import { STATION_ICONS } from './icons.js';
+import { ui } from './ui/effects.js';
+import { GLOSSARY } from './i18n/glossary.js';
+import { LANG, tr } from './i18n.js';
 import { landscapeSVG } from './landscape.js';
 
 const $ = (id) => document.getElementById(id);
 
 export function createView2D() {
   const stage = $('stage2d');
-  const icon = $('s2-icon');
-  const num = $('s2-num');
+  const art = $('s2-scene');
+  let scenes = null; // scenes2d.js: аялал эхлэхэд ачаална
   const title = $('s2-title');
   const sub = $('s2-sub');
   document.body.classList.add('mode-2d');
@@ -57,18 +59,44 @@ export function createView2D() {
   };
   addEventListener('resize', () => requestAnimationFrame(placeSun));
 
-  const show = (i) => {
-    const s = stations[i];
-    icon.innerHTML = STATION_ICONS[s.id];
+  /** Өртөөний зураг, дээр нь дарах цэгүүд. Цэг эсвэл зүйл дээр нь дарахад тайлбар гарна */
+  async function drawScene(s) {
+    art.dataset.want = s.id; // ачаалж дуусахаас өмнө өртөө солигдвол сүүлийнхийг зурна
+    scenes ??= import('./scenes2d.js').catch(() => null);
+    const mod = await scenes;
+    if (!mod || art.dataset.want !== s.id) return;
+    const { svg, items } = mod.scene2d(s.id);
+    art.innerHTML = svg;
+    art.setAttribute('aria-label', s.title);
+    const open = ({ title: name, text, glossary, fx }) => {
+      ui.toast(name, glossary ? GLOSSARY.find((g) => g.id === glossary)[LANG].d : text);
+      fx?.();
+    };
+    for (const it of items) {
+      const b = document.createElement('button');
+      b.className = 's2-dot';
+      b.style.left = `${it.x / 4}%`;
+      b.style.top = `${it.y / 3}%`;
+      b.setAttribute('aria-label', tr(it.title));
+      b.onclick = () => open(it);
+      art.append(b);
+    }
+    art.querySelectorAll('[data-item]').forEach((g) => (g.onclick = () => open(items[g.dataset.item])));
     if (s.script) {
-      // Бичгийн өртөөнд жинхэнэ босоо монгол бичиг
+      // Хөшөөн дээр жинхэнэ босоо монгол бичиг
       const v = document.createElement('span');
       v.className = 'mongol-v s2-script';
       v.lang = 'mn-Mong';
+      v.setAttribute('aria-hidden', 'true');
       v.textContent = s.script.text;
-      icon.appendChild(v);
+      art.append(v);
     }
-    num.textContent = `${i + 1} / ${stations.length}`;
+    requestAnimationFrame(placeSun);
+  }
+
+  const show = (i) => {
+    const s = stations[i];
+    drawScene(s);
     title.textContent = s.title;
     sub.textContent = s.subtitle;
     stage.dataset.station = s.id;
@@ -159,7 +187,7 @@ export function createView2D() {
       const hills = stage.querySelector('.s2-hills svg');
       const hr = hills.getBoundingClientRect();
       await draw(hills, hr.x, hr.y, hr.width, hr.height);
-      const ic = icon.querySelector('svg');
+      const ic = art.querySelector('svg');
       if (ic) {
         const r = ic.getBoundingClientRect();
         await draw(ic, r.x, r.y, r.width, r.height);

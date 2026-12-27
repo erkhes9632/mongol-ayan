@@ -66,8 +66,8 @@ export function build(g) {
   // Хэрэглэл: хүмүүсийг далдлахгүй намхан ширээн дээр
   const Y = 0.62,
     Z = 2.1;
-  g.add(box(2.3, 0.08, 0.75, M('#6e3a2e', { roughness: 0.55 }), 0, Y, Z));
-  for (const x of [-1, 1]) for (const z of [-0.28, 0.28]) g.add(box(0.09, 0.4, 0.09, M('#4a2a20', { roughness: 0.6 }), x, 0.4, Z + z));
+  g.add(box(2.3, 0.08, 0.75, M('#84552b', { roughness: 0.55 }), 0, Y, Z));
+  for (const x of [-1, 1]) for (const z of [-0.28, 0.28]) g.add(box(0.09, 0.4, 0.09, M('#5a3a1f', { roughness: 0.6 }), x, 0.4, Z + z));
   const top = Y + 0.04;
   // Хөөрөг: хавтгай дугуй лонх, шүрэн толгой
   const snuff = new THREE.Group();

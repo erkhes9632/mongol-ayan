@@ -21,8 +21,8 @@ const PINS = [
 ];
 
 export function build(g) {
-  g.add(box(17.6, 0.3, 9, M('#6a4a32', { roughness: 0.6 }), 0, BASE - 0.15, 0));
-  g.add(box(17.0, 0.55, 8.4, M('#4a3222', { roughness: 0.65 }), 0, 0.3, 0));
+  g.add(box(17.6, 0.3, 9, M('#7d5530', { roughness: 0.6 }), 0, BASE - 0.15, 0));
+  g.add(box(17.0, 0.55, 8.4, M('#573a20', { roughness: 0.65 }), 0, 0.3, 0));
   const map = mongoliaMap();
   map.position.y = BASE;
   info(map, 'world.mongolia', 'world.mongoliaText');

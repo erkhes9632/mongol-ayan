@@ -2,12 +2,15 @@
 // Хувцасны онцлогийн эх сурвалж: SOURCES.md §4.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { setKit } from '../matkit.js';
+import { setKit, withKit } from '../matkit.js';
 import { G, M, VC, loft, part, merged, roughen } from './base.js';
 
 // ---------- Дээлтэй хүн (~1.7 м) ----------
 // Урагшаа +x. Өмсөгчийн баруун гар тал +z: дээл баруун тийш энгэрлэнэ.
 
+// Арьсан дээр мод, даавууны ширхэг буухгүй
+const skinLoft = (...a) => withKit('none', () => loft(...a));
+const skinPart = (...a) => withKit('none', () => part(...a));
 const SKIN = '#c08a62',
   HAIR = '#1d1714',
   BLACK = '#201d1c';
@@ -231,10 +234,10 @@ const HATS = {
 
 /** Толгой: царай, чих, үс. face=false — металл хөшөө */
 function head(P, { skin, hair, face }) {
-  P.push(part(G.cyl(0.045, 0.052, 0.1, 10), skin, { pos: [0, 1.5, 0] }));
-  P.push(part(G.sphere(0.112, 18, 14), skin, { pos: [0.006, 1.64, 0], scale: [0.98, 1.12, 0.96] }));
-  P.push(part(G.sphere(0.02, 8, 6), skin, { pos: [0.117, 1.625, 0], scale: [0.8, 1, 0.75] }));
-  for (const s of [1, -1]) P.push(part(G.sphere(0.022, 8, 6), skin, { pos: [-0.005, 1.635, s * 0.108], scale: [0.8, 1.3, 0.5] }));
+  P.push(skinPart(G.cyl(0.045, 0.052, 0.1, 10), skin, { pos: [0, 1.5, 0] }));
+  P.push(skinPart(G.sphere(0.112, 18, 14), skin, { pos: [0.006, 1.64, 0], scale: [0.98, 1.12, 0.96] }));
+  P.push(skinPart(G.sphere(0.02, 8, 6), skin, { pos: [0.117, 1.625, 0], scale: [0.8, 1, 0.75] }));
+  for (const s of [1, -1]) P.push(skinPart(G.sphere(0.022, 8, 6), skin, { pos: [-0.005, 1.635, s * 0.108], scale: [0.8, 1.3, 0.5] }));
   // Дагз, самалсан үс (духны ирмэг ил)
   P.push(part(G.sphere(0.119, 16, 12), hair, { pos: [-0.014, 1.655, 0], scale: [0.98, 1.1, 0.98] }));
   if (!face) return;
@@ -320,12 +323,12 @@ export function person({
       }),
     );
     // Гар: алга, эрхий хуруу
-    P.push(loft([at(0.02), at(0.06), at(0.105), at(0.125)], [0.03, [0.036, 0.03], [0.03, 0.022], 0.012], { seg: 8, col: skin }));
+    P.push(skinLoft([at(0.02), at(0.06), at(0.105), at(0.125)], [0.03, [0.036, 0.03], [0.03, 0.022], 0.012], { seg: 8, col: skin }));
     const thumb = b
       .clone()
       .addScaledVector(dir, 0.06)
       .add(new THREE.Vector3(0.022, 0.012, -s * 0.022));
-    P.push(part(G.sphere(0.014, 6, 5), skin, { pos: thumb.toArray(), scale: [1.3, 1, 1] }));
+    P.push(skinPart(G.sphere(0.014, 6, 5), skin, { pos: thumb.toArray(), scale: [1.3, 1, 1] }));
   });
   if (riding) {
     // Мориндоо мордсон хоёр хөл: гуя хажуу тийш, өвдөг нугарсан
@@ -408,7 +411,7 @@ export function wrestler({ color = '#b3252e', skin = SKIN } = {}) {
   const P = [];
   for (const s of [1, -1]) {
     P.push(
-      loft(
+      skinLoft(
         side(
           [
             [-0.05, 0.93, 0.09],
@@ -442,8 +445,8 @@ export function wrestler({ color = '#b3252e', skin = SKIN } = {}) {
       ],
       s,
     );
-    P.push(loft(arm, [0.072, 0.066, 0.052, 0.042], { seg: 10, col: skin }));
-    P.push(part(G.sphere(0.05, 9, 7), skin, { pos: arm[3], scale: [1.25, 0.8, 0.9] }));
+    P.push(skinLoft(arm, [0.072, 0.066, 0.052, 0.042], { seg: 10, col: skin }));
+    P.push(skinPart(G.sphere(0.05, 9, 7), skin, { pos: arm[3], scale: [1.25, 0.8, 0.9] }));
     // Зодог: ханцуй нь тохой хүртэл
     const sleeve = [arm[0], arm[1], arm[1].map((v, k) => v + (arm[2][k] - v) * 0.45)];
     P.push(loft(sleeve, [0.088, 0.08, 0.07], { seg: 10, col: color }));
@@ -462,7 +465,7 @@ export function wrestler({ color = '#b3252e', skin = SKIN } = {}) {
     [0.13, 0.21],
     [0.07, 0.1],
   ];
-  P.push(loft(spine, girth, { seg: 16, col: skin, hint: [1, 0, 0] }));
+  P.push(skinLoft(spine, girth, { seg: 16, col: skin, hint: [1, 0, 0] }));
   // Зодогны ар: цээж ил, нуруу, мөр хучсан
   P.push(
     loft(

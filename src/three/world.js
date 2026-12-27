@@ -25,15 +25,15 @@ import { build as history } from './stations/history.js';
 // Нүдний түвшинд (1.9–2.4 м), тэнгэрийн хаяа харагдана. top: газрын зургийг дээрээс, өнцгөө хадгалж холдоно.
 export const CAMERA = {
   symbols: { off: [0, 2.0, 12], look: [0, 3.4, 0], span: 10, tall: 8.4 },
-  music: { off: [0, 1.9, 7], look: [0, 1.15, 0], span: 8, tall: 3.2 },
-  home: { off: [0, 2.2, 11], look: [0, 1.5, 0.6], span: 12.6, tall: 4.6 },
-  clothes: { off: [0, 1.7, 5], look: [0, 1.2, 0.3], span: 6.6, tall: 2.9 },
-  animals: { off: [0, 2.3, 11], look: [0, 1.0, 0.6], span: 12, tall: 4 },
-  food: { off: [0, 2.7, 5.4], look: [0.4, 0.85, 0], span: 6.6, tall: 3 },
+  music: { off: [0, 1.9, 7], look: [0, 1.15, 0], span: 9.4, tall: 3.2 },
+  home: { off: [0, 2.2, 11], look: [0, 1.5, 0.6], span: 14.6, tall: 4.6 },
+  clothes: { off: [0, 1.7, 5], look: [0, 1.2, 0.3], span: 7.2, tall: 2.9 },
+  animals: { off: [0, 2.3, 11], look: [0, 1.0, 0.6], span: 12.6, tall: 4 },
+  food: { off: [0, 2.7, 5.4], look: [0.4, 0.85, 0], span: 7, tall: 3 },
   naadam: { off: [0, 2.1, 9], look: [0, 1.7, 0], span: 10.5, tall: 5 },
-  ethnic: { off: [0, 10.5, 9], look: [0, 0.8, 0.2], span: 17.6, tall: 9.5, top: true },
-  games: { off: [0, 2.6, 5], look: [0, 0.95, 0], span: 7, tall: 2.6 },
-  history: { off: [0, 2.2, 10], look: [0.1, 2.3, 0], span: 11, tall: 7 },
+  ethnic: { off: [0, 10.5, 9], look: [0, 0.8, 0.2], span: 18.4, tall: 9.5, top: true },
+  games: { off: [0, 2.6, 5], look: [0, 0.95, 0], span: 7.6, tall: 2.6 },
+  history: { off: [0, 2.2, 10], look: [0.1, 2.3, 0], span: 12.4, tall: 7 },
 };
 
 // Main thread-ийг удаан түгжихгүйн тулд хэсэг хэсгээр нь бүтээж, хооронд нь хөтөчид амсхийх боломж өгнө
@@ -164,7 +164,7 @@ export async function buildWorld(scene, ui, { tier, grassMax }) {
         if (!s.visible) return;
         s.position.y = s.userData.baseY + Math.sin(t * 1.6 + k) * s.userData.amp;
         const p = 0.9 + 0.1 * Math.sin(t * 1.5 + k * 1.3);
-        s.scale.setScalar(s.userData.base * p);
+        s.scale.setScalar(s.userData.base * p * (g.userData.starK ?? 1));
         s.material.opacity = 0.35 + 0.4 * p;
       }),
     );

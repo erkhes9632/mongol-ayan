@@ -10,7 +10,7 @@ import * as THREE from 'three';
 const KIT = ['felt', 'wood', 'paint', 'rope', 'leather', 'fur', 'cloth', 'stone'];
 // Метр тутам давталт (1/хэмжээ) ба нөлөөний хүч
 const SCALE = { felt: 1.6, wood: 0.9, paint: 1.1, rope: 7, leather: 3.5, fur: 4.5, cloth: 3.5, stone: 0.8 };
-const STRENGTH = { felt: 0.55, wood: 0.85, paint: 0.8, rope: 0.9, leather: 0.4, fur: 0.55, cloth: 0.45, stone: 0.8 };
+const STRENGTH = { felt: 0.55, wood: 0.85, paint: 0.8, rope: 0.9, leather: 0.4, fur: 0.55, cloth: 0.45, stone: 0.4 };
 // Өнгө бүрийн дундаж (assets-src-аас; albedo/avg ≈ 1 болгоно). tools/build-textures.mjs → public/tex/kit.json
 const AVG = KIT.map(() => [0.5, 0.5, 0.5]);
 

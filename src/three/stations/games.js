@@ -7,6 +7,8 @@ import { updaters } from '../effects.js';
 import { G, M, animal, box, cone, cyl, info, mesh, shagai, sph, withDetail } from '../models/index.js';
 
 const TOP = 0.86; // ширээний гадаргуу
+const TILT = 0.75, // шагайн тавцангийн налуу (рад)
+  DEPTH = 1.15;
 
 // Тал бүр дээшээ харах эргэлт (models/objects.js — shagai)
 const SIDES = [
@@ -17,25 +19,44 @@ const SIDES = [
 ];
 
 function table(g) {
-  g.add(box(6.6, 0.12, 2.3, M('#6a4530', { roughness: 0.5 }), 0, TOP - 0.06, 0));
-  g.add(box(6.3, 0.16, 2.0, M('#4e3222', { roughness: 0.55 }), 0, TOP - 0.2, 0));
-  for (const x of [-3, 3]) for (const z of [-0.9, 0.9]) g.add(box(0.16, 0.6, 0.16, M('#4e3222', { roughness: 0.55 }), x, 0.4, z));
+  g.add(box(6.6, 0.12, 2.3, M('#8a5a2e', { roughness: 0.5 }), 0, TOP - 0.06, 0));
+  g.add(box(6.3, 0.16, 2.0, M('#5f3d20', { roughness: 0.55 }), 0, TOP - 0.2, 0));
+  for (const x of [-3, 3]) for (const z of [-0.9, 0.9]) g.add(box(0.16, 0.6, 0.16, M('#5f3d20', { roughness: 0.55 }), x, 0.4, z));
 }
 
 /** Дөрвөн шагай: эхлээд талуудаа харуулж зогсоно, дарахад шидэгдэнэ */
 function tossing(ui) {
   const grp = new THREE.Group();
-  grp.add(box(3.1, 0.02, 1.7, M('#2f4a63', { roughness: 1 }), 0, 0.01, 0));
+  // Налуу тавцан: дээшээ буусан тал нь үзэгч рүү харна
+  const wedge = new THREE.Shape([
+    new THREE.Vector2(0, 0),
+    new THREE.Vector2(DEPTH * Math.cos(TILT), 0),
+    new THREE.Vector2(0, DEPTH * Math.sin(TILT)),
+  ]);
+  const stand = mesh(
+    new THREE.ExtrudeGeometry(wedge, { depth: 3.1, bevelEnabled: false }),
+    M('#5f3d20', { roughness: 0.55 }),
+    1.55,
+    0,
+    -0.5,
+  );
+  stand.rotation.y = -Math.PI / 2;
+  grp.add(stand);
+  const tray = new THREE.Group();
+  tray.position.set(0, (DEPTH * Math.sin(TILT)) / 2, -0.5 + (DEPTH * Math.cos(TILT)) / 2);
+  tray.rotation.x = TILT;
+  tray.add(box(3.1, 0.03, DEPTH, M('#24507a', { roughness: 1 }), 0, 0.015, 0));
+  grp.add(tray);
   const pieces = SIDES.map((_, i) => {
     const s = shagai();
     s.userData.dynamic = true;
     s.position.x = (i - 1.5) * 0.76;
-    s.position.z = 0.18;
-    grp.add(s);
+    s.position.z = 0.12;
+    tray.add(s);
     const tags = SIDES.map(({ n }) => {
       const t = nameTag(tr(n), 0.2);
-      t.position.set(s.position.x, 0.62, s.position.z);
-      grp.add(t);
+      t.position.set(s.position.x, 0.34, -0.42);
+      tray.add(t);
       return t;
     });
     return { s, tags };

@@ -110,7 +110,18 @@ export function buuz() {
     p.setXYZ(i, x * f, y, z * f);
   }
   geo.computeVertexNormals();
-  return mesh(geo, M('#ece0c6', { roughness: 0.6 }));
+  // Нугалаасны хонхор бараан: ямар ч гэрэлд хэлбэр нь уншигдана
+  const col = new Float32Array(p.count * 3);
+  const dough = new THREE.Color('#dccba6'),
+    fold = new THREE.Color('#8f7548'),
+    c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i);
+    const wave = 0.5 - 0.5 * Math.sin(Math.atan2(p.getZ(i), p.getX(i)) * PLEATS + y * 22);
+    c.lerpColors(dough, fold, wave * 0.75 * THREE.MathUtils.smoothstep(y, 0.06, 0.18)).toArray(col, i * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return mesh(setKit(geo, dough, 'none'), VC(0.6));
 }
 
 /** Боорцог: зуйван, голдоо зүсэлттэй, шарсан зуурмаг */
@@ -130,7 +141,7 @@ export function boortsog() {
 /** Ааруул: хэвэнд дарсан дугуй, дээрээ цацраг хээтэй */
 export function aaruul() {
   const g = new THREE.Group();
-  const c = M('#ece1c2', { roughness: 0.95 });
+  const c = M('#d9c489', { roughness: 0.95 });
   g.add(cyl(0.15, 0.165, 0.06, c, 0, 0.03, 0, 24));
   for (let i = 0; i < 4; i++) {
     const b = box(0.25, 0.02, 0.018, c, 0, 0.065, 0);
@@ -180,8 +191,8 @@ function buildShagai() {
   // Хонхорт бараан, ирмэгт цайвар: хэлбэр нь ямар ч гэрэлд уншигдана
   const n = geo.attributes.normal;
   const col = new Float32Array(p.count * 3);
-  const lo = new THREE.Color('#a98a58'),
-    hi = new THREE.Color('#efe3c6'),
+  const lo = new THREE.Color('#6f5227'),
+    hi = new THREE.Color('#d3bf92'),
     c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     const [x, y, z] = [p.getX(i) / 0.34, p.getY(i) / 0.17, p.getZ(i) / 0.21];
@@ -194,7 +205,7 @@ function buildShagai() {
     c.lerpColors(hi, lo, Math.min(1, deep)).toArray(col, i * 3);
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  return setKit(geo, hi, 'stone');
+  return setKit(geo, hi, 'none');
 }
 export function shagai() {
   const g = new THREE.Group();
@@ -227,9 +238,9 @@ function mapTexture() {
   };
   // Хойд хэсэг ногоон (тайга, хээр), өмнөд хэсэг шаргал (говь)
   const land = g.createLinearGradient(0, 0, 0, c.height);
-  land.addColorStop(0.1, '#7f9160');
-  land.addColorStop(0.5, '#a9a56a');
-  land.addColorStop(0.9, '#cbb07a');
+  land.addColorStop(0.1, '#5d7a3c');
+  land.addColorStop(0.5, '#8c8a40');
+  land.addColorStop(0.9, '#b58d48');
   g.fillStyle = land;
   g.fillRect(0, 0, c.width, c.height);
   g.lineJoin = g.lineCap = 'round';
@@ -278,11 +289,11 @@ export function mongoliaMap() {
   top.receiveShadow = true;
   g.add(top);
   for (const [key, lon, lat] of [
-    ['world.lakeKhovsgol', 101.6, 51.2],
-    ['world.lakeUvs', 92.9, 50.75],
+    ['world.lakeKhovsgol', 105.2, 51.9],
+    ['world.lakeUvs', 91.6, 51.7],
   ]) {
     const [x, z] = geoToLocal(lon, lat);
-    const t = nameTag(tr(key), 0.3, { bg: 'rgba(20,66,110,.92)' });
+    const t = nameTag(tr(key), 0.36, { bg: 'rgba(20,66,110,.92)' });
     t.position.set(x, MAP_TOP + 0.25, z);
     g.add(t);
   }

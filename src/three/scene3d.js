@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { stations } from '../content.js';
 import { buildWorld, CAMERA } from './world.js';
 import { updaters } from './effects.js';
+import { STAR } from './sprites.js';
 import { createAutoTune } from './autotune.js';
 import { setupPicking } from './picking.js';
 import { createMeter } from './meter.js';
@@ -579,6 +580,7 @@ export async function createScene3D({ canvas, ui, onStation, onItem, onProgress,
       if (!g.userData.near) continue;
       // Объектын нэрийн шошго: дэлгэц дээр 14px-ээс жижигрэхгүй (хэт том ч болохгүй)
       const px = (h2) => (h2 * innerHeight) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * d);
+      g.userData.starK = THREE.MathUtils.clamp(24 / px(STAR), 0.4, 1); // гялбаа ойрхон үед ч жижиг
       for (const tag of g.userData.tags) {
         const size = tag.userData.tag * THREE.MathUtils.clamp(14 / px(tag.userData.tag), 1, 2);
         tag.scale.set((size * tag.material.map.image.width) / tag.material.map.image.height, size, 1);

@@ -48,7 +48,7 @@ function target(env, tierName) {
       lerp(0.36, 1.1, night) +
       overcast * 0.08 +
       sstep(el, 16, 2) * (1 - night) * 0.24 +
-      sstep(-el, -4, 3) * (1 - night) * 0.45 -
+      sstep(-el, -4, 3) * (1 - night) * 1.1 -
       (s === 'winter' ? 0.03 : 0),
     envInt: lerp(1, 2.2, night) + sstep(-el, -12, 0) * (1 - night) * 0.9, // бүрэнхийд тэнгэрийн тусгал хүчтэй
     fogMul: { clear: 1, rain: 5, snow: 6, storm: 24, dust: 20 }[w], // шуурганд ойрын зай ч бүдгэрнэ
