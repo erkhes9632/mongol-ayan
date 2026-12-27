@@ -32,7 +32,7 @@ export function build(g) {
   }
   bz.position.set(-1.1, TOP, 0.35);
   info(bz, 'world.buuz', 'world.buuzText');
-  addSmoke(bz, new THREE.Vector3(0, 0.4, 0), 0.25);
+  addSmoke(bz, new THREE.Vector3(0, 0.3, 0), 0.6, { n: 3, size: 0.25 });
   g.add(bz);
 
   // Айраг: том гүн аяга, цагаан, хажуудаа модон шанагатай
@@ -51,7 +51,6 @@ export function build(g) {
   tea.add(foot);
   tea.position.set(1.45, TOP + 0.02, 0.3);
   info(tea, 'world.milkTea', 'world.milkTeaText');
-  addSmoke(tea, new THREE.Vector3(0, 0.25, 0), 0.18);
   g.add(tea);
 
   // Ааруул: тавган дээр овоолсон
@@ -124,6 +123,6 @@ export function build(g) {
   pot.add(box(0.9, 0.04, 0.9, M('#4a3a2c', { roughness: 0.95 }), -0.95, 0.03, 0.1));
   pot.position.set(3.5, 0.2, -0.9);
   info(pot, 'world.khorkhog', 'world.khorkhogText');
-  addSmoke(pot, new THREE.Vector3(0, 1.25, 0), 0.5);
+  addSmoke(pot, new THREE.Vector3(0, 1.2, 0), 0.6, { n: 5, size: 0.4 });
   g.add(pot);
 }
